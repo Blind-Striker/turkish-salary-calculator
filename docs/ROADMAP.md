@@ -10,19 +10,15 @@ What is next, what waits, and what is known to be wrong. Finished work leaves th
    The income tax brackets and the disability deductions are not published yet. The amounts for 2026 came out on
    31 December 2025, so expect them around New Year. Then follow
    [A new year](architecture/calculation.md#a-new-year). Until then the library refuses 2027 instead of guessing.
-2. **First release**, `0.1.0`, on nuget.org with Trusted Publishing.
-3. **The guards of opencode-sdk-dotnet that have something to guard here**, in this order: the clone detector with its own tests,
-   ceilings and time limit, and tools with logging and one owner of the interrupt signals; the suppression ledger, which counts
-   every arbitration and finds dead ones; the guards over test code (weak assertions, order-blind comparisons, the real clock,
-   file size, mirrored folders); then the public API baseline, package validation and a consumer built from the packed package.
+3. **The package as a user meets it:** a locked public API, package validation, and a consumer built from the packed package.
 
 ## Known gaps
 
 - **Test names.** Most of them join words after `Should` (`StartAtTheFirstBracket`); the rule asks for
   `Start_At_The_First_Bracket`. A test gets its new name when a change touches it.
 - **Inline JSON in tests.** Four test classes hold small JSON files as raw strings over several lines; the rule wants fixture files.
-- **Test folders.** About ten unit tests do not stand at the path of their subject, helpers and fixtures do not stand in
-  `Support/` and `Fixtures/` yet, and the recorded results are files beside the test program instead of embedded resources.
+- **Test folders.** Helpers and fixtures of the library's tests do not stand in `Support/` and `Fixtures/` yet, and the recorded
+  results are files beside the test program instead of embedded resources.
 
 - **R&D months in which only some days are for R&D, above the wage cap.** The texts leave room, and two public calculators read them
   differently ([calculation](architecture/calculation.md), "The R&D wage cap"). A ruling of the Revenue Administration would settle it.

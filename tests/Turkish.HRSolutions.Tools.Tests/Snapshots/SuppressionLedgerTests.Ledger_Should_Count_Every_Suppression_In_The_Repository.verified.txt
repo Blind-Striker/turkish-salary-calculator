@@ -2,7 +2,7 @@
 A change that adds, removes or alters a suppression updates this file in the same commit.
 
 build-switch: 14
-editorconfig: 78
+editorconfig: 75
 globalconfig: 1
 
 build-switch .github/workflows/ci.yml [command line] RunAnalyzers = false x4
@@ -91,7 +91,4 @@ editorconfig .editorconfig [tests/**/*.cs] dotnet_diagnostic.MA0004.severity = n
 editorconfig .editorconfig [tests/**/*.cs] dotnet_diagnostic.MA0042.severity = none
 editorconfig .editorconfig [tests/**/*.cs] dotnet_diagnostic.VSTHRD111.severity = none
 editorconfig .editorconfig [tools/salary-tool.cs] dotnet_diagnostic.MA0048.severity = none
-editorconfig .editorconfig [{playground,sandbox}/**.cs] dotnet_diagnostic.CA2007.severity = none
-editorconfig .editorconfig [{playground,sandbox}/**.cs] dotnet_diagnostic.MA0004.severity = none
-editorconfig .editorconfig [{playground,sandbox}/**.cs] dotnet_diagnostic.VSTHRD111.severity = none
 globalconfig .globalconfig dotnet_diagnostic.VSTHRD010.severity = none
