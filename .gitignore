@@ -824,3 +824,6 @@ CLAUDE.local.md
 # Throwaway work
 .scratchpad/
 .benchmarks/
+
+# Approval Tests result files
+*.received.*
