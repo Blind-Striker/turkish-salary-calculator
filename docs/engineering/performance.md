@@ -1,0 +1,35 @@
+# Performance
+
+Date: 2026-12-26
+
+What a calculation costs, before and after each change that was about speed or memory. How to measure is in
+[Quality gates](quality-gates.md#speed-and-memory); the bytes of today are in `allocation-baseline.tsv`.
+
+"Standard" is the simplest employee. "Researcher" is a disabled R&D employee of law 5746 with the employer discount, the one with
+the most rules.
+
+## The first version and today
+
+Version `f6e7ef6` (February 2026) and the predicted search (December 2026). BenchmarkDotNet, median of 15 runs, .NET 10.0.16, AMD
+EPYC-Rome with 4 cores, one after the other on the same quiet machine.
+
+| One year, 2026 | Time | | Memory | |
+|---|---:|---:|---:|---:|
+| Researcher(Mode=GrossToNet) | 130.3 µs → 39.5 µs | -70 % | 37,744 B → 5,760 B | -85 % |
+| Researcher(Mode=NetToGross) | 2,567.1 µs → 194.1 µs | -92 % | 475,992 B → 5,824 B | -99 % |
+| Researcher(Mode=TotalToGross) | 2,370.2 µs → 344.0 µs | -85 % | 433,632 B → 5,760 B | -99 % |
+| Standard(Mode=GrossToNet) | 108.3 µs → 29.5 µs | -73 % | 37,824 B → 5,760 B | -85 % |
+| Standard(Mode=NetToGross) | 1,859.3 µs → 165.6 µs | -91 % | 453,736 B → 5,760 B | -99 % |
+| Standard(Mode=TotalToGross) | 2,118.3 µs → 154.1 µs | -93 % | 440,064 B → 5,760 B | -99 % |
+
+The time went into about thirty trials for each month that a net wage or a total cost needs, and the memory into the objects that
+each trial made. Today a trial makes none ([ADR-0008](../adr/0008-allocate-only-the-result.md)), and an estimate saves two of three
+trials.
+
+What is left is the answer itself: twelve months of about 400 bytes, the year, and the brackets that the months share.
+
+## What does not help
+
+- **SIMD.** No processor has vector instructions for `decimal`, and `double` loses the kuruş.
+- **Pooling, or memory that the caller lends.** It would change how the library is used, for 6 KB.
+- **A narrower first range for the search.** It ends on another midpoint, so thousands of results move in the last digits.
