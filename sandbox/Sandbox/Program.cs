@@ -8,7 +8,7 @@ const decimal salary = 27_000m;
 
 // Use API with a public static entry point
 var result = SalaryCalculatorBuilder.Create()
-    .UseGrossToNet
+    .UseGrossToNet()
     .ForYear(2026)
     .WithEmployeeType(EmployeeTypeId.Standard)
     .Calculate(MonthlyInput.Uniform(salary));

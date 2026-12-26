@@ -10,7 +10,7 @@ public sealed class BuilderConsistencyTests
         var calculator = CreateCalculator();
         var months = MonthlyInput.Uniform(50_000m);
 
-        var fromModeBuilder = calculator.UseGrossToNet
+        var fromModeBuilder = calculator.UseGrossToNet()
             .ForYear(2024)
             .Build(months);
 
@@ -29,7 +29,7 @@ public sealed class BuilderConsistencyTests
         var agi = new AgiSettings(SpouseStatus.SpouseNotWorking, 2);
         var rnd = new RnDSettings(EducationTypeId.Doctorate);
 
-        var fromModeBuilder = calculator.UseGrossToNet
+        var fromModeBuilder = calculator.UseGrossToNet()
             .ForYear(2021)
             .WithEmployeeType(EmployeeTypeId.RnD5746)
             .WithDisability(DisabilityDegreeId.First)
@@ -60,7 +60,7 @@ public sealed class BuilderConsistencyTests
         var calculator = CreateCalculator();
         var months = MonthlyInput.Uniform(30_000m);
 
-        var fromModeBuilder = calculator.UseNetToGross
+        var fromModeBuilder = calculator.UseNetToGross()
             .ForYear(2024)
             .Build(months);
 
@@ -77,7 +77,7 @@ public sealed class BuilderConsistencyTests
         var calculator = CreateCalculator();
         var months = MonthlyInput.Uniform(30_000m);
 
-        var fromModeBuilder = calculator.UseNetToGross
+        var fromModeBuilder = calculator.UseNetToGross()
             .ForYear(2021)
             .WithAgiIncludedInNet()
             .Build(months);
@@ -96,7 +96,7 @@ public sealed class BuilderConsistencyTests
         var calculator = CreateCalculator();
         var months = MonthlyInput.Uniform(80_000m);
 
-        var fromModeBuilder = calculator.UseTotalToGross
+        var fromModeBuilder = calculator.UseTotalToGross()
             .ForYear(2024)
             .Build(months);
 
@@ -113,7 +113,7 @@ public sealed class BuilderConsistencyTests
         var calculator = CreateCalculator();
         var months = MonthlyInput.Uniform(50_000m);
 
-        var resultA = calculator.UseGrossToNet
+        var resultA = calculator.UseGrossToNet()
             .ForYear(2024)
             .Calculate(months);
 
@@ -135,7 +135,7 @@ public sealed class BuilderConsistencyTests
         var calculator = CreateCalculator();
         var months = MonthlyInput.Uniform(30_000m);
 
-        var resultA = calculator.UseNetToGross
+        var resultA = calculator.UseNetToGross()
             .ForYear(2024)
             .Calculate(months);
 
@@ -157,7 +157,7 @@ public sealed class BuilderConsistencyTests
         var calculator = CreateCalculator();
         var months = MonthlyInput.Uniform(80_000m);
 
-        var resultA = calculator.UseTotalToGross
+        var resultA = calculator.UseTotalToGross()
             .ForYear(2024)
             .Calculate(months);
 
@@ -179,7 +179,7 @@ public sealed class BuilderConsistencyTests
         var calculator = CreateCalculator();
         var months = MonthlyInput.Uniform(80_000m);
 
-        var resultA = calculator.UseGrossToNet
+        var resultA = calculator.UseGrossToNet()
             .ForYear(2024)
             .WithEmployeeType(EmployeeTypeId.Teknokent4691)
             .WithDisability(DisabilityDegreeId.Second)

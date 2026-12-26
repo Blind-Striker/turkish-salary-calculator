@@ -9,7 +9,7 @@ public sealed class TotalToGrossBuilderTests
     {
         var calculator = CreateCalculator();
 
-        var request = calculator.UseTotalToGross
+        var request = calculator.UseTotalToGross()
             .ForYear(2024)
             .Build(MonthlyInput.Uniform(80_000m));
 
@@ -21,7 +21,7 @@ public sealed class TotalToGrossBuilderTests
     {
         var calculator = CreateCalculator();
 
-        var request = calculator.UseTotalToGross
+        var request = calculator.UseTotalToGross()
             .ForYear(2025)
             .Build(MonthlyInput.Uniform(80_000m));
 
@@ -33,7 +33,7 @@ public sealed class TotalToGrossBuilderTests
     {
         var calculator = CreateCalculator();
 
-        var request = calculator.UseTotalToGross
+        var request = calculator.UseTotalToGross()
             .ForYear(2024)
             .WithEmployeeType(EmployeeTypeId.Teknokent4691)
             .Build(MonthlyInput.Uniform(80_000m));
@@ -46,7 +46,7 @@ public sealed class TotalToGrossBuilderTests
     {
         var calculator = CreateCalculator();
 
-        var request = calculator.UseTotalToGross
+        var request = calculator.UseTotalToGross()
             .ForYear(2024)
             .WithDisability(DisabilityDegreeId.Third)
             .Build(MonthlyInput.Uniform(80_000m));
@@ -59,7 +59,7 @@ public sealed class TotalToGrossBuilderTests
     {
         var calculator = CreateCalculator();
 
-        var request = calculator.UseTotalToGross
+        var request = calculator.UseTotalToGross()
             .ForYear(2024)
             .AsPensioner()
             .Build(MonthlyInput.Uniform(80_000m));
@@ -72,7 +72,7 @@ public sealed class TotalToGrossBuilderTests
     {
         var calculator = CreateCalculator();
 
-        var request = calculator.UseTotalToGross
+        var request = calculator.UseTotalToGross()
             .ForYear(2024)
             .WithEmployeeType(EmployeeTypeId.Teknokent4691)
             .WithEmployerDiscount(EmployerSector.Manufacturing)
@@ -86,7 +86,7 @@ public sealed class TotalToGrossBuilderTests
     {
         var calculator = CreateCalculator();
 
-        var result = calculator.UseTotalToGross
+        var result = calculator.UseTotalToGross()
             .ForYear(2024)
             .Calculate(80_000m);
 
@@ -100,14 +100,14 @@ public sealed class TotalToGrossBuilderTests
         var calculator = CreateCalculator();
         const decimal desiredTotalCost = 80_000m;
 
-        var totalToGrossResult = calculator.UseTotalToGross
+        var totalToGrossResult = calculator.UseTotalToGross()
             .ForYear(2024)
             .Calculate(desiredTotalCost);
 
         await Assert.That(totalToGrossResult.IsSuccess).IsTrue();
 
         var foundGross = totalToGrossResult.Value.AvgCalculatedGrossSalary;
-        var verifyResult = calculator.UseGrossToNet
+        var verifyResult = calculator.UseGrossToNet()
             .ForYear(2024)
             .Calculate(foundGross);
 
@@ -122,7 +122,7 @@ public sealed class TotalToGrossBuilderTests
     {
         var calculator = CreateCalculator();
 
-        var request = calculator.UseTotalToGross
+        var request = calculator.UseTotalToGross()
             .ForYear(2024)
             .WithEmployeeType(EmployeeTypeId.RnD5746)
             .WithEducation(EducationTypeId.Doctorate)
@@ -138,7 +138,7 @@ public sealed class TotalToGrossBuilderTests
         var calculator = CreateCalculator();
         var successMonths = Result<IReadOnlyList<MonthlyInput>>.Success(MonthlyInput.Uniform(80_000m));
 
-        var result = calculator.UseTotalToGross
+        var result = calculator.UseTotalToGross()
             .ForYear(2024)
             .Calculate(successMonths);
 
@@ -150,7 +150,7 @@ public sealed class TotalToGrossBuilderTests
     {
         var calculator = CreateCalculator();
 
-        var request = calculator.UseTotalToGross
+        var request = calculator.UseTotalToGross()
             .ForYear(2024)
             .Build(MonthlyInput.Uniform(80_000m));
 
@@ -162,7 +162,7 @@ public sealed class TotalToGrossBuilderTests
     {
         var calculator = CreateCalculator();
 
-        var request = calculator.UseTotalToGross
+        var request = calculator.UseTotalToGross()
             .ForYear(2024)
             .Build(MonthlyInput.Uniform(80_000m));
 
@@ -176,9 +176,9 @@ public sealed class TotalToGrossBuilderTests
     public async Task Calculate_Should_FindTheGrossSalary_When_OnlyAFewDaysAreWorked(int workedDays)
     {
         var calculator = CreateCalculator();
-        var cost = calculator.UseGrossToNet.ForYear(2026).Calculate(MonthlyInput.Uniform(60_000m, workedDays)).Value.MonthlyBreakdowns[0].EmployerTotalCost;
+        var cost = calculator.UseGrossToNet().ForYear(2026).Calculate(MonthlyInput.Uniform(60_000m, workedDays)).Value.MonthlyBreakdowns[0].EmployerTotalCost;
 
-        var result = calculator.UseTotalToGross.ForYear(2026).Calculate(MonthlyInput.Uniform(cost, workedDays));
+        var result = calculator.UseTotalToGross().ForYear(2026).Calculate(MonthlyInput.Uniform(cost, workedDays));
 
         await Assert.That(result.IsSuccess).IsTrue();
         await Assert.That(result.Value.MonthlyBreakdowns[0].CalculatedGrossSalary).IsEqualTo(60_000m * workedDays / 30m).Within(0.01m);

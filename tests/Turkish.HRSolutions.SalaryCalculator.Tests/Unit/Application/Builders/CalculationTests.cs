@@ -10,7 +10,7 @@ public sealed class CalculationTests
     [Test]
     public async Task A_Calculation_Should_Keep_Its_Settings_When_Another_Is_Derived_From_It()
     {
-        var ordinary = Calculator.UseGrossToNet.ForYear(2026);
+        var ordinary = Calculator.UseGrossToNet().ForYear(2026);
 
         var pensioner = ordinary.AsPensioner().Calculate(60_000m).Value.MonthlyBreakdowns[0];
         var january = ordinary.Calculate(60_000m).Value.MonthlyBreakdowns[0];
@@ -22,7 +22,7 @@ public sealed class CalculationTests
     [Test]
     public async Task WithAgi_Should_Replace_The_Whole_Setting()
     {
-        var request = Calculator.UseGrossToNet.ForYear(2021)
+        var request = Calculator.UseGrossToNet().ForYear(2021)
             .WithAgi(AgiSettings.MarriedSpouseNotWorking(2))
             .WithAgi(new AgiSettings(NumberOfChildren: 1))
             .Build(MonthlyInput.Uniform(10_000m));
@@ -41,7 +41,7 @@ public sealed class CalculationTests
     [Test]
     public async Task Calculate_Should_Return_The_Errors_Of_The_Months_And_Of_The_Request()
     {
-        var result = Calculator.UseGrossToNet.ForYear(1999).Calculate(MonthlyInput.FillForward((MonthsOfYear.March, 60_000m)));
+        var result = Calculator.UseGrossToNet().ForYear(1999).Calculate(MonthlyInput.FillForward((MonthsOfYear.March, 60_000m)));
 
         await Assert.That(result.Errors.Select(error => error.Code))
             .IsEquivalentTo([ErrorCode.YearNotSupported, ErrorCode.FillForwardMustStartWithJanuary], CollectionOrdering.Matching);

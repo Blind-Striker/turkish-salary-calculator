@@ -38,7 +38,7 @@ public class EntryPointBenchmarks
 
     /// <summary>The fluent way to a year.</summary>
     [Benchmark]
-    public Result<YearlySalarySnapshot> Builder() => _calculator.UseGrossToNet.ForYear(2026).Calculate(60_000m);
+    public Result<YearlySalarySnapshot> Builder() => _calculator.UseGrossToNet().ForYear(2026).Calculate(60_000m);
 
     /// <summary>A year with AGI, whose net salary includes it.</summary>
     [Benchmark]

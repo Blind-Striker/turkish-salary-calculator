@@ -34,7 +34,7 @@ public sealed class AllocationTests
     [Test]
     public async Task A_Chain_Should_Allocate_Nothing()
     {
-        var bytes = AllocatedBytes(static () => Calculator.UseGrossToNet
+        var bytes = AllocatedBytes(static () => Calculator.UseGrossToNet()
             .ForYear(2026)
             .WithEmployeeType(EmployeeTypeId.RnD5746)
             .WithEducation(EducationTypeId.Doctorate)

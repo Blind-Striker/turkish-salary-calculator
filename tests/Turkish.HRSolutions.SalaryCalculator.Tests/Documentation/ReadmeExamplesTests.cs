@@ -42,9 +42,9 @@ public sealed partial class ReadmeExamplesTests
     [Test]
     public async Task Every_amount_in_the_README_Should_Be_Calculated()
     {
-        var months = Calculator.UseGrossToNet.ForYear(2026).Calculate(60_000m).Value.MonthlyBreakdowns;
-        var gross = Calculator.UseNetToGross.ForYear(2026).Calculate(50_000m).Value.MonthlyBreakdowns[0].CalculatedGrossSalary;
-        var paidByBudget = Calculator.UseTotalToGross.ForYear(2026).Calculate(100_000m).Value.MonthlyBreakdowns[0].CalculatedGrossSalary;
+        var months = Calculator.UseGrossToNet().ForYear(2026).Calculate(60_000m).Value.MonthlyBreakdowns;
+        var gross = Calculator.UseNetToGross().ForYear(2026).Calculate(50_000m).Value.MonthlyBreakdowns[0].CalculatedGrossSalary;
+        var paidByBudget = Calculator.UseTotalToGross().ForYear(2026).Calculate(100_000m).Value.MonthlyBreakdowns[0].CalculatedGrossSalary;
         string[] expected =
         [
             Row("SGK premium and unemployment insurance", month => month.EmployeeSgkDeduction + month.EmployeeUnemploymentInsuranceDeduction),
@@ -69,7 +69,7 @@ public sealed partial class ReadmeExamplesTests
     {
         // README
         var calculator = SalaryCalculatorBuilder.Create();
-        var result = calculator.UseGrossToNet.ForYear(2026).Calculate(60_000m);
+        var result = calculator.UseGrossToNet().ForYear(2026).Calculate(60_000m);
 
         var january = result.Value[MonthsOfYear.January];
         var december = result.Value[MonthsOfYear.December];
@@ -91,8 +91,8 @@ public sealed partial class ReadmeExamplesTests
         var calculator = Calculator;
 
         // README
-        var netToGross = calculator.UseNetToGross.ForYear(2026).Calculate(50_000m);
-        var costToGross = calculator.UseTotalToGross.ForYear(2026).Calculate(100_000m);
+        var netToGross = calculator.UseNetToGross().ForYear(2026).Calculate(50_000m);
+        var costToGross = calculator.UseTotalToGross().ForYear(2026).Calculate(100_000m);
         // end
 
         await Assert.That(netToGross.Value.MonthlyBreakdowns[0].CalculatedGrossSalary).IsEqualTo(63_697.50m).Within(0.005m);
@@ -109,7 +109,7 @@ public sealed partial class ReadmeExamplesTests
             .From(MonthsOfYear.July, 75_000m)
             .Only(MonthsOfYear.March, workedDays: 20);
 
-        var planned = calculator.UseGrossToNet.ForYear(2026).Calculate(plan);
+        var planned = calculator.UseGrossToNet().ForYear(2026).Calculate(plan);
         // end
 
         await Assert.That(planned.Value.MonthlyBreakdowns[2].CalculatedGrossSalary).IsEqualTo(40_000m).Within(0.005m);
@@ -130,8 +130,8 @@ public sealed partial class ReadmeExamplesTests
             (MonthsOfYear.January, 0m),
             (MonthsOfYear.March, 60_000m));
 
-        var withRaise = calculator.UseGrossToNet.ForYear(2026).Calculate(raise);
-        var newHire = calculator.UseGrossToNet.ForYear(2026).Calculate(hiredInMarch);
+        var withRaise = calculator.UseGrossToNet().ForYear(2026).Calculate(raise);
+        var newHire = calculator.UseGrossToNet().ForYear(2026).Calculate(hiredInMarch);
         // end
 
         await Assert.That(withRaise.Value.CalculatedGrossSalary).IsEqualTo(810_000m).Within(0.005m);
@@ -148,7 +148,7 @@ public sealed partial class ReadmeExamplesTests
             .Select(month => new MonthlyInput(month, 60_000m, workedDays: month == MonthsOfYear.March ? 20 : 30))
             .ToList();
 
-        var withAbsence = calculator.UseGrossToNet.ForYear(2026).Calculate(months);
+        var withAbsence = calculator.UseGrossToNet().ForYear(2026).Calculate(months);
         // end
 
         await Assert.That(withAbsence.Value.MonthlyBreakdowns[2].CalculatedGrossSalary).IsEqualTo(40_000m).Within(0.005m);
@@ -160,17 +160,17 @@ public sealed partial class ReadmeExamplesTests
         var calculator = Calculator;
 
         // README
-        var researcher = calculator.UseGrossToNet
+        var researcher = calculator.UseGrossToNet()
             .ForYear(2026)
             .WithEmployeeType(EmployeeTypeId.RnD5746)
             .WithEducation(EducationTypeId.Doctorate)
             .WithEmployerDiscount(EmployerSector.Other)
             .Calculate(MonthlyInput.Uniform(150_000m, workedDays: 30, rndDays: 25));
 
-        var pensioner = calculator.UseGrossToNet.ForYear(2026).AsPensioner().Calculate(60_000m);
-        var disabled = calculator.UseGrossToNet.ForYear(2026).WithDisability(DisabilityDegreeId.Second).Calculate(60_000m);
+        var pensioner = calculator.UseGrossToNet().ForYear(2026).AsPensioner().Calculate(60_000m);
+        var disabled = calculator.UseGrossToNet().ForYear(2026).WithDisability(DisabilityDegreeId.Second).Calculate(60_000m);
 
-        var family2021 = calculator.UseGrossToNet
+        var family2021 = calculator.UseGrossToNet()
             .ForYear(2021)
             .WithAgi(AgiSettings.MarriedSpouseNotWorking(2))
             .Calculate(10_000m);
@@ -178,7 +178,7 @@ public sealed partial class ReadmeExamplesTests
 
         await Assert.That(researcher.Value.MonthlyBreakdowns[0].EmployerIncomeTaxExemptionAmount).IsGreaterThan(0m);
         await Assert.That(pensioner.Value.MonthlyBreakdowns[0].EmployeeUnemploymentInsuranceDeduction).IsEqualTo(0m);
-        await Assert.That(disabled.Value.NetSalary).IsGreaterThan(calculator.UseGrossToNet.ForYear(2026).Calculate(60_000m).Value.NetSalary);
+        await Assert.That(disabled.Value.NetSalary).IsGreaterThan(calculator.UseGrossToNet().ForYear(2026).Calculate(60_000m).Value.NetSalary);
         await Assert.That(family2021.Value.MonthlyBreakdowns[0].AgiAmount).IsGreaterThan(0m);
         await Assert.That(researcher.HasWarnings || pensioner.HasWarnings || disabled.HasWarnings || family2021.HasWarnings).IsFalse();
     }
@@ -189,7 +189,7 @@ public sealed partial class ReadmeExamplesTests
         var calculator = Calculator;
 
         // README
-        var wrong = calculator.UseGrossToNet.ForYear(1999).Calculate(-1m);
+        var wrong = calculator.UseGrossToNet().ForYear(1999).Calculate(-1m);
 
         var messages = wrong.IsFailure
             ? wrong.Errors.Select(error => $"{error.Code}: {error.Message}").ToList()
@@ -205,7 +205,7 @@ public sealed partial class ReadmeExamplesTests
         var calculator = Calculator;
 
         // README
-        var ignored = calculator.UseGrossToNet.ForYear(2026).WithAgi(AgiSettings.Unmarried()).Calculate(60_000m);
+        var ignored = calculator.UseGrossToNet().ForYear(2026).WithAgi(AgiSettings.Unmarried()).Calculate(60_000m);
 
         var succeeded = ignored.IsSuccess;
         var warnings = ignored.Warnings.ToList();

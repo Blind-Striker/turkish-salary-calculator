@@ -165,7 +165,7 @@ public sealed class YearlySalarySnapshotTests
     {
         var parameters = SalaryParameters.Embedded.WithYears([SalaryParameters.Embedded.Years[^1] with { Year = 2027 }]);
 
-        var custom = SalaryCalculatorBuilder.Create(parameters).UseGrossToNet.ForYear(2027).Calculate(60_000m).Value;
+        var custom = SalaryCalculatorBuilder.Create(parameters).UseGrossToNet().ForYear(2027).Calculate(60_000m).Value;
 
         await Assert.That(PartialYear.ParameterRevision).IsEqualTo(SalaryParameters.Embedded.Revision);
         await Assert.That(custom.ParameterRevision).StartsWith("custom ");
@@ -185,5 +185,5 @@ public sealed class YearlySalarySnapshotTests
     }
 
     private static YearlySalarySnapshot Calculate(Func<MonthsOfYear, MonthlyInput> input)
-        => Calculator.UseGrossToNet.ForYear(2024).Calculate(MonthsOfYear.AllMonths.Select(input)).Value;
+        => Calculator.UseGrossToNet().ForYear(2024).Calculate(MonthsOfYear.AllMonths.Select(input)).Value;
 }

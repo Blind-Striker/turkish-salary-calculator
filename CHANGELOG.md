@@ -13,7 +13,7 @@ Nothing has been published yet. This is what the first release contains.
   and the minimum wage exemption since 2022.
 - Employer premium rates by period, and the employer discount by sector (`WithEmployerDiscount`).
 - Fluent calls that ask for the direction and then for the year. Every step is a value of its own, so a calculation can be kept and
-  used again. `SalaryCalculationRequest.For(year, mode)` asks for both as well.
+  used again. `SalaryCalculationRequest.For(year, mode)` asks for both as well. They can be called from C# 7.3 and Visual Basic too.
 - Months that differ: a raise, a partial month or a start in the middle of the year (`MonthPlan`).
 - All input errors at once, also those of the months, and warnings for settings without effect.
 - Metadata for forms: years, types, and which settings have an effect.

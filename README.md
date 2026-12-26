@@ -24,7 +24,7 @@ the minimum living allowance (_AGI_), disability, pensioners and the R&D incenti
 using Turkish.HRSolutions.SalaryCalculator;
 
 var calculator = SalaryCalculatorBuilder.Create();
-var result = calculator.UseGrossToNet.ForYear(2026).Calculate(60_000m);
+var result = calculator.UseGrossToNet().ForYear(2026).Calculate(60_000m);
 
 var january = result.Value[MonthsOfYear.January];
 var december = result.Value[MonthsOfYear.December];
@@ -47,8 +47,8 @@ The examples below continue with this `calculator`. They need no other `using`: 
 ## The other two directions
 
 ```csharp
-var netToGross = calculator.UseNetToGross.ForYear(2026).Calculate(50_000m);
-var costToGross = calculator.UseTotalToGross.ForYear(2026).Calculate(100_000m);
+var netToGross = calculator.UseNetToGross().ForYear(2026).Calculate(50_000m);
+var costToGross = calculator.UseTotalToGross().ForYear(2026).Calculate(100_000m);
 ```
 
 A net of 50,000 TRY needs 63,697.50 TRY gross in January. A budget of 100,000 TRY pays for 80,808.08 TRY gross.
@@ -66,7 +66,7 @@ var plan = MonthPlan.All(60_000m)
     .From(MonthsOfYear.July, 75_000m)
     .Only(MonthsOfYear.March, workedDays: 20);
 
-var planned = calculator.UseGrossToNet.ForYear(2026).Calculate(plan);
+var planned = calculator.UseGrossToNet().ForYear(2026).Calculate(plan);
 ```
 
 What you do not name keeps its value. The order of the calls matters only when two of them set the same thing for the same month:
@@ -84,8 +84,8 @@ var hiredInMarch = MonthlyInput.FillForward(
     (MonthsOfYear.January, 0m),
     (MonthsOfYear.March, 60_000m));
 
-var withRaise = calculator.UseGrossToNet.ForYear(2026).Calculate(raise);
-var newHire = calculator.UseGrossToNet.ForYear(2026).Calculate(hiredInMarch);
+var withRaise = calculator.UseGrossToNet().ForYear(2026).Calculate(raise);
+var newHire = calculator.UseGrossToNet().ForYear(2026).Calculate(hiredInMarch);
 ```
 
 Months that come from somewhere else, such as a database, you can write yourself:
@@ -95,7 +95,7 @@ var months = MonthsOfYear.AllMonths
     .Select(month => new MonthlyInput(month, 60_000m, workedDays: month == MonthsOfYear.March ? 20 : 30))
     .ToList();
 
-var withAbsence = calculator.UseGrossToNet.ForYear(2026).Calculate(months);
+var withAbsence = calculator.UseGrossToNet().ForYear(2026).Calculate(months);
 ```
 
 ## The situation of the employee
@@ -104,17 +104,17 @@ Every step returns a new calculation and leaves the one before as it is. So you 
 salaries, and a step whose result you do not use has no effect.
 
 ```csharp
-var researcher = calculator.UseGrossToNet
+var researcher = calculator.UseGrossToNet()
     .ForYear(2026)
     .WithEmployeeType(EmployeeTypeId.RnD5746)
     .WithEducation(EducationTypeId.Doctorate)
     .WithEmployerDiscount(EmployerSector.Other)
     .Calculate(MonthlyInput.Uniform(150_000m, workedDays: 30, rndDays: 25));
 
-var pensioner = calculator.UseGrossToNet.ForYear(2026).AsPensioner().Calculate(60_000m);
-var disabled = calculator.UseGrossToNet.ForYear(2026).WithDisability(DisabilityDegreeId.Second).Calculate(60_000m);
+var pensioner = calculator.UseGrossToNet().ForYear(2026).AsPensioner().Calculate(60_000m);
+var disabled = calculator.UseGrossToNet().ForYear(2026).WithDisability(DisabilityDegreeId.Second).Calculate(60_000m);
 
-var family2021 = calculator.UseGrossToNet
+var family2021 = calculator.UseGrossToNet()
     .ForYear(2021)
     .WithAgi(AgiSettings.MarriedSpouseNotWorking(2))
     .Calculate(10_000m);
@@ -144,7 +144,7 @@ var family2021 = calculator.UseGrossToNet
 `Calculate` does not throw for wrong input. It returns every mistake at once, also those of the months:
 
 ```csharp
-var wrong = calculator.UseGrossToNet.ForYear(1999).Calculate(-1m);
+var wrong = calculator.UseGrossToNet().ForYear(1999).Calculate(-1m);
 
 var messages = wrong.IsFailure
     ? wrong.Errors.Select(error => $"{error.Code}: {error.Message}").ToList()
@@ -154,7 +154,7 @@ var messages = wrong.IsFailure
 A setting that has no effect, such as AGI in 2026, does not stop the calculation. It adds a warning:
 
 ```csharp
-var ignored = calculator.UseGrossToNet.ForYear(2026).WithAgi(AgiSettings.Unmarried()).Calculate(60_000m);
+var ignored = calculator.UseGrossToNet().ForYear(2026).WithAgi(AgiSettings.Unmarried()).Calculate(60_000m);
 
 var succeeded = ignored.IsSuccess;
 var warnings = ignored.Warnings.ToList();
@@ -230,8 +230,8 @@ services.AddSalaryCalculator(parameters);
 | .NET Framework 4.7.2 or later | Supported and tested on Windows. It also needs `System.Text.Json` and `System.Collections.Immutable`, which come with the package |
 | Something else that knows .NET Standard 2.0, such as .NET 8 | The .NET Standard file. It is not tested or supported there |
 
-A .NET Framework project uses C# 7.3 unless it says otherwise. C# before version 9 cannot set the `init` properties of a record and has
-no `with`. Give a `SalaryCalculationRequest` its values in the constructor, or use `SalaryCalculationRequest.For(year, mode)`.
+A .NET Framework project uses C# 7.3 unless it says otherwise. The fluent calls work there and in Visual Basic. C# before version 9
+cannot set the `init` properties of a record and has no `with`, so give a `SalaryCalculationRequest` its values in the constructor.
 
 ## What it does not do
 
