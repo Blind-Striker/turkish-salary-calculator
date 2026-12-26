@@ -54,7 +54,7 @@ public sealed class AngularCalculatorClient : IAsyncInitializer, IAsyncDisposabl
                 return;
             }
 
-            var repoRoot = ResolveRepoRoot();
+            var repoRoot = ResolveRepoRoot(_fileSystem);
             _cliDirectory = _fileSystem.Path.Combine(repoRoot, "tests", "tools", "angular-parity-fixtures");
 
             // Verify Angular submodule exists
@@ -187,14 +187,14 @@ public sealed class AngularCalculatorClient : IAsyncInitializer, IAsyncDisposabl
         }
     }
 
-    private string ResolveRepoRoot()
+    internal static string ResolveRepoRoot(IFileSystem fileSystem)
     {
-        var current = _fileSystem.DirectoryInfo.New(_fileSystem.Directory.GetCurrentDirectory());
+        var current = fileSystem.DirectoryInfo.New(fileSystem.Directory.GetCurrentDirectory());
 
         while (current is not null)
         {
-            var slnPath = _fileSystem.Path.Combine(current.FullName, "TurkishHRSolutions.sln");
-            if (_fileSystem.File.Exists(slnPath))
+            var slnPath = fileSystem.Path.Combine(current.FullName, "TurkishHRSolutions.sln");
+            if (fileSystem.File.Exists(slnPath))
             {
                 return current.FullName;
             }

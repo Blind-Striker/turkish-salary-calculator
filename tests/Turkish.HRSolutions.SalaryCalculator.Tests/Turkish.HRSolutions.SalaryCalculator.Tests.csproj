@@ -22,4 +22,8 @@
     <ProjectReference Include="..\..\src\Turkish.HRSolutions.SalaryCalculator\Turkish.HRSolutions.SalaryCalculator.csproj"/>
   </ItemGroup>
 
+  <ItemGroup>
+    <None Include="Parity/*.jsonl;Reference/*.tsv" CopyToOutputDirectory="PreserveNewest"/>
+  </ItemGroup>
+
 </Project>
