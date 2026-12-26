@@ -23,7 +23,8 @@ direction, as `WithAgiIncludedInNet`.
   replaces it as a whole. Every step carries `[Pure]`, so that an analyzer can warn about a step whose result nobody uses.
 - **Requests are immutable and unchecked.** A request copies its months, so a later change to the array does not reach it ([ADR-0006](../adr/0006-requests-do-not-check-themselves.md)).
 - **A year always has twelve months, January to December in order.** A month without work has salary 0 or 0 days.
-  `MonthlyInput.Uniform`, `FillForward` and `FillBackward` make them. `FillForward` insists on January, because a guess for
+  `MonthPlan`, `MonthlyInput.Uniform`, `FillForward` and `FillBackward` make them. In a plan `Only` wins over `From`, and nothing is
+  reduced in silence: more R&D days than worked days are an error. `FillForward` insists on January, because a guess for
   the months before would change the cumulative tax base: a person hired in March starts with zero, not with the minimum wage.
 - **Identifiers are open values** ([ADR-0004](../adr/0004-identifiers-are-open-values.md)): `EmployeeTypeId.FromId(42)` is
   valid when the caller's own parameters define type 42.

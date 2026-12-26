@@ -57,7 +57,21 @@ worked.
 
 ## Months that differ
 
-`FillForward` holds a value until the next entry; here, a raise in July. A person hired in March starts with zero.
+A `MonthPlan` starts with twelve equal months and changes some of them. `From` holds until December or the next `From`, and
+`Only` is for one month:
+
+```csharp
+var plan = MonthPlan.All(60_000m)
+    .From(MonthsOfYear.July, 75_000m)
+    .Only(MonthsOfYear.March, workedDays: 20);
+
+var planned = calculator.UseGrossToNet.ForYear(2026).Calculate(plan);
+```
+
+What you do not name keeps its value, and the order of the calls does not matter. A person hired in March starts with zero:
+`MonthPlan.All(0m).From(MonthsOfYear.March, 60_000m)`.
+
+`FillForward` does the same for a list of months and salaries. It holds a value until the next entry:
 
 ```csharp
 var raise = MonthlyInput.FillForward(
@@ -72,7 +86,7 @@ var withRaise = calculator.UseGrossToNet.ForYear(2026).Calculate(raise);
 var newHire = calculator.UseGrossToNet.ForYear(2026).Calculate(hiredInMarch);
 ```
 
-For worked days and R&D days, write the months yourself:
+Months that come from somewhere else, such as a database, you can write yourself:
 
 ```csharp
 var months = MonthsOfYear.AllMonths
@@ -125,7 +139,7 @@ var family2021 = calculator.UseGrossToNet
 
 ## Results, errors and warnings
 
-`Calculate` does not throw for wrong input. It returns every mistake at once, also those of `FillForward` and `FillBackward`:
+`Calculate` does not throw for wrong input. It returns every mistake at once, also those of the months:
 
 ```csharp
 var wrong = calculator.UseGrossToNet.ForYear(1999).Calculate(-1m);

@@ -86,4 +86,14 @@ public readonly record struct Calculation<TDirection>
 
         return months.IsSuccess ? Calculate(months.Value) : Calculator.Calculate(Settings.ToRequest([], months.Errors));
     }
+
+    /// <summary>Calculates a year whose months differ.</summary>
+    /// <param name="plan">The months.</param>
+    /// <returns>The calculated year, or the errors of the plan together with those of the other input.</returns>
+    public Result<YearlySalarySnapshot> Calculate(MonthPlan plan)
+    {
+        ArgumentNullException.ThrowIfNull(plan);
+
+        return Calculate(plan.ToMonths());
+    }
 }

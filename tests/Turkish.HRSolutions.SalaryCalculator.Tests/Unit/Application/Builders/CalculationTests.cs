@@ -49,13 +49,14 @@ public sealed class CalculationTests
 
     /// <summary>A step that nobody uses is lost. The attribute lets a compiler warn about it, and it is missing when the library is built without CONTRACTS_FULL.</summary>
     [Test]
-    [Arguments(typeof(YearStep<NetToGross>))]
-    [Arguments(typeof(Calculation<NetToGross>))]
-    [Arguments(typeof(SalaryCalculatorExtensions))]
-    public async Task Every_Step_Should_Be_Marked_As_Pure(Type type)
+    [Arguments(typeof(YearStep<NetToGross>), typeof(Calculation<NetToGross>))]
+    [Arguments(typeof(Calculation<NetToGross>), typeof(Calculation<NetToGross>))]
+    [Arguments(typeof(SalaryCalculatorExtensions), typeof(Calculation<NetToGross>))]
+    [Arguments(typeof(MonthPlan), typeof(MonthPlan))]
+    public async Task Every_Step_Should_Be_Marked_As_Pure(Type type, Type next)
     {
         ArgumentNullException.ThrowIfNull(type);
-        var steps = type.GetMethods().Where(method => method.ReturnType == typeof(Calculation<NetToGross>)).ToArray();
+        var steps = type.GetMethods().Where(method => method.ReturnType == next).ToArray();
 
         await Assert.That(steps).IsNotEmpty();
         await Assert.That(steps.Where(step => !step.IsDefined(typeof(PureAttribute), inherit: false)).Select(step => step.Name)).IsEmpty();

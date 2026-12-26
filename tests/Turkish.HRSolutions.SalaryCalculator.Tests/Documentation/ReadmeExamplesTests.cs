@@ -98,6 +98,23 @@ public sealed partial class ReadmeExamplesTests
     }
 
     [Test]
+    public async Task Month_plan()
+    {
+        var calculator = Calculator;
+
+        // README
+        var plan = MonthPlan.All(60_000m)
+            .From(MonthsOfYear.July, 75_000m)
+            .Only(MonthsOfYear.March, workedDays: 20);
+
+        var planned = calculator.UseGrossToNet.ForYear(2026).Calculate(plan);
+        // end
+
+        await Assert.That(planned.Value.MonthlyBreakdowns[2].CalculatedGrossSalary).IsEqualTo(40_000m).Within(0.005m);
+        await Assert.That(planned.Value.MonthlyBreakdowns[11].CalculatedGrossSalary).IsEqualTo(75_000m).Within(0.005m);
+    }
+
+    [Test]
     public async Task Months_that_differ()
     {
         var calculator = Calculator;

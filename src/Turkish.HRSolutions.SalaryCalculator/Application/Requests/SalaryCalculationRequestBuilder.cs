@@ -9,6 +9,7 @@ public sealed class SalaryCalculationRequestBuilder
 {
     private CalculationSettings _settings;
     private IReadOnlyList<MonthlyInput>? _months;
+    private IReadOnlyList<Error> _monthErrors = [];
 
     internal SalaryCalculationRequestBuilder(int year) => _settings = new CalculationSettings(CalculationMode.GrossToNet, year);
 
@@ -27,6 +28,20 @@ public sealed class SalaryCalculationRequestBuilder
     public SalaryCalculationRequestBuilder WithMonths(IReadOnlyList<MonthlyInput> months)
     {
         _months = months;
+        _monthErrors = [];
+        return this;
+    }
+
+    /// <summary>
+    /// Sets the months from a plan. The calculation, not <see cref="Build"/>, reports the errors of the plan.
+    /// </summary>
+    public SalaryCalculationRequestBuilder WithMonths(MonthPlan plan)
+    {
+        ArgumentNullException.ThrowIfNull(plan);
+
+        var months = plan.ToMonths();
+        _months = months.GetValueOrDefault([]);
+        _monthErrors = months.Errors;
         return this;
     }
 
@@ -109,11 +124,11 @@ public sealed class SalaryCalculationRequestBuilder
     /// <exception cref="InvalidOperationException">Thrown if months are not specified.</exception>
     public SalaryCalculationRequest Build()
     {
-        if (_months is null || _months.Count == 0)
+        if (_months is null || (_months.Count == 0 && _monthErrors.Count == 0))
         {
             throw new InvalidOperationException("Monthly input data is required. Use WithMonths() to specify.");
         }
 
-        return _settings.ToRequest(_months, []);
+        return _settings.ToRequest(_months, _monthErrors);
     }
 }
