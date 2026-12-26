@@ -40,3 +40,25 @@ independent calculator confirms it, not when it equals our own output.
   paste our own output.
 - Compare amounts to one kuruş.
 - A new test is tried once against the broken code. A test that never failed proves nothing.
+
+## Commands
+
+```bash
+# Everything that needs no other tool, on both frameworks
+dotnet test
+
+# One class, or one test
+dotnet run --project tests/Turkish.HRSolutions.SalaryCalculator.Tests -f net11.0 -- --treenode-filter "/*/*/YearTests/*"
+
+# The live comparison: needs Bun and the submodule (git submodule update --init)
+dotnet run --project tests/Turkish.HRSolutions.SalaryCalculator.Tests -f net11.0 -- --treenode-filter "/*/*/AngularParityTests/*"
+
+# Record the Angular outputs again: after an update of external/maas-hesaplama, or for a new scenario
+dotnet run --project tests/Turkish.HRSolutions.SalaryCalculator.Tests -f net11.0 -- --treenode-filter "/*/*/AngularRecorder/*"
+```
+
+## A new Angular scenario
+
+Add it to `Parity/ParityScenarios.cs`: `CreateScenario` for twelve equal months, `CreateMonthlyInputScenario` for months
+that differ. Then record. The Angular project knows only the years and rates it ships, so a scenario cannot test a rule
+that it does not have; use the reference data for that.

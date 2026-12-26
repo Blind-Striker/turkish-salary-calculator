@@ -1,0 +1,34 @@
+name: Wrong amount / Yanlış tutar
+description: The library returns an amount that you do not expect
+body:
+  - type: textarea
+    id: input
+    attributes:
+      label: Input
+      description: Year, employee type, calculation mode, amounts and days per month, and every option you set. Code is best.
+      render: csharp
+    validations:
+      required: true
+
+  - type: textarea
+    id: amounts
+    attributes:
+      label: Expected and actual amounts
+      description: Name the month and the field, for example "March, IncomeTax".
+    validations:
+      required: true
+
+  - type: textarea
+    id: source
+    attributes:
+      label: Where does the expected amount come from?
+      description: A law, communiqué or circular (best), another calculator with its address, or a real payslip without personal data.
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Package version or commit
+    validations:
+      required: true

@@ -32,7 +32,7 @@ do not reopen a decision for convenience. When the decision changes, its documen
 
 - The package that users install has as few dependencies as possible. A new one needs a reason in the pull request.
 - Versions stand in `Directory.Packages.props`. An advisory fails the build: update the package, do not silence it.
-- An update of `external/maas-hesaplama` records its outputs again (`tests/README.md`).
+- An update of `external/maas-hesaplama` records its outputs again ([testing.md](testing.md#commands)).
 
 ## Releases
 
