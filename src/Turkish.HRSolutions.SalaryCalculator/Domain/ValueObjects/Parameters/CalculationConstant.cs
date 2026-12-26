@@ -3,7 +3,7 @@ using System.Text.Json.Serialization;
 namespace Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Parameters;
 
 /// <summary>
-/// Rates that are not tied to one year.
+/// The rates that the calculation applies to every year.
 /// </summary>
 /// <param name="MonthDayCount">The number of days in a payroll month, always 30.</param>
 /// <param name="StampTaxRate">The stamp tax rate on wages.</param>

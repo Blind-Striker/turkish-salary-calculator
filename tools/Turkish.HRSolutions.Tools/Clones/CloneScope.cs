@@ -5,7 +5,7 @@ namespace Turkish.HRSolutions.Tools.Clones;
 /// </summary>
 internal sealed record CloneScope(string Folder)
 {
-    public static IReadOnlyList<CloneScope> All { get; } = [new("src"), new("tests"), new("tools"), new("playground")];
+    public static IReadOnlyList<CloneScope> All { get; } = [new("src"), new("tests"), new("tools"), new("playground"), new("sandbox")];
 
     public string Baseline => $"{CloneDetector.Folder}/{Folder}.baseline.json";
 }

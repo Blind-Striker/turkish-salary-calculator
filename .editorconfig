@@ -498,7 +498,7 @@ dotnet_diagnostic.CA1872.severity = error
 # -----------------------------------------------------------------------------
 # 7.1 Task/Async Usage (CA2007-CA2016)
 # -----------------------------------------------------------------------------
-# ConfigureAwait(false) is mandatory in library code (net472 in the TFM matrix).
+# ConfigureAwait(false) is mandatory in library code.
 # Triple-enforced with MA0004 (§10.3) and VSTHRD111 (§9.1); tests exempt (§15)
 dotnet_diagnostic.CA2007.severity = error
 dotnet_diagnostic.CA2008.severity = error
@@ -552,7 +552,7 @@ dotnet_diagnostic.VSTHRD101.severity = error
 dotnet_diagnostic.VSTHRD103.severity = error
 dotnet_diagnostic.VSTHRD107.severity = error
 dotnet_diagnostic.VSTHRD110.severity = error
-# ConfigureAwait(false) is mandatory in library code (net472 in the TFM matrix);
+# ConfigureAwait(false) is mandatory in library code;
 # only rule of the trio whose docs explicitly cover ValueTask awaits
 dotnet_diagnostic.VSTHRD111.severity = error
 dotnet_diagnostic.VSTHRD114.severity = error
@@ -572,10 +572,6 @@ MA0011.exclude_tostring_methods = true
 # context-dependent code; Always reports every await without ConfigureAwait)
 MA0004.report = Always
 # Public API ships sealed-by-default (extend-only design); CA1852 covers internal only.
-# The stricter class_with_virtual_member_shoud_be_sealed option (sic, upstream typo) is
-# deliberately NOT enabled: client facade types are unsealed with virtual members + a
-# protected ctor as the consumer mocking seam — a class with virtual members is
-# inheritance-by-design and must stay exempt from the seal rule.
 MA0053.public_class_should_be_sealed = true
 # -----------------------------------------------------------------------------
 # 10.2 String/Culture Rules
@@ -715,17 +711,11 @@ generated_code = true
 dotnet_diagnostic.CA1707.severity = none
 dotnet_diagnostic.CS1591.severity = none
 
-# TUnit Assert.That reports false positives for MA0042 because the analyzer cannot model the assertion API shape.
-dotnet_diagnostic.MA0042.severity = none
-
 # No SynchronizationContext in tests - the src-side ConfigureAwait triple
 # (CA2007/MA0004/VSTHRD111) is noise here
 dotnet_diagnostic.CA2007.severity = none
 dotnet_diagnostic.MA0004.severity = none
 dotnet_diagnostic.VSTHRD111.severity = none
-
-# CA1716 judges names consumers see; test assemblies do not ship, so test namespaces such as Shared keep their names
-dotnet_diagnostic.CA1716.severity = none
 
 # =============================================================================
 # SECTION 16: ARBITRATION
@@ -734,7 +724,7 @@ dotnet_diagnostic.CA1716.severity = none
 
 # The parameter providers answer synchronously, because a calculation is synchronous: the embedded JSON is memory,
 # and a parameter file is read once. Winner: the synchronous provider contract.
-[src/Turkish.HRSolutions.SalaryCalculator/Infrastructure/{JsonLoader.cs,Providers/*.cs}]
+[src/Turkish.HRSolutions.SalaryCalculator/Infrastructure/{JsonLoader.cs,Providers/FileSystem*.cs}]
 dotnet_diagnostic.MA0045.severity = none
 
 # ToSnapshot copies every yearly total by name; one flat initializer reads better than three partial ones (MA0051).

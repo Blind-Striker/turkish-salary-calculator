@@ -12,11 +12,11 @@ namespace Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Parameters;
 /// <param name="Show">Whether the type is offered for selection.</param>
 /// <param name="SgkApplicable">The employee pays the SGK premium.</param>
 /// <param name="SgkMinWageBasedExemption">The premiums on the minimum wage are exempt (Law 7103, incentive 27103).</param>
-/// <param name="SgkMinWageBased17103Exemption">The premiums are exempt up to the minimum wage divided by the total premium rate (incentive 17103).</param>
+/// <param name="SgkMinWageBased17103Exemption">The premiums are exempt on the wage up to the minimum wage divided by the total premium rate, so the exempt premiums add up to at most one minimum wage (incentive 17103).</param>
 /// <param name="UnemploymentInsuranceApplicable">The employee pays the unemployment insurance premium.</param>
 /// <param name="AgiApplicable">The minimum living allowance applies in years before 2022.</param>
 /// <param name="IncomeTaxApplicable">The wage is subject to income tax.</param>
-/// <param name="TaxMinWageBasedExemption">The taxes on the minimum wage are left to the employer (incentives 17103 and 27103).</param>
+/// <param name="TaxMinWageBasedExemption">In years before 2022, the taxes on the minimum wage are left to the employer (incentives 17103 and 27103).</param>
 /// <param name="ResearchAndDevelopmentTaxExemption">The taxes on R&amp;D days are left to the employer (Laws 4691 and 5746).</param>
 /// <param name="StampTaxApplicable">The wage is subject to stamp tax.</param>
 /// <param name="EmployerSgkApplicable">The employer pays the SGK premium.</param>

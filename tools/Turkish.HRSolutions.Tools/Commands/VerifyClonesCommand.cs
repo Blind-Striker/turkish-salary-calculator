@@ -22,12 +22,17 @@ internal sealed class VerifyClonesCommand(IFileSystem fileSystem, IAnsiConsole c
         foreach (var scope in CloneScope.All)
         {
             var report = await detector.RunAsync(root, scope, settings.UpdateBaseline, cancellationToken).ConfigureAwait(false);
-            passed &= report.Passed;
+            passed &= report.Passed && report.StaleEntries.Count == 0;
 
             console.MarkupLineInterpolated(CultureInfo.InvariantCulture, $"{scope.Folder}: {report.Clones} clones, {report.Percentage:0.00}% of the lines, {report.NewClones.Count} new");
             foreach (var clone in settings.UpdateBaseline ? [] : report.NewClones)
             {
                 console.MarkupLineInterpolated(CultureInfo.InvariantCulture, $"  [red]new:[/] {clone}");
+            }
+
+            if (report.StaleEntries.Count > 0)
+            {
+                console.MarkupLineInterpolated(CultureInfo.InvariantCulture, $"  [red]gone:[/] {report.StaleEntries.Count} accepted copies left; run verify-clones --update-baseline");
             }
 
             if (!report.Passed && report.NewClones.Count == 0)

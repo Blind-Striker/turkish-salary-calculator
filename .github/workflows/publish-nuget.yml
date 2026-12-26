@@ -74,6 +74,9 @@ jobs:
           VERSION: ${{ inputs.version }}
         run: dotnet pack "$PROJECT" --configuration Release -p:Version="$VERSION" --output packages
 
+      - name: Check that the package carries its license
+        run: unzip -l packages/*.nupkg | grep -q " LICENSE$"
+
       - name: Log in to nuget.org
         id: login
         if: inputs.target == 'nuget'

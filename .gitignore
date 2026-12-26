@@ -812,6 +812,9 @@ fabric.properties
 
 .vscode
 
+CLAUDE.md
+ignored-docs/
+
 # Agent harness settings: only the shared ones are tracked
 .claude/*
 !.claude/settings.json

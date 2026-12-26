@@ -42,7 +42,7 @@ internal sealed class CloneDetector(IFileSystem fileSystem)
             throw new ToolRefusalException($"jscpd wrote no report for '{scope.Folder}': {result.StandardError.Trim()}");
         }
 
-        using var report = JsonDocument.Parse(await fileSystem.File.ReadAllTextAsync(path, cancellationToken).ConfigureAwait(false));
+        using var report = await ReadAsync(path, cancellationToken).ConfigureAwait(false);
         var total = report.RootElement.GetProperty("statistics").GetProperty("total");
 
         return new CloneReport(
@@ -51,8 +51,28 @@ internal sealed class CloneDetector(IFileSystem fileSystem)
             total.GetProperty("clones").GetInt32(),
             total.GetProperty("percentage").GetDecimal(),
             [.. NewClones(scope, report.RootElement)],
+            await StaleEntriesAsync(root, scope, work.Path, cancellationToken).ConfigureAwait(false),
             result.StandardError.Trim());
     }
+
+    /// <summary>
+    /// The baseline entries that no copy matches any more. They would let the same copy come back unseen.
+    /// </summary>
+    private async Task<IReadOnlyList<string>> StaleEntriesAsync(string root, CloneScope scope, string output, CancellationToken cancellationToken)
+    {
+        using var baseline = await ReadAsync(fileSystem.Path.Combine(root, scope.Baseline), cancellationToken).ConfigureAwait(false);
+        using var found = await ReadAsync(fileSystem.Path.Combine(output, "jscpd-report.sarif"), cancellationToken).ConfigureAwait(false);
+
+        var current = found.RootElement.GetProperty("runs").EnumerateArray()
+            .SelectMany(run => run.GetProperty("results").EnumerateArray())
+            .Select(result => result.GetProperty("partialFingerprints").GetProperty("jscpdCloneHash/v1").GetString())
+            .ToHashSet(StringComparer.Ordinal);
+
+        return [.. baseline.RootElement.GetProperty("fingerprints").EnumerateObject().Select(entry => entry.Name).Where(entry => !current.Contains(entry))];
+    }
+
+    private async Task<JsonDocument> ReadAsync(string path, CancellationToken cancellationToken) =>
+        JsonDocument.Parse(await fileSystem.File.ReadAllTextAsync(path, cancellationToken).ConfigureAwait(false));
 
     private static IEnumerable<string> NewClones(CloneScope scope, JsonElement report) =>
         report.GetProperty("duplicates").EnumerateArray()
