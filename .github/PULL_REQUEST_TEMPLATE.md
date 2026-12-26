@@ -104,3 +104,9 @@ If applicable, show the change in action.
 ```csharp
 // Example usage
 ```
+
+---
+
+By submitting this pull request, I confirm that:
+
+- [ ] I have read and agree to the project's [Code of Conduct](https://github.com/Blind-Striker/turkish-salary-calculator/blob/master/CODE_OF_CONDUCT.md)

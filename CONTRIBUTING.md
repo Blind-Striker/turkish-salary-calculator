@@ -173,10 +173,11 @@ policy.
 - Never put `[skip ci]` in a commit. The required check would not report, and the pull request
   could not merge.
 
-## License
+## License and conduct
 
 The project has no license file yet ([why](docs/adr/0009-no-package-before-the-license.md)). By submitting a pull request,
 you agree that your contribution may be published under the MIT License. There is no separate CLA.
+Everyone who takes part follows the [Code of Conduct](CODE_OF_CONDUCT.md).
 Contributors appear on the
 [Contributors](https://github.com/Blind-Striker/turkish-salary-calculator/graphs/contributors) page,
 and the release notes name significant contributions.

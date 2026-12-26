@@ -5,11 +5,13 @@
 ### Questions about using the library
 
 Read [the README](../README.md) first. It covers every kind of calculation, dependency injection, errors, warnings and own
-parameter files. If it does not answer your question, open an [issue](https://github.com/Blind-Striker/turkish-salary-calculator/issues).
+parameter files. If it does not answer your question:
+
+Ask in the [Q&A category of Discussions](https://github.com/Blind-Striker/turkish-salary-calculator/discussions/categories/q-a); usage questions are answered there.
 
 ### Wrong amounts, bugs and ideas
 
-Use the form that fits:
+Blank issues are disabled. Use the form that fits:
 
 - the [wrong-amount form](https://github.com/Blind-Striker/turkish-salary-calculator/issues/new?template=wrong_amount.yml),
   when the library gives an amount that you do not expect;
