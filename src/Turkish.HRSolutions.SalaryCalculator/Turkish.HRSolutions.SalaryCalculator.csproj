@@ -6,6 +6,8 @@
     <PolyUseEmbeddedAttribute>true</PolyUseEmbeddedAttribute>
     <IsPackable>true</IsPackable>
     <EnablePackageValidation>true</EnablePackageValidation>
+    <!-- The previous published release. Once a release is on nuget.org, this line moves to it. -->
+    <PackageValidationBaselineVersion>0.1.0</PackageValidationBaselineVersion>
     <!-- Keeps [Pure] in the compiled library, so that CA1806 can warn a caller who drops the result of a fluent step. -->
     <DefineConstants>$(DefineConstants);CONTRACTS_FULL</DefineConstants>
     <!-- Directory.Build.targets adds the file, with links to the commit. -->
