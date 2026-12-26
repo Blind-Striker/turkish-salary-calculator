@@ -1,5 +1,4 @@
 using System.ComponentModel;
-using System.Diagnostics;
 using System.IO.Abstractions;
 using System.Text.Json;
 using CliWrap;
@@ -93,8 +92,6 @@ public sealed class AngularCalculatorClient : IAsyncInitializer, IAsyncDisposabl
 
         var inputJson = JsonSerializer.Serialize(input, ParityJsonContext.Default.TestInput);
 
-        var stopwatch = Stopwatch.StartNew();
-
         try
         {
             var result = await Cli.Wrap("bun")
@@ -103,8 +100,6 @@ public sealed class AngularCalculatorClient : IAsyncInitializer, IAsyncDisposabl
                 .WithStandardInputPipe(PipeSource.FromString(inputJson))
                 .WithValidation(CommandResultValidation.None)
                 .ExecuteBufferedAsync(cancellationToken);
-
-            stopwatch.Stop();
 
             if (string.IsNullOrWhiteSpace(result.StandardOutput))
             {
@@ -119,7 +114,6 @@ public sealed class AngularCalculatorClient : IAsyncInitializer, IAsyncDisposabl
                             ? null
                             : [result.StandardError],
                     },
-                    ElapsedMs = stopwatch.ElapsedMilliseconds,
                 };
             }
 
@@ -135,16 +129,13 @@ public sealed class AngularCalculatorClient : IAsyncInitializer, IAsyncDisposabl
                         Message = "Failed to deserialize CLI response",
                         Details = [result.StandardOutput],
                     },
-                    ElapsedMs = stopwatch.ElapsedMilliseconds,
                 };
             }
 
-            response.ElapsedMs = stopwatch.ElapsedMilliseconds;
             return response;
         }
         catch (Exception ex)
         {
-            stopwatch.Stop();
             return new AngularCliResponse
             {
                 Success = false,
@@ -154,7 +145,6 @@ public sealed class AngularCalculatorClient : IAsyncInitializer, IAsyncDisposabl
                     Message = ex.Message,
                     Details = ex.StackTrace is not null ? [ex.StackTrace] : null,
                 },
-                ElapsedMs = stopwatch.ElapsedMilliseconds,
             };
         }
     }

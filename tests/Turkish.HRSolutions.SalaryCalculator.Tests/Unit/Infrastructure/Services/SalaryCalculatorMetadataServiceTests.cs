@@ -1,3 +1,4 @@
+using TUnit.Assertions.Enums;
 using Turkish.HRSolutions.SalaryCalculator.Application.Services;
 using Turkish.HRSolutions.SalaryCalculator.Application.Validation;
 using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Identifiers;
@@ -30,8 +31,8 @@ public sealed class SalaryCalculatorMetadataServiceTests
 
         var years = service.GetAvailableYears();
 
-        await Assert.That(years.Contains(2024)).IsTrue();
-        await Assert.That(years.Contains(2025)).IsTrue();
+        await Assert.That(years).Contains(2024);
+        await Assert.That(years).Contains(2025);
     }
 
     [Test]
@@ -64,7 +65,7 @@ public sealed class SalaryCalculatorMetadataServiceTests
         var types = service.GetEmployeeTypes();
 
         // All types should have non-empty names (visible types have names)
-        await Assert.That(types.All(t => !string.IsNullOrWhiteSpace(t.Name))).IsTrue();
+        await Assert.That(types.Where(t => string.IsNullOrWhiteSpace(t.Name))).IsEmpty();
     }
 
     [Test]
@@ -78,7 +79,7 @@ public sealed class SalaryCalculatorMetadataServiceTests
 
         await Assert.That(service.GetEmployeeTypes(year).Any(type => type.Id == EmployeeTypeId.Personnel27103)).IsEqualTo(expected);
         await Assert.That(service.GetCapabilities(year, EmployeeTypeId.Personnel27103).IsSuccess).IsEqualTo(expected);
-        await Assert.That(service.GetEmployeeTypes().Any(type => type.Id == EmployeeTypeId.Personnel27103)).IsTrue();
+        await Assert.That(service.GetEmployeeTypes().Select(type => type.Id)).Contains(EmployeeTypeId.Personnel27103);
     }
 
     [Test]
@@ -131,10 +132,9 @@ public sealed class SalaryCalculatorMetadataServiceTests
 
         var degrees = service.GetDisabilityDegrees();
 
-        await Assert.That(degrees.Any(d => d.Id == DisabilityDegreeId.None)).IsTrue();
-        await Assert.That(degrees.Any(d => d.Id == DisabilityDegreeId.First)).IsTrue();
-        await Assert.That(degrees.Any(d => d.Id == DisabilityDegreeId.Second)).IsTrue();
-        await Assert.That(degrees.Any(d => d.Id == DisabilityDegreeId.Third)).IsTrue();
+        // Which degrees are offered matters, not their order.
+        await Assert.That(degrees.Select(d => d.Id)).IsEquivalentTo(
+            [DisabilityDegreeId.None, DisabilityDegreeId.First, DisabilityDegreeId.Second, DisabilityDegreeId.Third], CollectionOrdering.Any);
     }
 
     [Test]

@@ -1,3 +1,4 @@
+using TUnit.Assertions.Enums;
 using Turkish.HRSolutions.SalaryCalculator.Common.Results;
 using Turkish.HRSolutions.SalaryCalculator.Infrastructure.Providers;
 
@@ -30,7 +31,7 @@ public sealed class YearParameterProviderTests
         var provider = YearParameterProvider.Embedded;
 
         await Assert.That(provider.LoadErrors).IsEmpty();
-        await Assert.That(provider.AvailableYears.SequenceEqual(Enumerable.Range(2016, 11))).IsTrue();
+        await Assert.That(provider.AvailableYears).IsEquivalentTo(Enumerable.Range(2016, 11), CollectionOrdering.Matching);
         await Assert.That(provider.GetParameter(2026)!.Year).IsEqualTo(2026);
         await Assert.That(provider.HasYear(2026)).IsTrue();
     }

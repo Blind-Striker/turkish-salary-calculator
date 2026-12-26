@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text.RegularExpressions;
 using Microsoft.Extensions.DependencyInjection;
 using Testably.Abstractions;
+using TUnit.Assertions.Enums;
 using Turkish.HRSolutions.SalaryCalculator.Application.Extensions;
 using Turkish.HRSolutions.SalaryCalculator.Application.Requests;
 using Turkish.HRSolutions.SalaryCalculator.Application.Responses;
@@ -201,7 +202,7 @@ public sealed partial class ReadmeExamplesTests
         // end
 
         await Assert.That(succeeded).IsTrue();
-        await Assert.That(warnings.Select(warning => warning.Code)).IsEquivalentTo([ErrorCode.AgiNotApplicable]);
+        await Assert.That(warnings.Select(warning => warning.Code)).IsEquivalentTo([ErrorCode.AgiNotApplicable], CollectionOrdering.Matching);
     }
 
     [Test]
@@ -231,7 +232,7 @@ public sealed partial class ReadmeExamplesTests
         services.AddSalaryCalculator();
         // end
 
-        await Assert.That(services.Any(service => service.ServiceType == typeof(ISalaryCalculator))).IsTrue();
+        await Assert.That(services.Select(service => service.ServiceType)).Contains(typeof(ISalaryCalculator));
     }
 
     [Test]

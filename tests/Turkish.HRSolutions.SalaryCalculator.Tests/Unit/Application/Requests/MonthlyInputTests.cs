@@ -1,3 +1,4 @@
+using TUnit.Assertions.Enums;
 using Turkish.HRSolutions.SalaryCalculator.Application.Requests;
 using Turkish.HRSolutions.SalaryCalculator.Common.Results;
 using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Enums;
@@ -71,7 +72,7 @@ public sealed class MonthlyInputTests
         // Assert
         await Assert.That(result.IsSuccess).IsTrue();
         await Assert.That(result.Value).Count().IsEqualTo(12);
-        await Assert.That(result.Value.All(m => m.Salary == 30_000m)).IsTrue();
+        await Assert.That(result.Value.Select(m => m.Salary)).IsEquivalentTo(Enumerable.Repeat(30_000m, 12), CollectionOrdering.Matching);
     }
 
     [Test]
@@ -130,8 +131,8 @@ public sealed class MonthlyInputTests
 
         // Assert
         await Assert.That(result.IsSuccess).IsTrue();
-        await Assert.That(result.Value.All(m => m.WorkedDays == 30)).IsTrue();
-        await Assert.That(result.Value.All(m => m.RnDDays == 0)).IsTrue();
+        await Assert.That(result.Value.Select(m => m.WorkedDays)).IsEquivalentTo(Enumerable.Repeat(30, 12), CollectionOrdering.Matching);
+        await Assert.That(result.Value.Select(m => m.RnDDays)).IsEquivalentTo(Enumerable.Repeat(0, 12), CollectionOrdering.Matching);
     }
 
     [Test]
@@ -223,7 +224,7 @@ public sealed class MonthlyInputTests
         // Assert
         await Assert.That(result.IsSuccess).IsTrue();
         await Assert.That(result.Value).Count().IsEqualTo(12);
-        await Assert.That(result.Value.All(m => m.Salary == 50_000m)).IsTrue();
+        await Assert.That(result.Value.Select(m => m.Salary)).IsEquivalentTo(Enumerable.Repeat(50_000m, 12), CollectionOrdering.Matching);
     }
 
     [Test]
@@ -267,7 +268,7 @@ public sealed class MonthlyInputTests
 
         // Assert
         await Assert.That(result).Count().IsEqualTo(12);
-        await Assert.That(result.All(m => m.Salary == 45_000m)).IsTrue();
+        await Assert.That(result.Select(m => m.Salary)).IsEquivalentTo(Enumerable.Repeat(45_000m, 12), CollectionOrdering.Matching);
     }
 
     [Test]
@@ -277,7 +278,7 @@ public sealed class MonthlyInputTests
         var result = MonthlyInput.Uniform(45_000m);
 
         // Assert
-        await Assert.That(result.All(m => m.WorkedDays == 30)).IsTrue();
+        await Assert.That(result.Select(m => m.WorkedDays)).IsEquivalentTo(Enumerable.Repeat(30, 12), CollectionOrdering.Matching);
     }
 
     [Test]
@@ -287,7 +288,7 @@ public sealed class MonthlyInputTests
         var result = MonthlyInput.Uniform(45_000m);
 
         // Assert
-        await Assert.That(result.All(m => m.RnDDays == 0)).IsTrue();
+        await Assert.That(result.Select(m => m.RnDDays)).IsEquivalentTo(Enumerable.Repeat(0, 12), CollectionOrdering.Matching);
     }
 
     [Test]
@@ -297,8 +298,8 @@ public sealed class MonthlyInputTests
         var result = MonthlyInput.Uniform(45_000m, workedDays: 25, rndDays: 20);
 
         // Assert
-        await Assert.That(result.All(m => m.WorkedDays == 25)).IsTrue();
-        await Assert.That(result.All(m => m.RnDDays == 20)).IsTrue();
+        await Assert.That(result.Select(m => m.WorkedDays)).IsEquivalentTo(Enumerable.Repeat(25, 12), CollectionOrdering.Matching);
+        await Assert.That(result.Select(m => m.RnDDays)).IsEquivalentTo(Enumerable.Repeat(20, 12), CollectionOrdering.Matching);
     }
 
     [Test]

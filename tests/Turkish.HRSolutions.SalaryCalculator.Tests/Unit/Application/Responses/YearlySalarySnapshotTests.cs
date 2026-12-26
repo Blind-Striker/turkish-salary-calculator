@@ -1,4 +1,5 @@
 using System.Globalization;
+using TUnit.Assertions.Enums;
 using Turkish.HRSolutions.SalaryCalculator.Application.Extensions;
 using Turkish.HRSolutions.SalaryCalculator.Application.Requests;
 using Turkish.HRSolutions.SalaryCalculator.Application.Responses;
@@ -51,7 +52,7 @@ public sealed class YearlySalarySnapshotTests
             await Assert.That(average(year)).IsEqualTo(expected / 8).Because(name + " is averaged over the eight months with a salary");
         }
 
-        await Assert.That(Samples.Any(year => total(year) != 0m)).IsTrue().Because(name + " must occur in a sample");
+        await Assert.That(Samples.Select(total).Where(sum => sum != 0m)).IsNotEmpty().Because(name + " must occur in a sample");
     }
 
     public static IEnumerable<Func<(string Name, Func<YearlySalarySnapshot, decimal> Total, Func<YearlySalarySnapshot, decimal> Average, Func<MonthlyBreakdown, decimal> Amount)>> Totals()
@@ -129,7 +130,7 @@ public sealed class YearlySalarySnapshotTests
     public async Task MonthlyBreakdowns_Should_Be_In_Calendar_Order()
     {
         await Assert.That(PartialYear.Year).IsEqualTo(2024);
-        await Assert.That(PartialYear.MonthlyBreakdowns.Select(month => month.Month).SequenceEqual(MonthsOfYear.AllMonths)).IsTrue();
+        await Assert.That(PartialYear.MonthlyBreakdowns.Select(month => month.Month)).IsEquivalentTo(MonthsOfYear.AllMonths, CollectionOrdering.Matching);
     }
 
     [Test]

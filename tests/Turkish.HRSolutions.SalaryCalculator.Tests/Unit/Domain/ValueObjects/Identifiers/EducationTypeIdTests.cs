@@ -1,6 +1,6 @@
 using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Identifiers;
 
-namespace Turkish.HRSolutions.SalaryCalculator.Tests.Unit.Domain.ValueObjects;
+namespace Turkish.HRSolutions.SalaryCalculator.Tests.Unit.Domain.ValueObjects.Identifiers;
 
 public sealed class EducationTypeIdTests
 {
