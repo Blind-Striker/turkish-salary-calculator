@@ -2,6 +2,7 @@
 
   <PropertyGroup>
     <TargetFramework>$(LatestTargetFramework)</TargetFramework>
+    <PublishAot>true</PublishAot>
   </PropertyGroup>
 
   <ItemGroup>
