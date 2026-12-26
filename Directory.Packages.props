@@ -19,8 +19,8 @@
     <!-- Downlevel targets (netstandard2.0 / net472) -->
     <PackageVersion Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" />
     <PackageVersion Include="Polyfill" Version="12.1.0" />
-    <PackageVersion Include="System.Collections.Immutable" Version="11.0.1" />
-    <PackageVersion Include="System.Text.Json" Version="11.0.1" />
+    <PackageVersion Include="System.Collections.Immutable" Version="10.0.16" />
+    <PackageVersion Include="System.Text.Json" Version="10.0.16" />
     <!-- OTEL Dependencies -->
     <PackageVersion Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" Version="1.22.0" />
     <PackageVersion Include="OpenTelemetry.Extensions.Hosting" Version="1.22.0" />
