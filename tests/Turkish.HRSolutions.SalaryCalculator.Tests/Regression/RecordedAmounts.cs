@@ -1,6 +1,7 @@
 using System.Globalization;
 using Testably.Abstractions;
 using Turkish.HRSolutions.SalaryCalculator.Tests.Parity;
+using Turkish.HRSolutions.SalaryCalculator.Tests.Support;
 
 namespace Turkish.HRSolutions.SalaryCalculator.Tests.Regression;
 
@@ -16,9 +17,9 @@ internal static class RecordedAmounts
 
     public static async Task<IReadOnlyList<AmountGroup>> ReadAsync()
     {
-        var lines = await FileSystem.File.ReadAllLinesAsync(FileSystem.Path.Combine(AppContext.BaseDirectory, "Regression", FileName)).ConfigureAwait(false);
+        var lines = await TextFile.ReadLinesAsync(FileSystem.Path.Combine(AppContext.BaseDirectory, "Regression", FileName)).ConfigureAwait(false);
 
-        return [.. lines.Skip(1).Select(static line => line.Split('\t')).Select(static row => new AmountGroup(string.Join('\t', row[..3]), int.Parse(row[3], CultureInfo.InvariantCulture), row[4], row[5], row[6]))];
+        return [.. lines.Skip(1).Select(static line => line.Split('\t')).Select(static row => new AmountGroup(string.Join('\t', row.Take(3)), int.Parse(row[3], CultureInfo.InvariantCulture), row[4], row[5], row[6]))];
     }
 
     /// <summary>Writes the file beside this source, not the copy beside the test program.</summary>
@@ -26,7 +27,7 @@ internal static class RecordedAmounts
     {
         var lines = groups.Select(static group => string.Create(CultureInfo.InvariantCulture, $"{group.Key}\t{group.Payrolls}\t{group.FinalNet}\t{group.TotalCost}\t{group.Digest}"));
 
-        return FileSystem.File.WriteAllTextAsync(
+        return TextFile.WriteAsync(
             FileSystem.Path.Combine(AngularCalculatorClient.ResolveRepoRoot(FileSystem), "tests", "Turkish.HRSolutions.SalaryCalculator.Tests", "Regression", FileName),
             string.Join('\n', lines.Prepend(Header)) + "\n");
     }

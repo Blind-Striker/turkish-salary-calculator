@@ -77,9 +77,10 @@ Versions live in `Directory.Packages.props`, the SDK in `global.json`, and repos
 work that needs it. It lands as one pull request with one commit per class, in this order, so a
 class can be reverted alone, and the pull request passes the full completion gate:
 
-1. **Servicing and shipped dependencies** — the SDK feature band and the runtime's servicing packages.
-   The CHANGELOG names every raised dependency floor of the shipped package and the
-   security fixes it carries.
+1. **Servicing and shipped dependencies** — the SDK feature band, the runtime's servicing packages,
+   and Polyfill. The CHANGELOG names every raised dependency floor of the shipped package and the
+   security fixes it carries; Polyfill's new members are audited against `BannedSymbols.txt`, and
+   the gaps in [ADR-0007](../adr/0007-frameworks-native-aot-and-json.md) are read again: one may close now.
 2. **Tooling, playground and sandbox.**
 3. **Analyzers** — every new diagnostic is decided per rule under the analyzer policy in
    `quality-gates.md`, never by a blanket suppression.
@@ -134,7 +135,8 @@ request. An advisory fails the build: update the package, do not silence it. An 
 its outputs again ([testing.md](testing.md#commands)).
 
 **Releases.** Only the maintainer starts `publish-nuget.yml`. It asks for the exact version and commit, and it
-refuses a package without its license ([ADR-0009](../adr/0009-mit-license-with-attribution.md)).
+refuses a package without its license ([ADR-0009](../adr/0009-mit-license-with-attribution.md)), under another id or from another
+commit.
 
 ## Left out, and why
 
@@ -142,10 +144,8 @@ refuses a package without its license ([ADR-0009](../adr/0009-mit-license-with-a
 |---|---|
 | Claims about OpenCode | Its six places are those of the law here, one by one |
 | Generated output, and the byte-identical generator checks of a refresh | Nothing is generated |
-| The platform gaps read again at each refresh | There is no `#if` and no list of gaps; the first one starts it |
 | The consumer leg run before a NuGet.org release | No server build to test against |
 | The project board and its draft items | That board belongs to the opencode-dotnet organization. The roadmap page takes the place of its draft items |
 | The private companion repository, the research log | There is neither |
 | The merge queue | Deferred, by decision of the maintainer (26 December 2026) |
 | CI that is chosen by the changed paths | Not now: every change gets the full run (`quality-gates.md`) |
-| Polyfill | Not referenced yet; the rule arrives with the package |

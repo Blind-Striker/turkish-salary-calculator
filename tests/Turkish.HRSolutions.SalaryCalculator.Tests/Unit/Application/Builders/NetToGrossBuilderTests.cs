@@ -9,7 +9,7 @@ public sealed class NetToGrossBuilderTests
     {
         var calculator = CreateCalculator();
 
-        var request = calculator.UseNetToGross
+        var request = calculator.UseNetToGross()
             .ForYear(2024)
             .Build(MonthlyInput.Uniform(30_000m));
 
@@ -21,7 +21,7 @@ public sealed class NetToGrossBuilderTests
     {
         var calculator = CreateCalculator();
 
-        var request = calculator.UseNetToGross
+        var request = calculator.UseNetToGross()
             .ForYear(2025)
             .Build(MonthlyInput.Uniform(30_000m));
 
@@ -33,7 +33,7 @@ public sealed class NetToGrossBuilderTests
     {
         var calculator = CreateCalculator();
 
-        var request = calculator.UseNetToGross
+        var request = calculator.UseNetToGross()
             .ForYear(2024)
             .WithEmployeeType(EmployeeTypeId.Teknokent4691)
             .Build(MonthlyInput.Uniform(30_000m));
@@ -46,7 +46,7 @@ public sealed class NetToGrossBuilderTests
     {
         var calculator = CreateCalculator();
 
-        var request = calculator.UseNetToGross
+        var request = calculator.UseNetToGross()
             .ForYear(2021)
             .WithAgiIncludedInNet()
             .Build(MonthlyInput.Uniform(25_000m));
@@ -59,7 +59,7 @@ public sealed class NetToGrossBuilderTests
     {
         var calculator = CreateCalculator();
 
-        var request = calculator.UseNetToGross
+        var request = calculator.UseNetToGross()
             .ForYear(2021)
             .WithAgiIncludedInNet(false)
             .Build(MonthlyInput.Uniform(25_000m));
@@ -72,7 +72,7 @@ public sealed class NetToGrossBuilderTests
     {
         var calculator = CreateCalculator();
 
-        var request = calculator.UseNetToGross
+        var request = calculator.UseNetToGross()
             .ForYear(2021)
             .Build(MonthlyInput.Uniform(25_000m));
 
@@ -84,13 +84,13 @@ public sealed class NetToGrossBuilderTests
     {
         var calculator = CreateCalculator();
 
-        var withoutAgi = calculator.UseNetToGross
+        var withoutAgi = calculator.UseNetToGross()
             .ForYear(2021)
             .WithAgi(AgiSettings.MarriedSpouseNotWorking(2))
             .WithAgiIncludedInNet(false)
             .Calculate(25_000m);
 
-        var withAgi = calculator.UseNetToGross
+        var withAgi = calculator.UseNetToGross()
             .ForYear(2021)
             .WithAgi(AgiSettings.MarriedSpouseNotWorking(2))
             .WithAgiIncludedInNet(true)
@@ -107,7 +107,7 @@ public sealed class NetToGrossBuilderTests
     {
         var calculator = CreateCalculator();
 
-        var result = calculator.UseNetToGross
+        var result = calculator.UseNetToGross()
             .ForYear(2024)
             .Calculate(30_000m);
 
@@ -121,14 +121,14 @@ public sealed class NetToGrossBuilderTests
         var calculator = CreateCalculator();
         const decimal desiredNet = 30_000m;
 
-        var netToGrossResult = calculator.UseNetToGross
+        var netToGrossResult = calculator.UseNetToGross()
             .ForYear(2024)
             .Calculate(desiredNet);
 
         await Assert.That(netToGrossResult.IsSuccess).IsTrue();
 
         var foundGross = netToGrossResult.Value.AvgCalculatedGrossSalary;
-        var verifyResult = calculator.UseGrossToNet
+        var verifyResult = calculator.UseGrossToNet()
             .ForYear(2024)
             .Calculate(foundGross);
 
@@ -143,7 +143,7 @@ public sealed class NetToGrossBuilderTests
     {
         var calculator = CreateCalculator();
 
-        var request = calculator.UseNetToGross
+        var request = calculator.UseNetToGross()
             .ForYear(2024)
             .WithDisability(DisabilityDegreeId.Second)
             .Build(MonthlyInput.Uniform(30_000m));
@@ -156,7 +156,7 @@ public sealed class NetToGrossBuilderTests
     {
         var calculator = CreateCalculator();
 
-        var request = calculator.UseNetToGross
+        var request = calculator.UseNetToGross()
             .ForYear(2024)
             .AsPensioner()
             .Build(MonthlyInput.Uniform(30_000m));

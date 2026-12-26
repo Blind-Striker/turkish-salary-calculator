@@ -56,7 +56,7 @@ internal sealed class ParameterReader(ParameterFaults faults)
         // The JSON reader refuses the mark that some editors put in front of a file.
         json = json.StartsWith(ByteOrderMark) ? json[ByteOrderMark.Length..] : json;
 
-        if (json.Trim(" \t\r\n"u8).IsEmpty)
+        if (json.IndexOfAnyExcept(" \t\r\n"u8) < 0)
         {
             faults.Add(Error.Configuration(ErrorCode.ConfigurationFileEmpty, $"Parameter file is empty: '{name}'"));
             return null;

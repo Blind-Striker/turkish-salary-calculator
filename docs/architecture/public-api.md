@@ -7,9 +7,9 @@ What a user of the library sees, and the rules behind it. The [README](../../REA
 ## Two doors, one contract
 
 ```text
-UseGrossToNet / UseNetToGross / UseTotalToGross ─┐
-SalaryCalculationRequest.For(year, mode)… ───────┼─► SalaryCalculationRequest ─► ISalaryCalculator.Calculate ─► Result<YearlySalarySnapshot>
-new SalaryCalculationRequest(…) ─────────────────┘
+UseGrossToNet() / UseNetToGross() / UseTotalToGross() ─┐
+SalaryCalculationRequest.For(year, mode)… ─────────────┼─► SalaryCalculationRequest ─► ISalaryCalculator.Calculate ─► Result<YearlySalarySnapshot>
+new SalaryCalculationRequest(…) ───────────────────────┘
 ```
 
 The request record is the contract, builders only fill it ([ADR-0002](../adr/0002-the-request-is-the-contract.md)). A new
@@ -19,6 +19,8 @@ direction, as `WithAgiIncludedInNet`.
 
 - **The direction comes first, then the year.** An entry point returns a `YearStep<TDirection>` that offers only `ForYear`, so the
   compiler refuses a calculation without a year. `SalaryCalculationRequest.For` asks for both at once.
+- **Everything that starts or continues a calculation is a method,** also the entry points, so that C# 7.3 and Visual Basic can call
+  it.
 - **A fluent step is a new value.** `Calculation<TDirection>` and `SalaryCalculationRequestBuilder` are immutable structs and allocate
   nothing. Setting something twice
   replaces it as a whole. Every step carries `[Pure]`, so that an analyzer can warn about a step whose result nobody uses.

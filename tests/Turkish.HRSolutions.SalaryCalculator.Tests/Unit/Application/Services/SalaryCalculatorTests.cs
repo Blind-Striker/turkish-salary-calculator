@@ -25,7 +25,7 @@ public sealed class SalaryCalculatorTests
     [Test]
     public async Task Calculate_Should_PayNothing_When_NoDayIsWorked()
     {
-        var year = Calculator.UseGrossToNet.ForYear(2026).Calculate(MonthlyInput.Uniform(60_000m, workedDays: 0)).Value;
+        var year = Calculator.UseGrossToNet().ForYear(2026).Calculate(MonthlyInput.Uniform(60_000m, workedDays: 0)).Value;
 
         await Assert.That(year.EmployerTotalCost).IsEqualTo(0m);
         await Assert.That(year.NetSalary).IsEqualTo(0m);
@@ -34,7 +34,7 @@ public sealed class SalaryCalculatorTests
     [Test]
     public async Task Calculate_Should_CostWhatWasEntered_When_AgiIsPaidToo()
     {
-        var year = Calculator.UseTotalToGross.ForYear(2020).WithAgi(AgiSettings.MarriedSpouseNotWorking(2)).Calculate(10_000m).Value;
+        var year = Calculator.UseTotalToGross().ForYear(2020).WithAgi(AgiSettings.MarriedSpouseNotWorking(2)).Calculate(10_000m).Value;
 
         await Assert.That(year.MonthlyBreakdowns[0].AgiAmount).IsGreaterThan(0m);
         await Assert.That(year.MonthlyBreakdowns[0].EmployerTotalCost).IsEqualTo(10_000m).Within(0.001m);
@@ -47,7 +47,7 @@ public sealed class SalaryCalculatorTests
         const decimal fullMonth = 375.2325m;
 
         var month = Calculator
-            .UseGrossToNet
+            .UseGrossToNet()
             .ForYear(2020)
             .WithEmployeeType(EmployeeTypeId.Personnel27103)
             .Calculate(MonthlyInput.Uniform(10_000m, workedDays: 15))
@@ -60,7 +60,7 @@ public sealed class SalaryCalculatorTests
     [Test]
     public async Task AsPensioner_Should_LeaveTheSettingOff_When_False()
     {
-        var request = Calculator.UseGrossToNet.ForYear(2026).AsPensioner(false).Build(MonthlyInput.Uniform(60_000m));
+        var request = Calculator.UseGrossToNet().ForYear(2026).AsPensioner(false).Build(MonthlyInput.Uniform(60_000m));
 
         await Assert.That(request.IsPensioner).IsFalse();
     }
@@ -75,7 +75,7 @@ public sealed class SalaryCalculatorTests
     public async Task Calculate_Should_HalveWhatTheDiscountLeaves_When_EveryDayIsForRnD(EmployerSector? sector, decimal expectedRate)
     {
         var month = Calculator
-            .UseGrossToNet
+            .UseGrossToNet()
             .ForYear(2026)
             .WithEmployeeType(EmployeeTypeId.Teknokent4691)
             .WithEmployerDiscount(sector)
@@ -91,7 +91,7 @@ public sealed class SalaryCalculatorTests
     {
         // 5,004 / (14 % + 1 % + 20.5 % + 2 %) = 13,344 is the exempt base, and the employer pays 20.5 % on it.
         var month = Calculator
-            .UseGrossToNet
+            .UseGrossToNet()
             .ForYear(2022)
             .WithEmployeeType(EmployeeTypeId.Personnel17103)
             .Calculate(30_000m)
@@ -107,9 +107,9 @@ public sealed class SalaryCalculatorTests
     [Arguments(15)]
     public async Task Calculate_Should_FindTheGrossOfADesiredNet_When_OnlyAFewDaysAreWorked(int workedDays)
     {
-        var net = Calculator.UseGrossToNet.ForYear(2026).Calculate(MonthlyInput.Uniform(100_000m, workedDays)).Value.MonthlyBreakdowns[0].NetSalary;
+        var net = Calculator.UseGrossToNet().ForYear(2026).Calculate(MonthlyInput.Uniform(100_000m, workedDays)).Value.MonthlyBreakdowns[0].NetSalary;
 
-        var month = Calculator.UseNetToGross.ForYear(2026).Calculate(MonthlyInput.Uniform(net * 30m / workedDays, workedDays)).Value.MonthlyBreakdowns[0];
+        var month = Calculator.UseNetToGross().ForYear(2026).Calculate(MonthlyInput.Uniform(net * 30m / workedDays, workedDays)).Value.MonthlyBreakdowns[0];
 
         await Assert.That(month.NetSalary).IsEqualTo(net).Within(0.001m);
         await Assert.That(month.CalculatedGrossSalary).IsEqualTo(100_000m * workedDays / 30m).Within(0.01m);
@@ -125,7 +125,7 @@ public sealed class SalaryCalculatorTests
     {
         var months = MonthlyInput.FillForward((MonthsOfYear.January, 0m, enteredDays, 0), (MonthsOfYear.May, 60_000m, 30, 0)).Value;
 
-        var year = Calculator.UseGrossToNet.ForYear(2026).Calculate(months).Value;
+        var year = Calculator.UseGrossToNet().ForYear(2026).Calculate(months).Value;
 
         await Assert.That(year.TotalWorkDays).IsEqualTo(240);
         await Assert.That(year.FirstHalfWorkedDays).IsEqualTo(60);
@@ -140,7 +140,7 @@ public sealed class SalaryCalculatorTests
     {
         var months = MonthlyInput.FillForward((MonthsOfYear.January, 50_000m, 30, 0), (MonthsOfYear.July, 0m, 0, 0)).Value;
 
-        var year = Calculator.UseGrossToNet.ForYear(2024).Calculate(months).Value;
+        var year = Calculator.UseGrossToNet().ForYear(2024).Calculate(months).Value;
 
         await Assert.That(year.FirstHalfWorkedDays).IsEqualTo(180);
         await Assert.That(year.FirstHalfEmployerTotalCost).IsEqualTo(year.EmployerTotalCost);
@@ -156,10 +156,10 @@ public sealed class SalaryCalculatorTests
     public async Task Calculate_Should_FindTheLowestGross_When_SeveralGiveTheDesiredNet()
     {
         const decimal minimumWage2021 = 3_577.50m;
-        var gross = Calculator.UseGrossToNet.ForYear(2021).WithAgi(AgiSettings.Unmarried()).Calculate(minimumWage2021).Value;
+        var gross = Calculator.UseGrossToNet().ForYear(2021).WithAgi(AgiSettings.Unmarried()).Calculate(minimumWage2021).Value;
         var months = gross.MonthlyBreakdowns.Select(month => new MonthlyInput(month.Month, month.FinalNetSalary));
 
-        var back = Calculator.UseNetToGross.ForYear(2021).WithAgi(AgiSettings.Unmarried()).WithAgiIncludedInNet().Calculate(months).Value;
+        var back = Calculator.UseNetToGross().ForYear(2021).WithAgi(AgiSettings.Unmarried()).WithAgiIncludedInNet().Calculate(months).Value;
 
         await Assert.That(back.MonthlyBreakdowns.Select(month => month.CalculatedGrossSalary).Distinct().Single()).IsEqualTo(minimumWage2021);
     }
@@ -180,7 +180,7 @@ public sealed class SalaryCalculatorTests
         var calculator = SalaryCalculatorBuilder.Create(parameters);
         var months = MonthlyInput.FillForward((MonthsOfYear.January, net), (MonthsOfYear.February, 0m)).Value;
 
-        var january = calculator.UseNetToGross.ForYear(2026).WithMinWageExemption(hasExemption).Calculate(months).Value.MonthlyBreakdowns[0];
+        var january = calculator.UseNetToGross().ForYear(2026).WithMinWageExemption(hasExemption).Calculate(months).Value.MonthlyBreakdowns[0];
 
         await Assert.That(january.NetSalary).IsEqualTo(net).Within(0.001m);
     }

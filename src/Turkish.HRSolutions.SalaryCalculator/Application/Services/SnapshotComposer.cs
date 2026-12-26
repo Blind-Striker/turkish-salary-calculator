@@ -53,8 +53,8 @@ internal static class SnapshotComposer
     public static YearlySalarySnapshot ComposeYear(SalaryParameters parameters, int year, MonthlyBreakdown[] months)
     {
         var monthDayCount = parameters.Constants.CalculationConstants.MonthDayCount;
-        var firstDays = CountWorkedDays(months.AsSpan(..MonthsInHalfYear));
-        var secondDays = CountWorkedDays(months.AsSpan(MonthsInHalfYear..));
+        var firstDays = CountWorkedDays(months.AsSpan()[..MonthsInHalfYear]);
+        var secondDays = CountWorkedDays(months.AsSpan()[MonthsInHalfYear..]);
         var total = 0m;
         var firstCost = 0m;
         var secondCost = 0m;

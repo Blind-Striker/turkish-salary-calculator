@@ -8,30 +8,45 @@ namespace Turkish.HRSolutions.SalaryCalculator;
 /// <example>
 /// <code>
 /// var calculator = SalaryCalculatorBuilder.Create();
-/// var result = calculator.UseGrossToNet.ForYear(2026).Calculate(60_000m);
+/// var result = calculator.UseGrossToNet().ForYear(2026).Calculate(60_000m);
 /// </code>
 /// </example>
 public static class SalaryCalculatorExtensions
 {
     /// <summary>
-    /// Provides the entry points for <see cref="ISalaryCalculator"/>.
+    /// Starts a calculation from the gross salary to the net salary and the employer cost.
     /// </summary>
-    extension(ISalaryCalculator calculator)
+    /// <param name="calculator">The calculator that answers.</param>
+    [Pure]
+    public static YearStep<GrossToNet> UseGrossToNet(this ISalaryCalculator calculator)
     {
-        /// <summary>
-        /// Starts a calculation from the gross salary to the net salary and the employer cost.
-        /// </summary>
-        public YearStep<GrossToNet> UseGrossToNet => new(calculator, CalculationMode.GrossToNet);
+        ArgumentNullException.ThrowIfNull(calculator);
 
-        /// <summary>
-        /// Starts a search for the gross salary that gives a desired net salary.
-        /// </summary>
-        public YearStep<NetToGross> UseNetToGross => new(calculator, CalculationMode.NetToGross);
+        return new YearStep<GrossToNet>(calculator, CalculationMode.GrossToNet);
+    }
 
-        /// <summary>
-        /// Starts a search for the gross salary that costs the employer a given total amount.
-        /// </summary>
-        public YearStep<TotalToGross> UseTotalToGross => new(calculator, CalculationMode.TotalToGross);
+    /// <summary>
+    /// Starts a search for the gross salary that gives a desired net salary.
+    /// </summary>
+    /// <param name="calculator">The calculator that answers.</param>
+    [Pure]
+    public static YearStep<NetToGross> UseNetToGross(this ISalaryCalculator calculator)
+    {
+        ArgumentNullException.ThrowIfNull(calculator);
+
+        return new YearStep<NetToGross>(calculator, CalculationMode.NetToGross);
+    }
+
+    /// <summary>
+    /// Starts a search for the gross salary that costs the employer a given total amount.
+    /// </summary>
+    /// <param name="calculator">The calculator that answers.</param>
+    [Pure]
+    public static YearStep<TotalToGross> UseTotalToGross(this ISalaryCalculator calculator)
+    {
+        ArgumentNullException.ThrowIfNull(calculator);
+
+        return new YearStep<TotalToGross>(calculator, CalculationMode.TotalToGross);
     }
 
     /// <summary>

@@ -30,7 +30,7 @@ Provide a clear and concise description of the changes.
 - [ ] No amount changes
 - [ ] An amount changes, and the law, communiqué or calculator behind it is named below and in a test
 - [ ] No change to the public API surface
-- [ ] Public API changed **deliberately**, and the README and `CHANGELOG.md` say so
+- [ ] Public API changed **deliberately**: `Snapshots/PublicApi.verified.txt` is updated in this PR, and the README and `CHANGELOG.md` say so
 - [ ] Nothing under `external/` was hand-edited
 
 ## 🧪 Testing
@@ -91,7 +91,7 @@ List any new dependencies or version changes.
 
 - [ ] Correctness against the law
 - [ ] Public API compatibility
-- [ ] Both target frameworks, and native AOT
+- [ ] Every target framework, and native AOT
 - [ ] Refusals: an input that must not give an amount
 - [ ] Security implications (parameter files, the build and release workflows)
 - [ ] Tests: a real defect that nothing catches, such as a refusal path, or a new test that protects nothing

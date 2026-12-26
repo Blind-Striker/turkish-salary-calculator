@@ -13,7 +13,7 @@ Nothing has been published yet. This is what the first release contains.
   and the minimum wage exemption since 2022.
 - Employer premium rates by period, and the employer discount by sector (`WithEmployerDiscount`).
 - Fluent calls that ask for the direction and then for the year. Every step is a value of its own, so a calculation can be kept and
-  used again. `SalaryCalculationRequest.For(year, mode)` asks for both as well.
+  used again. `SalaryCalculationRequest.For(year, mode)` asks for both as well. They can be called from C# 7.3 and Visual Basic too.
 - Months that differ: a raise, a partial month or a start in the middle of the year (`MonthPlan`).
 - All input errors at once, also those of the months, and warnings for settings without effect.
 - Metadata for forms: years, types, and which settings have an effect.
@@ -24,7 +24,8 @@ Nothing has been published yet. This is what the first release contains.
 - Parameter files name their format version. Another version, an unknown name and a name that stands twice are refused.
 - Registration for dependency injection, also with parameters from a scoped service.
 - One namespace for every public type: `using Turkish.HRSolutions.SalaryCalculator;` is enough.
-- .NET 10 and .NET 11, native AOT.
+- .NET 10 and .NET 11 with native AOT, .NET Framework 4.7.2, and a .NET Standard 2.0 file for everything else. The amounts and the public API
+  are the same on all of them.
 
 ### Different from maas-hesaplama
 

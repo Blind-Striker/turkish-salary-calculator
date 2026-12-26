@@ -25,7 +25,7 @@ the amount you expected, and where it comes from: a law, a communiqué, a circul
 2. **Change one thing.** A pull request that does one thing is reviewed sooner.
 3. **Run the check that applies.**
    - A change to only Markdown files or `LICENSE` needs no local check. `README.md` is the exception: a test compares its
-     examples, so run `dotnet test`.
+     examples, so run `dotnet test -c Release`.
    - Any other change needs the local check: see [Build and test](#build-and-test).
 4. **Open the pull request against `master`.** Fill in the
    [pull request template](.github/PULL_REQUEST_TEMPLATE.md): what changed and why, the linked issue, and
@@ -131,7 +131,15 @@ When a rule fires:
    and is named in the pull request description. A test counts every suppression in the
    repository, so one that is not recorded fails that test.
 
-The package targets `net10.0` and `net11.0`. Code must build on both, and as native AOT.
+Two failures that are not analyzers:
+
+- **The public API test.** A reviewed snapshot holds the public API. A deliberate change updates
+  `tests/Turkish.HRSolutions.SalaryCalculator.Tests/Snapshots/PublicApi.verified.txt` in the same commit. An accidental change
+  fails the tests.
+- **A target that does not compile.** The package targets `netstandard2.0`, `net472`, `net10.0`
+  and `net11.0`. Code must build on every one of them. The `net472` tests run only on Windows, so
+  on Linux or macOS your pull request's CI is the first place that runs them.
+
 A trim or native AOT warning (`IL2xxx`, `IL3xxx`) is never suppressed: annotate the type or remove the reflection.
 
 ## What slopwatch asks of you

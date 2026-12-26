@@ -16,7 +16,7 @@ internal sealed class TemporaryFile : IDisposable
     public static async Task<TemporaryFile> CreateAsync(string content)
     {
         var path = FileSystem.Path.Combine(FileSystem.Path.GetTempPath(), FileSystem.Path.GetRandomFileName());
-        await FileSystem.File.WriteAllTextAsync(path, content).ConfigureAwait(false);
+        await TextFile.WriteAsync(path, content).ConfigureAwait(false);
 
         return new TemporaryFile(path);
     }

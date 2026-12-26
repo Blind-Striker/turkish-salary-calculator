@@ -6,7 +6,8 @@ Calculates a Turkish payroll (_bordro_) for a whole year: gross to net (_brütte
 total employer cost to gross. It covers 2016 to 2026 and knows premiums, income tax, stamp tax, the minimum wage exemption,
 the minimum living allowance (_AGI_), disability, pensioners and the R&D incentives.
 
-- **.NET 10 and .NET 11**, native AOT included. One dependency: `Microsoft.Extensions.DependencyInjection.Abstractions`.
+- **.NET 10, .NET 11 and .NET Framework 4.7.2** or later, with native AOT on .NET 10 and 11. No dependency on .NET 11 and one on
+  .NET 10, `Microsoft.Extensions.DependencyInjection.Abstractions`. [Older versions](#older-net-and-older-compilers) work too.
 - **Checked** against the law, two public calculators and the project it was ported from.
 - **Small.** A year allocates about 6 KB, in every mode.
 
@@ -23,7 +24,7 @@ the minimum living allowance (_AGI_), disability, pensioners and the R&D incenti
 using Turkish.HRSolutions.SalaryCalculator;
 
 var calculator = SalaryCalculatorBuilder.Create();
-var result = calculator.UseGrossToNet.ForYear(2026).Calculate(60_000m);
+var result = calculator.UseGrossToNet().ForYear(2026).Calculate(60_000m);
 
 var january = result.Value[MonthsOfYear.January];
 var december = result.Value[MonthsOfYear.December];
@@ -46,8 +47,8 @@ The examples below continue with this `calculator`. They need no other `using`: 
 ## The other two directions
 
 ```csharp
-var netToGross = calculator.UseNetToGross.ForYear(2026).Calculate(50_000m);
-var costToGross = calculator.UseTotalToGross.ForYear(2026).Calculate(100_000m);
+var netToGross = calculator.UseNetToGross().ForYear(2026).Calculate(50_000m);
+var costToGross = calculator.UseTotalToGross().ForYear(2026).Calculate(100_000m);
 ```
 
 A net of 50,000 TRY needs 63,697.50 TRY gross in January. A budget of 100,000 TRY pays for 80,808.08 TRY gross.
@@ -65,7 +66,7 @@ var plan = MonthPlan.All(60_000m)
     .From(MonthsOfYear.July, 75_000m)
     .Only(MonthsOfYear.March, workedDays: 20);
 
-var planned = calculator.UseGrossToNet.ForYear(2026).Calculate(plan);
+var planned = calculator.UseGrossToNet().ForYear(2026).Calculate(plan);
 ```
 
 What you do not name keeps its value. The order of the calls matters only when two of them set the same thing for the same month:
@@ -83,8 +84,8 @@ var hiredInMarch = MonthlyInput.FillForward(
     (MonthsOfYear.January, 0m),
     (MonthsOfYear.March, 60_000m));
 
-var withRaise = calculator.UseGrossToNet.ForYear(2026).Calculate(raise);
-var newHire = calculator.UseGrossToNet.ForYear(2026).Calculate(hiredInMarch);
+var withRaise = calculator.UseGrossToNet().ForYear(2026).Calculate(raise);
+var newHire = calculator.UseGrossToNet().ForYear(2026).Calculate(hiredInMarch);
 ```
 
 Months that come from somewhere else, such as a database, you can write yourself:
@@ -94,7 +95,7 @@ var months = MonthsOfYear.AllMonths
     .Select(month => new MonthlyInput(month, 60_000m, workedDays: month == MonthsOfYear.March ? 20 : 30))
     .ToList();
 
-var withAbsence = calculator.UseGrossToNet.ForYear(2026).Calculate(months);
+var withAbsence = calculator.UseGrossToNet().ForYear(2026).Calculate(months);
 ```
 
 ## The situation of the employee
@@ -103,17 +104,17 @@ Every step returns a new calculation and leaves the one before as it is. So you 
 salaries, and a step whose result you do not use has no effect.
 
 ```csharp
-var researcher = calculator.UseGrossToNet
+var researcher = calculator.UseGrossToNet()
     .ForYear(2026)
     .WithEmployeeType(EmployeeTypeId.RnD5746)
     .WithEducation(EducationTypeId.Doctorate)
     .WithEmployerDiscount(EmployerSector.Other)
     .Calculate(MonthlyInput.Uniform(150_000m, workedDays: 30, rndDays: 25));
 
-var pensioner = calculator.UseGrossToNet.ForYear(2026).AsPensioner().Calculate(60_000m);
-var disabled = calculator.UseGrossToNet.ForYear(2026).WithDisability(DisabilityDegreeId.Second).Calculate(60_000m);
+var pensioner = calculator.UseGrossToNet().ForYear(2026).AsPensioner().Calculate(60_000m);
+var disabled = calculator.UseGrossToNet().ForYear(2026).WithDisability(DisabilityDegreeId.Second).Calculate(60_000m);
 
-var family2021 = calculator.UseGrossToNet
+var family2021 = calculator.UseGrossToNet()
     .ForYear(2021)
     .WithAgi(AgiSettings.MarriedSpouseNotWorking(2))
     .Calculate(10_000m);
@@ -143,7 +144,7 @@ var family2021 = calculator.UseGrossToNet
 `Calculate` does not throw for wrong input. It returns every mistake at once, also those of the months:
 
 ```csharp
-var wrong = calculator.UseGrossToNet.ForYear(1999).Calculate(-1m);
+var wrong = calculator.UseGrossToNet().ForYear(1999).Calculate(-1m);
 
 var messages = wrong.IsFailure
     ? wrong.Errors.Select(error => $"{error.Code}: {error.Message}").ToList()
@@ -153,7 +154,7 @@ var messages = wrong.IsFailure
 A setting that has no effect, such as AGI in 2026, does not stop the calculation. It adds a warning:
 
 ```csharp
-var ignored = calculator.UseGrossToNet.ForYear(2026).WithAgi(AgiSettings.Unmarried()).Calculate(60_000m);
+var ignored = calculator.UseGrossToNet().ForYear(2026).WithAgi(AgiSettings.Unmarried()).Calculate(60_000m);
 
 var succeeded = ignored.IsSuccess;
 var warnings = ignored.Warnings.ToList();
@@ -208,10 +209,10 @@ services.AddSalaryCalculator(parameters);
 ```
 
 - **The file holds only the years that you add or correct.** It has the structure of
-  [`year-constants.json`](https://github.com/Blind-Striker/turkish-salary-calculator/blob/v0.1.0/assets/year-constants.json) of
+  [`year-constants.json`](https://github.com/Blind-Striker/turkish-salary-calculator/blob/master/assets/year-constants.json) of
   the release that you use. The other years stay those of the library, so a correction in a later release reaches them.
 - **Rates that change** are in
-  [`calculation-constants.json`](https://github.com/Blind-Striker/turkish-salary-calculator/blob/v0.1.0/assets/calculation-constants.json).
+  [`calculation-constants.json`](https://github.com/Blind-Striker/turkish-salary-calculator/blob/master/assets/calculation-constants.json).
   `WithConstantsFromFile` replaces that file, and `WithConstants` takes the data itself, for example a copy of
   `parameters.Constants` with one more period.
 - **Another source:** `FromFiles` replaces both files, `FromJson` reads two texts, and `FromData` and `WithYears` take objects.
@@ -220,6 +221,17 @@ services.AddSalaryCalculator(parameters);
 - **Everything is checked at once, when the parameters are made.** A file that is missing or incomplete, or a rate that cannot be
   right, throws `SalaryCalculatorConfigurationException`, and its `Errors` name every fault with its place.
 - **A file is read once.** After a change, make new parameters and a new calculator.
+
+## Older .NET and older compilers
+
+| Your project runs on | What you get |
+|---|---|
+| .NET 10 or .NET 11 | Supported and tested |
+| .NET Framework 4.7.2 or later | Supported and tested on Windows. It also needs `System.Text.Json` and `System.Collections.Immutable`, which come with the package |
+| Something else that knows .NET Standard 2.0, such as .NET 8 | The .NET Standard file. It is not tested or supported there |
+
+A .NET Framework project uses C# 7.3 unless it says otherwise. The fluent calls work there and in Visual Basic. C# before version 9
+cannot set the `init` properties of a record and has no `with`, so give a `SalaryCalculationRequest` its values in the constructor.
 
 ## What it does not do
 

@@ -9,7 +9,7 @@ public sealed class GrossToNetBuilderTests
     {
         var calculator = CreateCalculator();
 
-        var request = calculator.UseGrossToNet
+        var request = calculator.UseGrossToNet()
             .ForYear(2024)
             .Build(MonthlyInput.Uniform(50_000m));
 
@@ -21,7 +21,7 @@ public sealed class GrossToNetBuilderTests
     {
         var calculator = CreateCalculator();
 
-        var request = calculator.UseGrossToNet
+        var request = calculator.UseGrossToNet()
             .ForYear(2025)
             .Build(MonthlyInput.Uniform(50_000m));
 
@@ -33,7 +33,7 @@ public sealed class GrossToNetBuilderTests
     {
         var calculator = CreateCalculator();
 
-        var request = calculator.UseGrossToNet
+        var request = calculator.UseGrossToNet()
             .ForYear(2024)
             .WithEmployeeType(EmployeeTypeId.Teknokent4691)
             .Build(MonthlyInput.Uniform(50_000m));
@@ -46,7 +46,7 @@ public sealed class GrossToNetBuilderTests
     {
         var calculator = CreateCalculator();
 
-        var request = calculator.UseGrossToNet
+        var request = calculator.UseGrossToNet()
             .ForYear(2024)
             .WithDisability(DisabilityDegreeId.First)
             .Build(MonthlyInput.Uniform(50_000m));
@@ -59,7 +59,7 @@ public sealed class GrossToNetBuilderTests
     {
         var calculator = CreateCalculator();
 
-        var request = calculator.UseGrossToNet
+        var request = calculator.UseGrossToNet()
             .ForYear(2024)
             .AsPensioner()
             .Build(MonthlyInput.Uniform(50_000m));
@@ -72,7 +72,7 @@ public sealed class GrossToNetBuilderTests
     {
         var calculator = CreateCalculator();
 
-        var request = calculator.UseGrossToNet
+        var request = calculator.UseGrossToNet()
             .ForYear(2024)
             .WithMinWageExemption(false)
             .Build(MonthlyInput.Uniform(50_000m));
@@ -85,7 +85,7 @@ public sealed class GrossToNetBuilderTests
     {
         var calculator = CreateCalculator();
 
-        var request = calculator.UseGrossToNet
+        var request = calculator.UseGrossToNet()
             .ForYear(2024)
             .WithEmployerDiscount(EmployerSector.Manufacturing)
             .Build(MonthlyInput.Uniform(50_000m));
@@ -98,7 +98,7 @@ public sealed class GrossToNetBuilderTests
     {
         var calculator = CreateCalculator();
 
-        var request = calculator.UseGrossToNet
+        var request = calculator.UseGrossToNet()
             .ForYear(2021)
             .WithAgi(AgiSettings.MarriedSpouseNotWorking(3))
             .Build(MonthlyInput.Uniform(30_000m));
@@ -113,7 +113,7 @@ public sealed class GrossToNetBuilderTests
     {
         var calculator = CreateCalculator();
 
-        var request = calculator.UseGrossToNet
+        var request = calculator.UseGrossToNet()
             .ForYear(2024)
             .WithEmployeeType(EmployeeTypeId.RnD5746)
             .WithEducation(EducationTypeId.Doctorate)
@@ -128,7 +128,7 @@ public sealed class GrossToNetBuilderTests
     {
         var calculator = CreateCalculator();
 
-        var result = calculator.UseGrossToNet
+        var result = calculator.UseGrossToNet()
             .ForYear(2024)
             .Calculate(50_000m);
 
@@ -142,7 +142,7 @@ public sealed class GrossToNetBuilderTests
         var calculator = CreateCalculator();
         var months = MonthlyInput.Uniform(50_000m);
 
-        var result = calculator.UseGrossToNet
+        var result = calculator.UseGrossToNet()
             .ForYear(2024)
             .Calculate(months);
 
@@ -155,7 +155,7 @@ public sealed class GrossToNetBuilderTests
         var calculator = CreateCalculator();
         var successMonths = Result<IReadOnlyList<MonthlyInput>>.Success(MonthlyInput.Uniform(50_000m));
 
-        var result = calculator.UseGrossToNet
+        var result = calculator.UseGrossToNet()
             .ForYear(2024)
             .Calculate(successMonths);
 
@@ -167,7 +167,7 @@ public sealed class GrossToNetBuilderTests
     {
         var calculator = CreateCalculator();
 
-        var request = calculator.UseGrossToNet
+        var request = calculator.UseGrossToNet()
             .ForYear(2024)
             .Build(MonthlyInput.Uniform(50_000m));
 
@@ -179,7 +179,7 @@ public sealed class GrossToNetBuilderTests
     {
         var calculator = CreateCalculator();
 
-        var request = calculator.UseGrossToNet
+        var request = calculator.UseGrossToNet()
             .ForYear(2024)
             .Build(MonthlyInput.Uniform(50_000m));
 
@@ -191,7 +191,7 @@ public sealed class GrossToNetBuilderTests
     {
         var calculator = CreateCalculator();
 
-        var request = calculator.UseGrossToNet
+        var request = calculator.UseGrossToNet()
             .ForYear(2024)
             .Build(MonthlyInput.Uniform(50_000m));
 

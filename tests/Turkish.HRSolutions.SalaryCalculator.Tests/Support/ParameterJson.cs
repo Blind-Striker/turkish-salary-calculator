@@ -23,8 +23,8 @@ internal static class ParameterJson
         ArgumentNullException.ThrowIfNull(path);
 
         var root = JsonNode.Parse(Read(file))!;
-        var steps = path.Replace("[", ".[", StringComparison.Ordinal).Split('.');
-        var parent = steps[1..^1].Aggregate(root, static (node, step) => IndexOf(step) is { } index ? node[index]! : node[step]!);
+        var steps = new StringBuilder(path).Replace("[", ".[").ToString().Split('.');
+        var parent = steps.Skip(1).Take(steps.Length - 2).Aggregate(root, static (node, step) => IndexOf(step) is { } index ? node[index]! : node[step]!);
 
         if (IndexOf(steps[^1]) is { } last)
         {

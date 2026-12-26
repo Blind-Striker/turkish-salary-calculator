@@ -1,8 +1,10 @@
 using System.Globalization;
+using System.Text;
 using System.Text.RegularExpressions;
 using Microsoft.Extensions.DependencyInjection;
 using Testably.Abstractions;
 using TUnit.Assertions.Enums;
+using Turkish.HRSolutions.SalaryCalculator.Tests.Support;
 
 namespace Turkish.HRSolutions.SalaryCalculator.Tests.Documentation;
 
@@ -22,8 +24,8 @@ public sealed partial class ReadmeExamplesTests
         var readme = await ReadAsync("README.md");
         var source = await ReadAsync("ReadmeExamplesTests.cs");
 
-        var inReadme = ReadmeBlock().Matches(readme).Select(match => WithoutUsings(match.Groups["code"].Value)).Where(code => code.Length > 0);
-        var inSource = SourceBlock().Matches(source).Select(match => WithoutUsings(match.Groups["code"].Value));
+        var inReadme = ReadmeBlock().Matches(readme).Cast<Match>().Select(match => WithoutUsings(match.Groups["code"].Value)).Where(code => code.Length > 0);
+        var inSource = SourceBlock().Matches(source).Cast<Match>().Select(match => WithoutUsings(match.Groups["code"].Value));
 
         await Assert.That(string.Join("\n---\n", inReadme)).IsEqualTo(string.Join("\n---\n", inSource));
     }
@@ -31,7 +33,7 @@ public sealed partial class ReadmeExamplesTests
     [Test]
     public async Task Every_namespace_in_the_README_Should_Exist()
     {
-        var named = UsingLine().Matches(await ReadAsync("README.md")).Select(match => match.Groups["name"].Value).Distinct(StringComparer.Ordinal);
+        var named = UsingLine().Matches(await ReadAsync("README.md")).Cast<Match>().Select(match => match.Groups["name"].Value).Distinct(StringComparer.Ordinal);
         var existing = typeof(ISalaryCalculator).Assembly.GetExportedTypes().Select(type => type.Namespace);
 
         await Assert.That(named.Except(existing, StringComparer.Ordinal)).IsEmpty();
@@ -40,9 +42,9 @@ public sealed partial class ReadmeExamplesTests
     [Test]
     public async Task Every_amount_in_the_README_Should_Be_Calculated()
     {
-        var months = Calculator.UseGrossToNet.ForYear(2026).Calculate(60_000m).Value.MonthlyBreakdowns;
-        var gross = Calculator.UseNetToGross.ForYear(2026).Calculate(50_000m).Value.MonthlyBreakdowns[0].CalculatedGrossSalary;
-        var paidByBudget = Calculator.UseTotalToGross.ForYear(2026).Calculate(100_000m).Value.MonthlyBreakdowns[0].CalculatedGrossSalary;
+        var months = Calculator.UseGrossToNet().ForYear(2026).Calculate(60_000m).Value.MonthlyBreakdowns;
+        var gross = Calculator.UseNetToGross().ForYear(2026).Calculate(50_000m).Value.MonthlyBreakdowns[0].CalculatedGrossSalary;
+        var paidByBudget = Calculator.UseTotalToGross().ForYear(2026).Calculate(100_000m).Value.MonthlyBreakdowns[0].CalculatedGrossSalary;
         string[] expected =
         [
             Row("SGK premium and unemployment insurance", month => month.EmployeeSgkDeduction + month.EmployeeUnemploymentInsuranceDeduction),
@@ -54,7 +56,7 @@ public sealed partial class ReadmeExamplesTests
             string.Create(CultureInfo.InvariantCulture, $"100,000 TRY pays for {paidByBudget:N2} TRY gross"),
         ];
 
-        var readme = (await ReadAsync("README.md")).Replace("**", string.Empty, StringComparison.Ordinal);
+        var readme = new StringBuilder(await ReadAsync("README.md")).Replace("**", string.Empty).ToString();
 
         await Assert.That(expected.Where(text => !readme.Contains(text, StringComparison.Ordinal))).IsEmpty();
 
@@ -67,7 +69,7 @@ public sealed partial class ReadmeExamplesTests
     {
         // README
         var calculator = SalaryCalculatorBuilder.Create();
-        var result = calculator.UseGrossToNet.ForYear(2026).Calculate(60_000m);
+        var result = calculator.UseGrossToNet().ForYear(2026).Calculate(60_000m);
 
         var january = result.Value[MonthsOfYear.January];
         var december = result.Value[MonthsOfYear.December];
@@ -89,8 +91,8 @@ public sealed partial class ReadmeExamplesTests
         var calculator = Calculator;
 
         // README
-        var netToGross = calculator.UseNetToGross.ForYear(2026).Calculate(50_000m);
-        var costToGross = calculator.UseTotalToGross.ForYear(2026).Calculate(100_000m);
+        var netToGross = calculator.UseNetToGross().ForYear(2026).Calculate(50_000m);
+        var costToGross = calculator.UseTotalToGross().ForYear(2026).Calculate(100_000m);
         // end
 
         await Assert.That(netToGross.Value.MonthlyBreakdowns[0].CalculatedGrossSalary).IsEqualTo(63_697.50m).Within(0.005m);
@@ -107,7 +109,7 @@ public sealed partial class ReadmeExamplesTests
             .From(MonthsOfYear.July, 75_000m)
             .Only(MonthsOfYear.March, workedDays: 20);
 
-        var planned = calculator.UseGrossToNet.ForYear(2026).Calculate(plan);
+        var planned = calculator.UseGrossToNet().ForYear(2026).Calculate(plan);
         // end
 
         await Assert.That(planned.Value.MonthlyBreakdowns[2].CalculatedGrossSalary).IsEqualTo(40_000m).Within(0.005m);
@@ -128,8 +130,8 @@ public sealed partial class ReadmeExamplesTests
             (MonthsOfYear.January, 0m),
             (MonthsOfYear.March, 60_000m));
 
-        var withRaise = calculator.UseGrossToNet.ForYear(2026).Calculate(raise);
-        var newHire = calculator.UseGrossToNet.ForYear(2026).Calculate(hiredInMarch);
+        var withRaise = calculator.UseGrossToNet().ForYear(2026).Calculate(raise);
+        var newHire = calculator.UseGrossToNet().ForYear(2026).Calculate(hiredInMarch);
         // end
 
         await Assert.That(withRaise.Value.CalculatedGrossSalary).IsEqualTo(810_000m).Within(0.005m);
@@ -146,7 +148,7 @@ public sealed partial class ReadmeExamplesTests
             .Select(month => new MonthlyInput(month, 60_000m, workedDays: month == MonthsOfYear.March ? 20 : 30))
             .ToList();
 
-        var withAbsence = calculator.UseGrossToNet.ForYear(2026).Calculate(months);
+        var withAbsence = calculator.UseGrossToNet().ForYear(2026).Calculate(months);
         // end
 
         await Assert.That(withAbsence.Value.MonthlyBreakdowns[2].CalculatedGrossSalary).IsEqualTo(40_000m).Within(0.005m);
@@ -158,17 +160,17 @@ public sealed partial class ReadmeExamplesTests
         var calculator = Calculator;
 
         // README
-        var researcher = calculator.UseGrossToNet
+        var researcher = calculator.UseGrossToNet()
             .ForYear(2026)
             .WithEmployeeType(EmployeeTypeId.RnD5746)
             .WithEducation(EducationTypeId.Doctorate)
             .WithEmployerDiscount(EmployerSector.Other)
             .Calculate(MonthlyInput.Uniform(150_000m, workedDays: 30, rndDays: 25));
 
-        var pensioner = calculator.UseGrossToNet.ForYear(2026).AsPensioner().Calculate(60_000m);
-        var disabled = calculator.UseGrossToNet.ForYear(2026).WithDisability(DisabilityDegreeId.Second).Calculate(60_000m);
+        var pensioner = calculator.UseGrossToNet().ForYear(2026).AsPensioner().Calculate(60_000m);
+        var disabled = calculator.UseGrossToNet().ForYear(2026).WithDisability(DisabilityDegreeId.Second).Calculate(60_000m);
 
-        var family2021 = calculator.UseGrossToNet
+        var family2021 = calculator.UseGrossToNet()
             .ForYear(2021)
             .WithAgi(AgiSettings.MarriedSpouseNotWorking(2))
             .Calculate(10_000m);
@@ -176,7 +178,7 @@ public sealed partial class ReadmeExamplesTests
 
         await Assert.That(researcher.Value.MonthlyBreakdowns[0].EmployerIncomeTaxExemptionAmount).IsGreaterThan(0m);
         await Assert.That(pensioner.Value.MonthlyBreakdowns[0].EmployeeUnemploymentInsuranceDeduction).IsEqualTo(0m);
-        await Assert.That(disabled.Value.NetSalary).IsGreaterThan(calculator.UseGrossToNet.ForYear(2026).Calculate(60_000m).Value.NetSalary);
+        await Assert.That(disabled.Value.NetSalary).IsGreaterThan(calculator.UseGrossToNet().ForYear(2026).Calculate(60_000m).Value.NetSalary);
         await Assert.That(family2021.Value.MonthlyBreakdowns[0].AgiAmount).IsGreaterThan(0m);
         await Assert.That(researcher.HasWarnings || pensioner.HasWarnings || disabled.HasWarnings || family2021.HasWarnings).IsFalse();
     }
@@ -187,7 +189,7 @@ public sealed partial class ReadmeExamplesTests
         var calculator = Calculator;
 
         // README
-        var wrong = calculator.UseGrossToNet.ForYear(1999).Calculate(-1m);
+        var wrong = calculator.UseGrossToNet().ForYear(1999).Calculate(-1m);
 
         var messages = wrong.IsFailure
             ? wrong.Errors.Select(error => $"{error.Code}: {error.Message}").ToList()
@@ -203,7 +205,7 @@ public sealed partial class ReadmeExamplesTests
         var calculator = Calculator;
 
         // README
-        var ignored = calculator.UseGrossToNet.ForYear(2026).WithAgi(AgiSettings.Unmarried()).Calculate(60_000m);
+        var ignored = calculator.UseGrossToNet().ForYear(2026).WithAgi(AgiSettings.Unmarried()).Calculate(60_000m);
 
         var succeeded = ignored.IsSuccess;
         var warnings = ignored.Warnings.ToList();
@@ -277,7 +279,7 @@ public sealed partial class ReadmeExamplesTests
     /// <summary>The lines without indentation and empty lines, which are different in a document and in a class.</summary>
     private static async Task<string> ReadAsync(string fileName)
     {
-        var lines = await FileSystem.File.ReadAllLinesAsync(FileSystem.Path.Combine(AppContext.BaseDirectory, "Documentation", fileName));
+        var lines = await TextFile.ReadLinesAsync(FileSystem.Path.Combine(AppContext.BaseDirectory, "Documentation", fileName));
 
         return string.Join('\n', lines.Select(line => line.Trim()).Where(line => line.Length > 0));
     }
@@ -285,13 +287,29 @@ public sealed partial class ReadmeExamplesTests
     private static string WithoutUsings(string code)
         => string.Join('\n', code.Split('\n').Where(line => line.Length > 0 && !line.StartsWith("using ", StringComparison.Ordinal)));
 
-    // The two block patterns search the rest of the text again for every opening line without an end, so they keep a time limit.
-    [GeneratedRegex("^```(csharp|cs|c#)\n(?<code>.*?)\n```$", RegexOptions.Multiline | RegexOptions.Singleline | RegexOptions.ExplicitCapture, matchTimeoutMilliseconds: 10_000)]
+    /// <summary>The two block patterns search the rest of the text again for every opening line without an end, so they keep a time limit.</summary>
+    private const int BlockTimeoutInMilliseconds = 10_000;
+
+    private const string ReadmeBlockPattern = "^```(csharp|cs|c#)\n(?<code>.*?)\n```$";
+    private const string SourceBlockPattern = "^// README\n(?<code>.*?)\n// end$";
+    private const string UsingLinePattern = "^using (?<name>[A-Za-z.]+);$";
+    private const RegexOptions BlockOptions = RegexOptions.Multiline | RegexOptions.Singleline | RegexOptions.ExplicitCapture;
+    private const RegexOptions LineOptions = RegexOptions.Multiline | RegexOptions.ExplicitCapture;
+
+#if NET
+    [GeneratedRegex(ReadmeBlockPattern, BlockOptions, BlockTimeoutInMilliseconds)]
     private static partial Regex ReadmeBlock();
 
-    [GeneratedRegex("^// README\n(?<code>.*?)\n// end$", RegexOptions.Multiline | RegexOptions.Singleline | RegexOptions.ExplicitCapture, matchTimeoutMilliseconds: 10_000)]
+    [GeneratedRegex(SourceBlockPattern, BlockOptions, BlockTimeoutInMilliseconds)]
     private static partial Regex SourceBlock();
 
-    [GeneratedRegex("^using (?<name>[A-Za-z.]+);$", RegexOptions.Multiline | RegexOptions.ExplicitCapture, matchTimeoutMilliseconds: Timeout.Infinite)]
+    [GeneratedRegex(UsingLinePattern, LineOptions, matchTimeoutMilliseconds: Timeout.Infinite)]
     private static partial Regex UsingLine();
+#else // GeneratedRegexAttribute and its generator are missing.
+    private static Regex ReadmeBlock() => new(ReadmeBlockPattern, BlockOptions, TimeSpan.FromMilliseconds(BlockTimeoutInMilliseconds));
+
+    private static Regex SourceBlock() => new(SourceBlockPattern, BlockOptions, TimeSpan.FromMilliseconds(BlockTimeoutInMilliseconds));
+
+    private static Regex UsingLine() => new(UsingLinePattern, LineOptions, Regex.InfiniteMatchTimeout);
+#endif
 }

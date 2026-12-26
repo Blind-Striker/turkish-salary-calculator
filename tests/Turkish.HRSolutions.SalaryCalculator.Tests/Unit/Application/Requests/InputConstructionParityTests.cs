@@ -24,8 +24,8 @@ public sealed class InputConstructionParityTests
         await Assert.That(fillForwardResult.IsSuccess).IsTrue();
         var fillForward = fillForwardResult.Value;
 
-        var resultUniform = calculator.UseGrossToNet.ForYear(2024).Calculate(uniform);
-        var resultFillForward = calculator.UseGrossToNet.ForYear(2024).Calculate(fillForward);
+        var resultUniform = calculator.UseGrossToNet().ForYear(2024).Calculate(uniform);
+        var resultFillForward = calculator.UseGrossToNet().ForYear(2024).Calculate(fillForward);
 
         await Assert.That(resultUniform.IsSuccess).IsTrue();
         await Assert.That(resultFillForward.IsSuccess).IsTrue();
@@ -43,8 +43,8 @@ public sealed class InputConstructionParityTests
         var uniform = MonthlyInput.Uniform(salary);
         var manual = CreateManual12Months(salary);
 
-        var resultUniform = calculator.UseGrossToNet.ForYear(2024).Calculate(uniform);
-        var resultManual = calculator.UseGrossToNet.ForYear(2024).Calculate(manual);
+        var resultUniform = calculator.UseGrossToNet().ForYear(2024).Calculate(uniform);
+        var resultManual = calculator.UseGrossToNet().ForYear(2024).Calculate(manual);
 
         await Assert.That(resultUniform.IsSuccess).IsTrue();
         await Assert.That(resultManual.IsSuccess).IsTrue();
@@ -65,8 +65,8 @@ public sealed class InputConstructionParityTests
 
         var manual = CreateManual12Months(salary);
 
-        var resultFillForward = calculator.UseGrossToNet.ForYear(2024).Calculate(fillForward);
-        var resultManual = calculator.UseGrossToNet.ForYear(2024).Calculate(manual);
+        var resultFillForward = calculator.UseGrossToNet().ForYear(2024).Calculate(fillForward);
+        var resultManual = calculator.UseGrossToNet().ForYear(2024).Calculate(manual);
 
         await Assert.That(resultFillForward.IsSuccess).IsTrue();
         await Assert.That(resultManual.IsSuccess).IsTrue();
@@ -94,8 +94,8 @@ public sealed class InputConstructionParityTests
         // Manual approach - same pattern
         var manual = CreateManualMidYearRaise(salaryBefore, salaryAfter);
 
-        var resultFillForward = calculator.UseGrossToNet.ForYear(2024).Calculate(fillForward);
-        var resultManual = calculator.UseGrossToNet.ForYear(2024).Calculate(manual);
+        var resultFillForward = calculator.UseGrossToNet().ForYear(2024).Calculate(fillForward);
+        var resultManual = calculator.UseGrossToNet().ForYear(2024).Calculate(manual);
 
         await Assert.That(resultFillForward.IsSuccess).IsTrue();
         await Assert.That(resultManual.IsSuccess).IsTrue();
@@ -114,7 +114,7 @@ public sealed class InputConstructionParityTests
             (MonthsOfYear.July, 50_000m));
         await Assert.That(fillForwardResult.IsSuccess).IsTrue();
 
-        var result = calculator.UseGrossToNet.ForYear(2024).Calculate(fillForwardResult.Value);
+        var result = calculator.UseGrossToNet().ForYear(2024).Calculate(fillForwardResult.Value);
         await Assert.That(result.IsSuccess).IsTrue();
 
         // First 6 months should have lower net than last 6 months
@@ -139,8 +139,8 @@ public sealed class InputConstructionParityTests
         await Assert.That(fillBackwardResult.IsSuccess).IsTrue();
         var fillBackward = fillBackwardResult.Value;
 
-        var resultUniform = calculator.UseGrossToNet.ForYear(2024).Calculate(uniform);
-        var resultFillBackward = calculator.UseGrossToNet.ForYear(2024).Calculate(fillBackward);
+        var resultUniform = calculator.UseGrossToNet().ForYear(2024).Calculate(uniform);
+        var resultFillBackward = calculator.UseGrossToNet().ForYear(2024).Calculate(fillBackward);
 
         await Assert.That(resultUniform.IsSuccess).IsTrue();
         await Assert.That(resultFillBackward.IsSuccess).IsTrue();
@@ -167,8 +167,8 @@ public sealed class InputConstructionParityTests
             manual.Add(new MonthlyInput(month, salary));
         }
 
-        var resultFillBackward = calculator.UseGrossToNet.ForYear(2024).Calculate(fillBackward);
-        var resultManual = calculator.UseGrossToNet.ForYear(2024).Calculate(manual);
+        var resultFillBackward = calculator.UseGrossToNet().ForYear(2024).Calculate(fillBackward);
+        var resultManual = calculator.UseGrossToNet().ForYear(2024).Calculate(manual);
 
         await Assert.That(resultFillBackward.IsSuccess).IsTrue();
         await Assert.That(resultManual.IsSuccess).IsTrue();
@@ -191,8 +191,8 @@ public sealed class InputConstructionParityTests
         // Partial month (15 days)
         var partialMonth = MonthlyInput.Uniform(salary, workedDays: 15);
 
-        var resultFull = calculator.UseGrossToNet.ForYear(2024).Calculate(fullMonth);
-        var resultPartial = calculator.UseGrossToNet.ForYear(2024).Calculate(partialMonth);
+        var resultFull = calculator.UseGrossToNet().ForYear(2024).Calculate(fullMonth);
+        var resultPartial = calculator.UseGrossToNet().ForYear(2024).Calculate(partialMonth);
 
         await Assert.That(resultFull.IsSuccess).IsTrue();
         await Assert.That(resultPartial.IsSuccess).IsTrue();
@@ -227,8 +227,8 @@ public sealed class InputConstructionParityTests
             }
         }
 
-        var resultFillForward = calculator.UseGrossToNet.ForYear(2024).Calculate(fillForward);
-        var resultManual = calculator.UseGrossToNet.ForYear(2024).Calculate(manual);
+        var resultFillForward = calculator.UseGrossToNet().ForYear(2024).Calculate(fillForward);
+        var resultManual = calculator.UseGrossToNet().ForYear(2024).Calculate(manual);
 
         await Assert.That(resultFillForward.IsSuccess).IsTrue();
         await Assert.That(resultManual.IsSuccess).IsTrue();
@@ -249,12 +249,12 @@ public sealed class InputConstructionParityTests
         var uniform = MonthlyInput.Uniform(salary, rndDays: rndDays);
         var manual = CreateManual12Months(salary, workedDays: 30, rndDays: rndDays);
 
-        var resultUniform = calculator.UseGrossToNet
+        var resultUniform = calculator.UseGrossToNet()
             .ForYear(2024)
             .WithEmployeeType(EmployeeTypeId.Teknokent4691)
             .Calculate(uniform);
 
-        var resultManual = calculator.UseGrossToNet
+        var resultManual = calculator.UseGrossToNet()
             .ForYear(2024)
             .WithEmployeeType(EmployeeTypeId.Teknokent4691)
             .Calculate(manual);
@@ -286,12 +286,12 @@ public sealed class InputConstructionParityTests
             manual.Add(new MonthlyInput(month, 80_000m, 30, rndDays));
         }
 
-        var resultFillForward = calculator.UseGrossToNet
+        var resultFillForward = calculator.UseGrossToNet()
             .ForYear(2024)
             .WithEmployeeType(EmployeeTypeId.Teknokent4691)
             .Calculate(fillForward);
 
-        var resultManual = calculator.UseGrossToNet
+        var resultManual = calculator.UseGrossToNet()
             .ForYear(2024)
             .WithEmployeeType(EmployeeTypeId.Teknokent4691)
             .Calculate(manual);
@@ -313,12 +313,12 @@ public sealed class InputConstructionParityTests
         // High R&D days
         var highRnd = MonthlyInput.Uniform(salary, rndDays: 25);
 
-        var resultLow = calculator.UseGrossToNet
+        var resultLow = calculator.UseGrossToNet()
             .ForYear(2024)
             .WithEmployeeType(EmployeeTypeId.Teknokent4691)
             .Calculate(lowRnd);
 
-        var resultHigh = calculator.UseGrossToNet
+        var resultHigh = calculator.UseGrossToNet()
             .ForYear(2024)
             .WithEmployeeType(EmployeeTypeId.Teknokent4691)
             .Calculate(highRnd);
@@ -349,7 +349,7 @@ public sealed class InputConstructionParityTests
         await Assert.That(fillForwardResult.IsSuccess).IsTrue();
         var fillForward = fillForwardResult.Value;
 
-        var result = calculator.UseGrossToNet.ForYear(2024).Calculate(fillForward);
+        var result = calculator.UseGrossToNet().ForYear(2024).Calculate(fillForward);
 
         // Should succeed - zero salary months are valid
         await Assert.That(result.IsSuccess).IsTrue();
@@ -385,7 +385,7 @@ public sealed class InputConstructionParityTests
             }
         }
 
-        var result = calculator.UseGrossToNet.ForYear(2024).Calculate(input);
+        var result = calculator.UseGrossToNet().ForYear(2024).Calculate(input);
 
         await Assert.That(result.IsSuccess).IsTrue();
 
@@ -415,7 +415,7 @@ public sealed class InputConstructionParityTests
             .Select(month => new MonthlyInput(month, -1000m, 30, 0))
             .ToList();
 
-        var result = calculator.UseGrossToNet.ForYear(2024).Calculate(input);
+        var result = calculator.UseGrossToNet().ForYear(2024).Calculate(input);
 
         await Assert.That(result.IsFailure).IsTrue();
     }
@@ -444,7 +444,7 @@ public sealed class InputConstructionParityTests
             new(MonthsOfYear.December, 50_000m, 30, 0),
         };
 
-        var result = calculator.UseGrossToNet.ForYear(2024).Calculate(input);
+        var result = calculator.UseGrossToNet().ForYear(2024).Calculate(input);
 
         await Assert.That(result.IsSuccess).IsTrue();
 
@@ -468,8 +468,8 @@ public sealed class InputConstructionParityTests
         var fillForwardResult = MonthlyInput.FillForward((MonthsOfYear.January, netSalary));
         await Assert.That(fillForwardResult.IsSuccess).IsTrue();
 
-        var resultUniform = calculator.UseNetToGross.ForYear(2024).Calculate(uniform);
-        var resultFillForward = calculator.UseNetToGross.ForYear(2024).Calculate(fillForwardResult.Value);
+        var resultUniform = calculator.UseNetToGross().ForYear(2024).Calculate(uniform);
+        var resultFillForward = calculator.UseNetToGross().ForYear(2024).Calculate(fillForwardResult.Value);
 
         await Assert.That(resultUniform.IsSuccess).IsTrue();
         await Assert.That(resultFillForward.IsSuccess).IsTrue();
@@ -487,8 +487,8 @@ public sealed class InputConstructionParityTests
         var fillForwardResult = MonthlyInput.FillForward((MonthsOfYear.January, totalCost));
         await Assert.That(fillForwardResult.IsSuccess).IsTrue();
 
-        var resultUniform = calculator.UseTotalToGross.ForYear(2024).Calculate(uniform);
-        var resultFillForward = calculator.UseTotalToGross.ForYear(2024).Calculate(fillForwardResult.Value);
+        var resultUniform = calculator.UseTotalToGross().ForYear(2024).Calculate(uniform);
+        var resultFillForward = calculator.UseTotalToGross().ForYear(2024).Calculate(fillForwardResult.Value);
 
         await Assert.That(resultUniform.IsSuccess).IsTrue();
         await Assert.That(resultFillForward.IsSuccess).IsTrue();

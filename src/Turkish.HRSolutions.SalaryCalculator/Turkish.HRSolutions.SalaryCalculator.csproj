@@ -1,11 +1,14 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFrameworks>$(DefaultTargetFramework);$(LatestTargetFramework)</TargetFrameworks>
-    <IsAotCompatible>true</IsAotCompatible>
+    <TargetFrameworks>$(AllTargetFrameworks)</TargetFrameworks>
+    <IsAotCompatible Condition="$([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net8.0'))">true</IsAotCompatible>
+    <!-- Keep source-only polyfills hidden from friend test assemblies, which compile their own copy. -->
+    <PolyUseEmbeddedAttribute>true</PolyUseEmbeddedAttribute>
     <IsPackable>true</IsPackable>
     <EnablePackageValidation>true</EnablePackageValidation>
     <!-- Keeps [Pure] in the compiled library, so that CA1806 can warn a caller who drops the result of a fluent step. -->
     <DefineConstants>$(DefineConstants);CONTRACTS_FULL</DefineConstants>
+    <!-- Directory.Build.targets adds the file, with links to the commit. -->
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <Description>Turkish payroll calculator: gross to net, net to gross and total cost to gross, with social security, income tax, stamp tax, minimum wage exemption, disability and R&amp;D incentives, for 2016 and later.</Description>
     <PackageTags>payroll;turkey;salary;tax;sgk;bordro;maas;brut;net</PackageTags>
@@ -19,12 +22,16 @@
     <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions"/>
   </ItemGroup>
 
-  <ItemGroup>
-    <EmbeddedResource Include="..\..\assets\year-constants.json" Link="Assets\year-constants.json" LogicalName="Turkish.HRSolutions.SalaryCalculator.Assets.year-constants.json" />
-    <EmbeddedResource Include="..\..\assets\calculation-constants.json" Link="Assets\calculation-constants.json" LogicalName="Turkish.HRSolutions.SalaryCalculator.Assets.calculation-constants.json" />
+  <!-- Inbox on every modern target, so only the downlevel targets take the packages. ImmutableArray is on the public
+       surface, and the parameter files are read with System.Text.Json. -->
+  <ItemGroup Condition="'$(TargetFramework)' == 'net472' Or '$(TargetFramework)' == 'netstandard2.0'">
+    <PackageReference Include="System.Collections.Immutable"/>
+    <PackageReference Include="System.Text.Json"/>
+    <Using Include="Turkish.HRSolutions.SalaryCalculator.Common"/>
   </ItemGroup>
 
   <ItemGroup>
-    <None Include="..\..\README.md" Visible="false" Pack="true" PackagePath=""/>
+    <EmbeddedResource Include="..\..\assets\year-constants.json" Link="Assets\year-constants.json" LogicalName="Turkish.HRSolutions.SalaryCalculator.Assets.year-constants.json" />
+    <EmbeddedResource Include="..\..\assets\calculation-constants.json" Link="Assets\calculation-constants.json" LogicalName="Turkish.HRSolutions.SalaryCalculator.Assets.calculation-constants.json" />
   </ItemGroup>
 </Project>

@@ -1,0 +1,790 @@
+﻿namespace Turkish.HRSolutions.SalaryCalculator
+{
+    public sealed class AdditionalAgiPeriod : System.IEquatable<Turkish.HRSolutions.SalaryCalculator.AdditionalAgiPeriod>
+    {
+        public AdditionalAgiPeriod(int FirstMonth, int LastMonth, decimal? NetWageFloor) { }
+        [System.Text.Json.Serialization.JsonPropertyName("firstMonth")]
+        public int FirstMonth { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("lastMonth")]
+        public int LastMonth { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("netWageFloor")]
+        public decimal? NetWageFloor { get; init; }
+    }
+    public sealed class AgiConstant : System.IEquatable<Turkish.HRSolutions.SalaryCalculator.AgiConstant>
+    {
+        public AgiConstant(int Id, string Text, string Type, int Children, string Equality, decimal Rate) { }
+        [System.Text.Json.Serialization.JsonPropertyName("children")]
+        public int Children { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("equality")]
+        public string Equality { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("id")]
+        public int Id { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("rate")]
+        public decimal Rate { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("text")]
+        public string Text { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("type")]
+        public string Type { get; init; }
+    }
+    public sealed class AgiSettings : System.IEquatable<Turkish.HRSolutions.SalaryCalculator.AgiSettings>
+    {
+        public AgiSettings(Turkish.HRSolutions.SalaryCalculator.SpouseStatus SpouseStatus = default, int NumberOfChildren = 0) { }
+        public int NumberOfChildren { get; init; }
+        public Turkish.HRSolutions.SalaryCalculator.SpouseStatus SpouseStatus { get; init; }
+        public static Turkish.HRSolutions.SalaryCalculator.AgiSettings Default { get; }
+        public static Turkish.HRSolutions.SalaryCalculator.AgiSettings MarriedSpouseNotWorking(int numberOfChildren = 0) { }
+        public static Turkish.HRSolutions.SalaryCalculator.AgiSettings MarriedSpouseWorking(int numberOfChildren = 0) { }
+        public static Turkish.HRSolutions.SalaryCalculator.AgiSettings Unmarried(int numberOfChildren = 0) { }
+    }
+    public sealed class CalculationConstant : System.IEquatable<Turkish.HRSolutions.SalaryCalculator.CalculationConstant>
+    {
+        public CalculationConstant(int MonthDayCount, decimal StampTaxRate, System.Collections.Immutable.ImmutableArray<Turkish.HRSolutions.SalaryCalculator.AdditionalAgiPeriod> AdditionalAgi, int? TeknokentWagesExemptUntil, Turkish.HRSolutions.SalaryCalculator.EmployeeConstant Employee, System.Collections.Immutable.ImmutableArray<Turkish.HRSolutions.SalaryCalculator.EmployerConstant> Employer) { }
+        [System.Text.Json.Serialization.JsonPropertyName("additionalAgi")]
+        public System.Collections.Immutable.ImmutableArray<Turkish.HRSolutions.SalaryCalculator.AdditionalAgiPeriod> AdditionalAgi { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("employee")]
+        public Turkish.HRSolutions.SalaryCalculator.EmployeeConstant Employee { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("employer")]
+        public System.Collections.Immutable.ImmutableArray<Turkish.HRSolutions.SalaryCalculator.EmployerConstant> Employer { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("monthDayCount")]
+        public int MonthDayCount { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("stampTaxRate")]
+        public decimal StampTaxRate { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("teknokentWagesExemptUntil")]
+        public int? TeknokentWagesExemptUntil { get; init; }
+    }
+    public enum CalculationMode
+    {
+        GrossToNet = 1,
+        NetToGross = 2,
+        TotalToGross = 3,
+    }
+    public readonly struct Calculation<TDirection> : System.IEquatable<Turkish.HRSolutions.SalaryCalculator.Calculation<TDirection>>
+    {
+        [System.Diagnostics.Contracts.Pure]
+        public Turkish.HRSolutions.SalaryCalculator.Calculation<TDirection> AsPensioner(bool isPensioner = true) { }
+        public Turkish.HRSolutions.SalaryCalculator.SalaryCalculationRequest Build(System.Collections.Generic.IEnumerable<Turkish.HRSolutions.SalaryCalculator.MonthlyInput> months) { }
+        public Turkish.HRSolutions.SalaryCalculator.Result<Turkish.HRSolutions.SalaryCalculator.YearlySalarySnapshot> Calculate(System.Collections.Generic.IEnumerable<Turkish.HRSolutions.SalaryCalculator.MonthlyInput> months) { }
+        public Turkish.HRSolutions.SalaryCalculator.Result<Turkish.HRSolutions.SalaryCalculator.YearlySalarySnapshot> Calculate(Turkish.HRSolutions.SalaryCalculator.MonthPlan plan) { }
+        public Turkish.HRSolutions.SalaryCalculator.Result<Turkish.HRSolutions.SalaryCalculator.YearlySalarySnapshot> Calculate(Turkish.HRSolutions.SalaryCalculator.Result<System.Collections.Generic.IReadOnlyList<Turkish.HRSolutions.SalaryCalculator.MonthlyInput>> months) { }
+        public Turkish.HRSolutions.SalaryCalculator.Result<Turkish.HRSolutions.SalaryCalculator.YearlySalarySnapshot> Calculate(decimal monthlySalary) { }
+        [System.Diagnostics.Contracts.Pure]
+        public Turkish.HRSolutions.SalaryCalculator.Calculation<TDirection> WithAgi(Turkish.HRSolutions.SalaryCalculator.AgiSettings? agi) { }
+        [System.Diagnostics.Contracts.Pure]
+        public Turkish.HRSolutions.SalaryCalculator.Calculation<TDirection> WithDisability(Turkish.HRSolutions.SalaryCalculator.DisabilityDegreeId degree) { }
+        [System.Diagnostics.Contracts.Pure]
+        public Turkish.HRSolutions.SalaryCalculator.Calculation<TDirection> WithEducation(Turkish.HRSolutions.SalaryCalculator.EducationTypeId education) { }
+        [System.Diagnostics.Contracts.Pure]
+        public Turkish.HRSolutions.SalaryCalculator.Calculation<TDirection> WithEmployeeType(Turkish.HRSolutions.SalaryCalculator.EmployeeTypeId type) { }
+        [System.Diagnostics.Contracts.Pure]
+        public Turkish.HRSolutions.SalaryCalculator.Calculation<TDirection> WithEmployerDiscount(Turkish.HRSolutions.SalaryCalculator.EmployerSector? sector) { }
+        [System.Diagnostics.Contracts.Pure]
+        public Turkish.HRSolutions.SalaryCalculator.Calculation<TDirection> WithMinWageExemption(bool apply = true) { }
+    }
+    [System.Flags]
+    public enum Capability
+    {
+        None = 0,
+        AgiSelection = 1,
+        EducationType = 2,
+        MinWageExemption = 4,
+        AgiCalculation = 8,
+        EmployerDiscount = 16,
+        RnDDaysInput = 32,
+        AgiIncludedInNet = 64,
+        All = 127,
+    }
+    public sealed class CapabilityInfo : System.IEquatable<Turkish.HRSolutions.SalaryCalculator.CapabilityInfo>
+    {
+        public CapabilityInfo(Turkish.HRSolutions.SalaryCalculator.Capability DisabledCapabilities) { }
+        public bool AllCapabilitiesAvailable { get; }
+        public Turkish.HRSolutions.SalaryCalculator.Capability AvailableCapabilities { get; }
+        public Turkish.HRSolutions.SalaryCalculator.Capability DisabledCapabilities { get; init; }
+        public bool IsAvailable(Turkish.HRSolutions.SalaryCalculator.Capability capability) { }
+    }
+    public sealed class DisabilityConstant : System.IEquatable<Turkish.HRSolutions.SalaryCalculator.DisabilityConstant>
+    {
+        public DisabilityConstant(int Id, int Degree, string Text) { }
+        [System.Text.Json.Serialization.JsonPropertyName("degree")]
+        public int Degree { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("id")]
+        public int Id { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("text")]
+        public string Text { get; init; }
+    }
+    public readonly struct DisabilityDegreeId : System.IEquatable<Turkish.HRSolutions.SalaryCalculator.DisabilityDegreeId>
+    {
+        public bool HasDisability { get; }
+        public int Value { get; }
+        public static Turkish.HRSolutions.SalaryCalculator.DisabilityDegreeId First { get; }
+        public static System.Collections.Generic.IReadOnlyList<Turkish.HRSolutions.SalaryCalculator.DisabilityDegreeId> KnownDegrees { get; }
+        public static Turkish.HRSolutions.SalaryCalculator.DisabilityDegreeId None { get; }
+        public static Turkish.HRSolutions.SalaryCalculator.DisabilityDegreeId Second { get; }
+        public static Turkish.HRSolutions.SalaryCalculator.DisabilityDegreeId Third { get; }
+        public int ToInt32() { }
+        public override string ToString() { }
+        public static Turkish.HRSolutions.SalaryCalculator.DisabilityDegreeId FromDegree(int degree) { }
+        public static int op_Implicit(Turkish.HRSolutions.SalaryCalculator.DisabilityDegreeId id) { }
+    }
+    public sealed class DisabilityDegreeInfo : System.IEquatable<Turkish.HRSolutions.SalaryCalculator.DisabilityDegreeInfo>
+    {
+        public DisabilityDegreeInfo(Turkish.HRSolutions.SalaryCalculator.DisabilityDegreeId Id, string Name) { }
+        public Turkish.HRSolutions.SalaryCalculator.DisabilityDegreeId Id { get; init; }
+        public string Name { get; init; }
+    }
+    public sealed class DisabledMonthlyIncomeTaxDiscountBase : System.IEquatable<Turkish.HRSolutions.SalaryCalculator.DisabledMonthlyIncomeTaxDiscountBase>
+    {
+        public DisabledMonthlyIncomeTaxDiscountBase(int Degree, decimal Amount) { }
+        [System.Text.Json.Serialization.JsonPropertyName("amount")]
+        public decimal Amount { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("degree")]
+        public int Degree { get; init; }
+    }
+    public readonly struct EducationTypeId : System.IEquatable<Turkish.HRSolutions.SalaryCalculator.EducationTypeId>
+    {
+        public int Value { get; }
+        public static Turkish.HRSolutions.SalaryCalculator.EducationTypeId Doctorate { get; }
+        public static Turkish.HRSolutions.SalaryCalculator.EducationTypeId FundamentalSciencesMasters { get; }
+        public static System.Collections.Generic.IReadOnlyList<Turkish.HRSolutions.SalaryCalculator.EducationTypeId> KnownTypes { get; }
+        public static Turkish.HRSolutions.SalaryCalculator.EducationTypeId MastersOrFundamentalSciencesBachelors { get; }
+        public static Turkish.HRSolutions.SalaryCalculator.EducationTypeId OtherRnDPersonnel { get; }
+        public int ToInt32() { }
+        public override string ToString() { }
+        public static Turkish.HRSolutions.SalaryCalculator.EducationTypeId FromId(int id) { }
+        public static int op_Implicit(Turkish.HRSolutions.SalaryCalculator.EducationTypeId id) { }
+    }
+    public sealed class EducationTypeInfo : System.IEquatable<Turkish.HRSolutions.SalaryCalculator.EducationTypeInfo>
+    {
+        public EducationTypeInfo(Turkish.HRSolutions.SalaryCalculator.EducationTypeId Id, string Name) { }
+        public Turkish.HRSolutions.SalaryCalculator.EducationTypeId Id { get; init; }
+        public string Name { get; init; }
+    }
+    public sealed class EmployeeConstant : System.IEquatable<Turkish.HRSolutions.SalaryCalculator.EmployeeConstant>
+    {
+        public EmployeeConstant(decimal SgkDeductionRate, decimal SgdpDeductionRate, decimal UnemploymentInsuranceRate, decimal PensionerUnemploymentInsuranceRate) { }
+        [System.Text.Json.Serialization.JsonPropertyName("pensionerUnemploymentInsuranceRate")]
+        public decimal PensionerUnemploymentInsuranceRate { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("SGDPDeductionRate")]
+        public decimal SgdpDeductionRate { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("SGKDeductionRate")]
+        public decimal SgkDeductionRate { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("unemploymentInsuranceRate")]
+        public decimal UnemploymentInsuranceRate { get; init; }
+    }
+    public sealed class EmployeeEducationTypeConstant : System.IEquatable<Turkish.HRSolutions.SalaryCalculator.EmployeeEducationTypeConstant>
+    {
+        public EmployeeEducationTypeConstant(int Id, string Text, decimal ExemptionRate, decimal ExemptionRateBeforeMarch2016) { }
+        [System.Text.Json.Serialization.JsonPropertyName("exemptionRate")]
+        public decimal ExemptionRate { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("exemptionRateBeforeMarch2016")]
+        public decimal ExemptionRateBeforeMarch2016 { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("id")]
+        public int Id { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("text")]
+        public string Text { get; init; }
+    }
+    public sealed class EmployeeTypeConstant : System.IEquatable<Turkish.HRSolutions.SalaryCalculator.EmployeeTypeConstant>
+    {
+        public EmployeeTypeConstant(
+                    int Id,
+                    string Text,
+                    string? Desc,
+                    int Order,
+                    bool Show,
+                    int? FirstMonth,
+                    int? LastMonth,
+                    int MinWorkedDays,
+                    bool SgkApplicable,
+                    bool SgkMinWageBasedExemption,
+                    bool SgkMinWageBased17103Exemption,
+                    bool UnemploymentInsuranceApplicable,
+                    bool AgiApplicable,
+                    bool IncomeTaxApplicable,
+                    bool TaxMinWageBasedExemption,
+                    bool ResearchAndDevelopmentTaxExemption,
+                    bool StampTaxApplicable,
+                    bool EmployerSgkApplicable,
+                    bool EmployerUnemploymentInsuranceApplicable,
+                    bool EmployerIncomeTaxApplicable,
+                    bool EmployerStampTaxApplicable,
+                    bool EmployerEducationIncomeTaxExemption,
+                    bool EmployerSgkShareTotalExemption,
+                    bool EmployerDiscountApplicable,
+                    bool Employer5746AdditionalDiscountApplicable) { }
+        [System.Text.Json.Serialization.JsonPropertyName("AGIApplicable")]
+        public bool AgiApplicable { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("desc")]
+        public string? Desc { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("employer5746AdditionalDiscountApplicable")]
+        public bool Employer5746AdditionalDiscountApplicable { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("employerDiscountApplicable")]
+        public bool EmployerDiscountApplicable { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("employerEducationIncomeTaxExemption")]
+        public bool EmployerEducationIncomeTaxExemption { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("employerIncomeTaxApplicable")]
+        public bool EmployerIncomeTaxApplicable { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("employerSGKApplicable")]
+        public bool EmployerSgkApplicable { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("employerSGKShareTotalExemption")]
+        public bool EmployerSgkShareTotalExemption { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("employerStampTaxApplicable")]
+        public bool EmployerStampTaxApplicable { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("employerUnemploymentInsuranceApplicable")]
+        public bool EmployerUnemploymentInsuranceApplicable { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("firstMonth")]
+        public int? FirstMonth { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("id")]
+        public int Id { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("incomeTaxApplicable")]
+        public bool IncomeTaxApplicable { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("lastMonth")]
+        public int? LastMonth { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("minWorkedDays")]
+        public int MinWorkedDays { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("order")]
+        public int Order { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("researchAndDevelopmentTaxExemption")]
+        public bool ResearchAndDevelopmentTaxExemption { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("SGKApplicable")]
+        public bool SgkApplicable { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("SGKMinWageBased17103Exemption")]
+        public bool SgkMinWageBased17103Exemption { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("SGKMinWageBasedExemption")]
+        public bool SgkMinWageBasedExemption { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("show")]
+        public bool Show { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("stampTaxApplicable")]
+        public bool StampTaxApplicable { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("taxMinWageBasedExemption")]
+        public bool TaxMinWageBasedExemption { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("text")]
+        public string Text { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("unemploymentInsuranceApplicable")]
+        public bool UnemploymentInsuranceApplicable { get; init; }
+    }
+    public readonly struct EmployeeTypeId : System.IEquatable<Turkish.HRSolutions.SalaryCalculator.EmployeeTypeId>
+    {
+        public int Value { get; }
+        public static Turkish.HRSolutions.SalaryCalculator.EmployeeTypeId DomesticServices { get; }
+        public static Turkish.HRSolutions.SalaryCalculator.EmployeeTypeId Employer { get; }
+        public static Turkish.HRSolutions.SalaryCalculator.EmployeeTypeId EmployerRnD5746 { get; }
+        public static Turkish.HRSolutions.SalaryCalculator.EmployeeTypeId EmployerTeknokent4691 { get; }
+        public static System.Collections.Generic.IReadOnlyList<Turkish.HRSolutions.SalaryCalculator.EmployeeTypeId> KnownTypes { get; }
+        public static Turkish.HRSolutions.SalaryCalculator.EmployeeTypeId Law6111 { get; }
+        public static Turkish.HRSolutions.SalaryCalculator.EmployeeTypeId Personnel17103 { get; }
+        public static Turkish.HRSolutions.SalaryCalculator.EmployeeTypeId Personnel27103 { get; }
+        public static Turkish.HRSolutions.SalaryCalculator.EmployeeTypeId RnD5746 { get; }
+        public static Turkish.HRSolutions.SalaryCalculator.EmployeeTypeId Standard { get; }
+        public static Turkish.HRSolutions.SalaryCalculator.EmployeeTypeId Teknokent4691 { get; }
+        public int ToInt32() { }
+        public override string ToString() { }
+        public static Turkish.HRSolutions.SalaryCalculator.EmployeeTypeId FromId(int id) { }
+        public static int op_Implicit(Turkish.HRSolutions.SalaryCalculator.EmployeeTypeId id) { }
+    }
+    public sealed class EmployeeTypeInfo : System.IEquatable<Turkish.HRSolutions.SalaryCalculator.EmployeeTypeInfo>
+    {
+        public EmployeeTypeInfo(Turkish.HRSolutions.SalaryCalculator.EmployeeTypeId Id, string Name, string? Description) { }
+        public string? Description { get; init; }
+        public Turkish.HRSolutions.SalaryCalculator.EmployeeTypeId Id { get; init; }
+        public string Name { get; init; }
+    }
+    public sealed class EmployerConstant : System.IEquatable<Turkish.HRSolutions.SalaryCalculator.EmployerConstant>
+    {
+        public EmployerConstant(int StartYear, int StartMonth, decimal SgkDeductionRate, decimal SgdpDeductionRate, decimal ManufacturingDiscount, decimal OtherSectorsDiscount, decimal UnemploymentInsuranceRate, decimal PensionerUnemploymentInsuranceRate, decimal Sgk5746AdditionalDiscount, decimal? RnDWageCap) { }
+        [System.Text.Json.Serialization.JsonPropertyName("manufacturingDiscount")]
+        public decimal ManufacturingDiscount { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("otherSectorsDiscount")]
+        public decimal OtherSectorsDiscount { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("pensionerUnemploymentInsuranceRate")]
+        public decimal PensionerUnemploymentInsuranceRate { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("RnDWageCap")]
+        public decimal? RnDWageCap { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("SGDPDeductionRate")]
+        public decimal SgdpDeductionRate { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("SGK5746AdditionalDiscount")]
+        public decimal Sgk5746AdditionalDiscount { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("SGKDeductionRate")]
+        public decimal SgkDeductionRate { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("startMonth")]
+        public int StartMonth { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("startYear")]
+        public int StartYear { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("unemploymentInsuranceRate")]
+        public decimal UnemploymentInsuranceRate { get; init; }
+    }
+    public enum EmployerSector
+    {
+        Other = 1,
+        Manufacturing = 2,
+    }
+    public sealed class Error : System.IEquatable<Turkish.HRSolutions.SalaryCalculator.Error>
+    {
+        public Error(Turkish.HRSolutions.SalaryCalculator.ErrorCode Code, string Message, Turkish.HRSolutions.SalaryCalculator.ErrorSeverity Severity = 1, string? Field = null, object? AttemptedValue = null, System.Exception? Exception = null) { }
+        public object? AttemptedValue { get; init; }
+        public Turkish.HRSolutions.SalaryCalculator.ErrorCode Code { get; init; }
+        public System.Exception? Exception { get; init; }
+        public string? Field { get; init; }
+        public bool IsError { get; }
+        public bool IsWarning { get; }
+        public string Message { get; init; }
+        public Turkish.HRSolutions.SalaryCalculator.ErrorSeverity Severity { get; init; }
+        public override string ToString() { }
+        public static Turkish.HRSolutions.SalaryCalculator.Error Configuration(Turkish.HRSolutions.SalaryCalculator.ErrorCode code, string message) { }
+        public static Turkish.HRSolutions.SalaryCalculator.Error ConfigurationWarning(Turkish.HRSolutions.SalaryCalculator.ErrorCode code, string message) { }
+        public static Turkish.HRSolutions.SalaryCalculator.Error Infrastructure(Turkish.HRSolutions.SalaryCalculator.ErrorCode code, string message, System.Exception? exception = null) { }
+        public static Turkish.HRSolutions.SalaryCalculator.Error Validation(Turkish.HRSolutions.SalaryCalculator.ErrorCode code, string message, string field, object? attemptedValue = null) { }
+        public static Turkish.HRSolutions.SalaryCalculator.Error ValidationWarning(Turkish.HRSolutions.SalaryCalculator.ErrorCode code, string message, string? field = null) { }
+    }
+    public enum ErrorCode
+    {
+        YearNotSpecified = 1000,
+        YearNotSupported = 1001,
+        InvalidSalaryAmount = 1002,
+        InvalidWorkedDays = 1003,
+        RnDDaysExceedWorkedDays = 1004,
+        InvalidMonthCount = 1007,
+        InvalidRnDDays = 1009,
+        InvalidEmployeeType = 1010,
+        InvalidCalculationMode = 1011,
+        InvalidMonthOrder = 1012,
+        InvalidDisabilityDegree = 1013,
+        InvalidEducationType = 1014,
+        InvalidEmployerSector = 1015,
+        EmployeeTypeNotAvailable = 1016,
+        InvalidNumberOfChildren = 1017,
+        FillForwardMustStartWithJanuary = 2000,
+        FillForwardNonSequentialMonths = 2001,
+        FillBackwardMustEndWithDecember = 2002,
+        FillBackwardNonSequentialMonths = 2003,
+        FillNoEntries = 2004,
+        EducationExemptionNotApplicable = 3002,
+        RnDDaysNotApplicable = 3005,
+        AgiNotApplicable = 3006,
+        EmployerDiscountNotApplicable = 3007,
+        AgiIncludedInNetNotApplicable = 3008,
+        IncentiveNotApplicable = 3009,
+        CalculationFailed = 4002,
+        InvalidParameter = 5000,
+        UnsupportedParameterFormat = 5001,
+        JsonDeserializationFailed = 6001,
+        FileReadFailed = 6002,
+        EmbeddedResourceNotFound = 6003,
+        ConfigurationFileNotFound = 6004,
+        ConfigurationFileEmpty = 6005,
+        UnexpectedError = 6999,
+    }
+    public enum ErrorSeverity
+    {
+        Warning = 0,
+        Error = 1,
+    }
+    public sealed class GrossToNet { }
+    public interface ISalaryCalculator
+    {
+        Turkish.HRSolutions.SalaryCalculator.SalaryParameters Parameters { get; }
+        Turkish.HRSolutions.SalaryCalculator.Result<Turkish.HRSolutions.SalaryCalculator.YearlySalarySnapshot> Calculate(Turkish.HRSolutions.SalaryCalculator.SalaryCalculationRequest request);
+    }
+    public interface ISalaryCalculatorMetadata
+    {
+        System.Collections.Generic.IReadOnlyList<int> GetAvailableYears();
+        Turkish.HRSolutions.SalaryCalculator.Result<Turkish.HRSolutions.SalaryCalculator.CapabilityInfo> GetCapabilities(int year, Turkish.HRSolutions.SalaryCalculator.EmployeeTypeId? employeeType = default, bool isPensioner = false, Turkish.HRSolutions.SalaryCalculator.CalculationMode mode = 1);
+        System.Collections.Generic.IReadOnlyList<Turkish.HRSolutions.SalaryCalculator.DisabilityDegreeInfo> GetDisabilityDegrees();
+        System.Collections.Generic.IReadOnlyList<Turkish.HRSolutions.SalaryCalculator.EducationTypeInfo> GetEducationTypes();
+        System.Collections.Generic.IReadOnlyList<Turkish.HRSolutions.SalaryCalculator.EmployeeTypeInfo> GetEmployeeTypes(int? year = default);
+        bool IsCapabilityAvailable(Turkish.HRSolutions.SalaryCalculator.Capability capability, int year, Turkish.HRSolutions.SalaryCalculator.EmployeeTypeId? employeeType = default, bool isPensioner = false, Turkish.HRSolutions.SalaryCalculator.CalculationMode mode = 1);
+    }
+    public sealed class MinGrossWage : System.IEquatable<Turkish.HRSolutions.SalaryCalculator.MinGrossWage>
+    {
+        public MinGrossWage(int StartMonth, decimal Amount, decimal SgkCeil) { }
+        [System.Text.Json.Serialization.JsonPropertyName("amount")]
+        public decimal Amount { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("SGKCeil")]
+        public decimal SgkCeil { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("startMonth")]
+        public int StartMonth { get; init; }
+    }
+    public sealed class MonthPlan
+    {
+        [System.Diagnostics.Contracts.Pure]
+        public Turkish.HRSolutions.SalaryCalculator.MonthPlan From(Turkish.HRSolutions.SalaryCalculator.MonthsOfYear month, decimal? salary = default, int? workedDays = default, int? rndDays = default) { }
+        [System.Diagnostics.Contracts.Pure]
+        public Turkish.HRSolutions.SalaryCalculator.MonthPlan Only(Turkish.HRSolutions.SalaryCalculator.MonthsOfYear month, decimal? salary = default, int? workedDays = default, int? rndDays = default) { }
+        [System.Diagnostics.Contracts.Pure]
+        public Turkish.HRSolutions.SalaryCalculator.Result<System.Collections.Generic.IReadOnlyList<Turkish.HRSolutions.SalaryCalculator.MonthlyInput>> ToMonths() { }
+        [System.Diagnostics.Contracts.Pure]
+        public static Turkish.HRSolutions.SalaryCalculator.MonthPlan All(decimal salary, int workedDays = 30, int rndDays = 0) { }
+    }
+    public sealed class MonthlyBreakdown : System.IEquatable<Turkish.HRSolutions.SalaryCalculator.MonthlyBreakdown>
+    {
+        public MonthlyBreakdown() { }
+        public required decimal AgiAmount { get; init; }
+        public required System.Collections.Generic.IReadOnlyList<Turkish.HRSolutions.SalaryCalculator.TaxSlice> AppliedTaxSlices { get; init; }
+        public required decimal CalculatedGrossSalary { get; init; }
+        public required decimal CumulativeIncomeTaxBase { get; init; }
+        public required decimal CumulativeSalary { get; init; }
+        public decimal EmployeeFinalSgkDeduction { get; }
+        public decimal EmployeeFinalUnemploymentInsuranceDeduction { get; }
+        public required decimal EmployeeIncomeTax { get; init; }
+        public required decimal EmployeeIncomeTaxExemptionAmount { get; init; }
+        public decimal EmployeeMinWageTaxExemptionAmount { get; }
+        public required decimal EmployeeSgkDeduction { get; init; }
+        public required decimal EmployeeSgkExemption { get; init; }
+        public required decimal EmployeeStampTaxExemption { get; init; }
+        public required decimal EmployeeUnemploymentInsuranceDeduction { get; init; }
+        public required decimal EmployeeUnemploymentInsuranceExemption { get; init; }
+        public decimal EmployerFinalIncomeTax { get; }
+        public decimal EmployerFinalSgkDeduction { get; }
+        public decimal EmployerFinalUnemploymentInsuranceDeduction { get; }
+        public required decimal EmployerIncomeTaxExemptionAmount { get; init; }
+        public required decimal EmployerSgkDeduction { get; init; }
+        public required decimal EmployerSgkExemption { get; init; }
+        public required decimal EmployerStampTax { get; init; }
+        public required decimal EmployerStampTaxExemption { get; init; }
+        public decimal EmployerTotalCost { get; }
+        public decimal EmployerTotalSgkCost { get; }
+        public required decimal EmployerUnemploymentInsuranceDeduction { get; init; }
+        public required decimal EmployerUnemploymentInsuranceExemption { get; init; }
+        public decimal FinalNetSalary { get; }
+        public required decimal IncomeTaxBase { get; init; }
+        public required Turkish.HRSolutions.SalaryCalculator.MonthsOfYear Month { get; init; }
+        public required decimal NetSalary { get; init; }
+        public required int ResearchAndDevelopmentWorkedDays { get; init; }
+        public required decimal SgkBase { get; init; }
+        public required decimal StampTax { get; init; }
+        public decimal TotalSgkExemption { get; }
+        public decimal TotalStampTaxExemption { get; }
+        public required int WorkedDays { get; init; }
+    }
+    public readonly struct MonthlyInput : System.IEquatable<Turkish.HRSolutions.SalaryCalculator.MonthlyInput>
+    {
+        public MonthlyInput(Turkish.HRSolutions.SalaryCalculator.MonthsOfYear month, decimal salary, int workedDays = 30, int rndDays = 0) { }
+        public Turkish.HRSolutions.SalaryCalculator.MonthsOfYear Month { get; }
+        public int RnDDays { get; }
+        public decimal Salary { get; }
+        public int WorkedDays { get; }
+        public static Turkish.HRSolutions.SalaryCalculator.Result<System.Collections.Generic.IReadOnlyList<Turkish.HRSolutions.SalaryCalculator.MonthlyInput>> FillBackward([System.Runtime.CompilerServices.TupleElementNames(new string[] {
+                "month",
+                "salary"})] params System.ValueTuple<Turkish.HRSolutions.SalaryCalculator.MonthsOfYear, decimal>[] entries) { }
+        public static Turkish.HRSolutions.SalaryCalculator.Result<System.Collections.Generic.IReadOnlyList<Turkish.HRSolutions.SalaryCalculator.MonthlyInput>> FillBackward([System.Runtime.CompilerServices.TupleElementNames(new string[] {
+                "month",
+                "salary",
+                "workedDays",
+                "rndDays"})] params System.ValueTuple<Turkish.HRSolutions.SalaryCalculator.MonthsOfYear, decimal, int, int>[] entries) { }
+        public static Turkish.HRSolutions.SalaryCalculator.Result<System.Collections.Generic.IReadOnlyList<Turkish.HRSolutions.SalaryCalculator.MonthlyInput>> FillForward([System.Runtime.CompilerServices.TupleElementNames(new string[] {
+                "month",
+                "salary"})] params System.ValueTuple<Turkish.HRSolutions.SalaryCalculator.MonthsOfYear, decimal>[] entries) { }
+        public static Turkish.HRSolutions.SalaryCalculator.Result<System.Collections.Generic.IReadOnlyList<Turkish.HRSolutions.SalaryCalculator.MonthlyInput>> FillForward([System.Runtime.CompilerServices.TupleElementNames(new string[] {
+                "month",
+                "salary",
+                "workedDays",
+                "rndDays"})] params System.ValueTuple<Turkish.HRSolutions.SalaryCalculator.MonthsOfYear, decimal, int, int>[] entries) { }
+        public static System.Collections.Generic.IReadOnlyList<Turkish.HRSolutions.SalaryCalculator.MonthlyInput> Uniform(decimal salary, int workedDays = 30, int rndDays = 0) { }
+    }
+    public readonly struct MonthsOfYear : System.IComparable, System.IComparable<Turkish.HRSolutions.SalaryCalculator.MonthsOfYear>, System.IEquatable<Turkish.HRSolutions.SalaryCalculator.MonthsOfYear>
+    {
+        public static readonly Turkish.HRSolutions.SalaryCalculator.MonthsOfYear April;
+        public static readonly Turkish.HRSolutions.SalaryCalculator.MonthsOfYear August;
+        public static readonly Turkish.HRSolutions.SalaryCalculator.MonthsOfYear December;
+        public static readonly Turkish.HRSolutions.SalaryCalculator.MonthsOfYear February;
+        public static readonly Turkish.HRSolutions.SalaryCalculator.MonthsOfYear January;
+        public static readonly Turkish.HRSolutions.SalaryCalculator.MonthsOfYear July;
+        public static readonly Turkish.HRSolutions.SalaryCalculator.MonthsOfYear June;
+        public static readonly Turkish.HRSolutions.SalaryCalculator.MonthsOfYear March;
+        public static readonly Turkish.HRSolutions.SalaryCalculator.MonthsOfYear May;
+        public static readonly Turkish.HRSolutions.SalaryCalculator.MonthsOfYear November;
+        public static readonly Turkish.HRSolutions.SalaryCalculator.MonthsOfYear October;
+        public static readonly Turkish.HRSolutions.SalaryCalculator.MonthsOfYear September;
+        public bool IsDefault { get; }
+        public string Name { get; }
+        public short Number { get; }
+        public string Season { get; }
+        public static System.Collections.Generic.IReadOnlyList<Turkish.HRSolutions.SalaryCalculator.MonthsOfYear> AllMonths { get; }
+        public int CompareTo(Turkish.HRSolutions.SalaryCalculator.MonthsOfYear other) { }
+        public int CompareTo(object? obj) { }
+        public bool Equals(Turkish.HRSolutions.SalaryCalculator.MonthsOfYear other) { }
+        public override bool Equals(object? obj) { }
+        public override int GetHashCode() { }
+        public override string ToString() { }
+        public static bool operator !=(Turkish.HRSolutions.SalaryCalculator.MonthsOfYear left, Turkish.HRSolutions.SalaryCalculator.MonthsOfYear right) { }
+        public static bool operator <(Turkish.HRSolutions.SalaryCalculator.MonthsOfYear left, Turkish.HRSolutions.SalaryCalculator.MonthsOfYear right) { }
+        public static bool operator <=(Turkish.HRSolutions.SalaryCalculator.MonthsOfYear left, Turkish.HRSolutions.SalaryCalculator.MonthsOfYear right) { }
+        public static bool operator ==(Turkish.HRSolutions.SalaryCalculator.MonthsOfYear left, Turkish.HRSolutions.SalaryCalculator.MonthsOfYear right) { }
+        public static bool operator >(Turkish.HRSolutions.SalaryCalculator.MonthsOfYear left, Turkish.HRSolutions.SalaryCalculator.MonthsOfYear right) { }
+        public static bool operator >=(Turkish.HRSolutions.SalaryCalculator.MonthsOfYear left, Turkish.HRSolutions.SalaryCalculator.MonthsOfYear right) { }
+    }
+    public sealed class NetToGross { }
+    public sealed class PayrollConstants : System.IEquatable<Turkish.HRSolutions.SalaryCalculator.PayrollConstants>
+    {
+        public PayrollConstants(Turkish.HRSolutions.SalaryCalculator.CalculationConstant CalculationConstants, System.Collections.Immutable.ImmutableArray<Turkish.HRSolutions.SalaryCalculator.EmployeeEducationTypeConstant> EducationTypes, System.Collections.Immutable.ImmutableArray<Turkish.HRSolutions.SalaryCalculator.DisabilityConstant> DisabilityOptions, System.Collections.Immutable.ImmutableArray<Turkish.HRSolutions.SalaryCalculator.EmployeeTypeConstant> EmployeeTypes, System.Collections.Immutable.ImmutableArray<Turkish.HRSolutions.SalaryCalculator.AgiConstant> AgiOptions) { }
+        [System.Text.Json.Serialization.JsonPropertyName("AGI_OPTIONS")]
+        public System.Collections.Immutable.ImmutableArray<Turkish.HRSolutions.SalaryCalculator.AgiConstant> AgiOptions { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("CALCULATION_CONSTANTS")]
+        public Turkish.HRSolutions.SalaryCalculator.CalculationConstant CalculationConstants { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("DISABILITY_OPTIONS")]
+        public System.Collections.Immutable.ImmutableArray<Turkish.HRSolutions.SalaryCalculator.DisabilityConstant> DisabilityOptions { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("EMPLOYEE_EDUCATION_TYPES")]
+        public System.Collections.Immutable.ImmutableArray<Turkish.HRSolutions.SalaryCalculator.EmployeeEducationTypeConstant> EducationTypes { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("EMPLOYEE_TYPES")]
+        public System.Collections.Immutable.ImmutableArray<Turkish.HRSolutions.SalaryCalculator.EmployeeTypeConstant> EmployeeTypes { get; init; }
+    }
+    public class Result
+    {
+        protected Result() { }
+        protected Result(System.Collections.Generic.IReadOnlyList<Turkish.HRSolutions.SalaryCalculator.Error> warnings) { }
+        protected Result(System.Collections.Generic.IReadOnlyList<Turkish.HRSolutions.SalaryCalculator.Error> errors, bool isFailure) { }
+        public System.Collections.Generic.IEnumerable<Turkish.HRSolutions.SalaryCalculator.Error> BlockingErrors { get; }
+        public System.Collections.Generic.IReadOnlyList<Turkish.HRSolutions.SalaryCalculator.Error> Errors { get; }
+        public bool HasWarnings { get; }
+        public bool IsFailure { get; }
+        public bool IsSuccess { get; }
+        public System.Collections.Generic.IEnumerable<Turkish.HRSolutions.SalaryCalculator.Error> Warnings { get; }
+        public static Turkish.HRSolutions.SalaryCalculator.Result Failure(System.Collections.Generic.IEnumerable<Turkish.HRSolutions.SalaryCalculator.Error> errors) { }
+        public static Turkish.HRSolutions.SalaryCalculator.Result Failure(Turkish.HRSolutions.SalaryCalculator.Error error) { }
+        public static Turkish.HRSolutions.SalaryCalculator.Result Failure(Turkish.HRSolutions.SalaryCalculator.ErrorCode code, string message) { }
+        public static Turkish.HRSolutions.SalaryCalculator.Result FromError(Turkish.HRSolutions.SalaryCalculator.Error error) { }
+        public static Turkish.HRSolutions.SalaryCalculator.Result FromErrors(System.Collections.Generic.IReadOnlyList<Turkish.HRSolutions.SalaryCalculator.Error> errors) { }
+        public static Turkish.HRSolutions.SalaryCalculator.Result Success() { }
+        public static Turkish.HRSolutions.SalaryCalculator.Result Success(System.Collections.Generic.IEnumerable<Turkish.HRSolutions.SalaryCalculator.Error> warnings) { }
+        public static Turkish.HRSolutions.SalaryCalculator.Result op_Implicit(Turkish.HRSolutions.SalaryCalculator.Error error) { }
+        public static Turkish.HRSolutions.SalaryCalculator.Result op_Implicit(Turkish.HRSolutions.SalaryCalculator.Error[] errors) { }
+    }
+    public sealed class Result<T> : Turkish.HRSolutions.SalaryCalculator.Result
+    {
+        public T Value { get; }
+        public void Deconstruct(out bool isSuccess, out T? value, out System.Collections.Generic.IReadOnlyList<Turkish.HRSolutions.SalaryCalculator.Error> errors) { }
+        public T? GetValueOrDefault(T? defaultValue = default) { }
+        public T GetValueOrThrow() { }
+        public bool TryGetValue(out T? value) { }
+        public new static Turkish.HRSolutions.SalaryCalculator.Result<T> Failure(System.Collections.Generic.IEnumerable<Turkish.HRSolutions.SalaryCalculator.Error> errors) { }
+        public new static Turkish.HRSolutions.SalaryCalculator.Result<T> Failure(Turkish.HRSolutions.SalaryCalculator.Error error) { }
+        public new static Turkish.HRSolutions.SalaryCalculator.Result<T> Failure(Turkish.HRSolutions.SalaryCalculator.ErrorCode code, string message) { }
+        public static Turkish.HRSolutions.SalaryCalculator.Result<T> Failure(Turkish.HRSolutions.SalaryCalculator.ErrorCode code, string message, System.Exception exception) { }
+        public new static Turkish.HRSolutions.SalaryCalculator.Result<T> FromError(Turkish.HRSolutions.SalaryCalculator.Error error) { }
+        public new static Turkish.HRSolutions.SalaryCalculator.Result<T> FromErrors(System.Collections.Generic.IReadOnlyList<Turkish.HRSolutions.SalaryCalculator.Error> errors) { }
+        public static Turkish.HRSolutions.SalaryCalculator.Result<T> Success(T value) { }
+        public static Turkish.HRSolutions.SalaryCalculator.Result<T> Success(T value, System.Collections.Generic.IEnumerable<Turkish.HRSolutions.SalaryCalculator.Error> warnings) { }
+        public new static Turkish.HRSolutions.SalaryCalculator.Result<T> op_Implicit(Turkish.HRSolutions.SalaryCalculator.Error error) { }
+        public new static Turkish.HRSolutions.SalaryCalculator.Result<T> op_Implicit(Turkish.HRSolutions.SalaryCalculator.Error[] errors) { }
+    }
+    public sealed class RnDSettings : System.IEquatable<Turkish.HRSolutions.SalaryCalculator.RnDSettings>
+    {
+        public RnDSettings(Turkish.HRSolutions.SalaryCalculator.EducationTypeId Education) { }
+        public Turkish.HRSolutions.SalaryCalculator.EducationTypeId Education { get; init; }
+        public static Turkish.HRSolutions.SalaryCalculator.RnDSettings Default { get; }
+        public static Turkish.HRSolutions.SalaryCalculator.RnDSettings Doctorate() { }
+        public static Turkish.HRSolutions.SalaryCalculator.RnDSettings FundamentalSciencesMasters() { }
+        public static Turkish.HRSolutions.SalaryCalculator.RnDSettings MastersOrFundamentalSciencesBachelors() { }
+        public static Turkish.HRSolutions.SalaryCalculator.RnDSettings Other() { }
+    }
+    public sealed class SalaryCalculationRequest : System.IEquatable<Turkish.HRSolutions.SalaryCalculator.SalaryCalculationRequest>
+    {
+        public SalaryCalculationRequest(Turkish.HRSolutions.SalaryCalculator.CalculationMode Mode, int Year, System.Collections.Generic.IReadOnlyList<Turkish.HRSolutions.SalaryCalculator.MonthlyInput> Months, Turkish.HRSolutions.SalaryCalculator.EmployeeTypeId EmployeeType = default, Turkish.HRSolutions.SalaryCalculator.DisabilityDegreeId Disability = default, bool IsPensioner = false, bool ApplyMinWageExemption = true, Turkish.HRSolutions.SalaryCalculator.EmployerSector? EmployerDiscount = default, Turkish.HRSolutions.SalaryCalculator.AgiSettings? Agi = null, Turkish.HRSolutions.SalaryCalculator.RnDSettings? RnD = null, bool IsAgiIncludedInNet = false) { }
+        public Turkish.HRSolutions.SalaryCalculator.AgiSettings? Agi { get; init; }
+        public bool ApplyMinWageExemption { get; init; }
+        public Turkish.HRSolutions.SalaryCalculator.DisabilityDegreeId Disability { get; init; }
+        public Turkish.HRSolutions.SalaryCalculator.EmployeeTypeId EmployeeType { get; init; }
+        public Turkish.HRSolutions.SalaryCalculator.EmployerSector? EmployerDiscount { get; init; }
+        public bool IsAgiIncludedInNet { get; init; }
+        public bool IsPensioner { get; init; }
+        public Turkish.HRSolutions.SalaryCalculator.CalculationMode Mode { get; init; }
+        public System.Collections.Generic.IReadOnlyList<Turkish.HRSolutions.SalaryCalculator.MonthlyInput> Months { get; init; }
+        public Turkish.HRSolutions.SalaryCalculator.RnDSettings? RnD { get; init; }
+        public int Year { get; init; }
+        public static Turkish.HRSolutions.SalaryCalculator.SalaryCalculationRequestBuilder For(int year, Turkish.HRSolutions.SalaryCalculator.CalculationMode mode) { }
+    }
+    public readonly struct SalaryCalculationRequestBuilder : System.IEquatable<Turkish.HRSolutions.SalaryCalculator.SalaryCalculationRequestBuilder>
+    {
+        [System.Diagnostics.Contracts.Pure]
+        public Turkish.HRSolutions.SalaryCalculator.SalaryCalculationRequestBuilder AsPensioner(bool isPensioner = true) { }
+        public Turkish.HRSolutions.SalaryCalculator.SalaryCalculationRequest Build() { }
+        [System.Diagnostics.Contracts.Pure]
+        public Turkish.HRSolutions.SalaryCalculator.SalaryCalculationRequestBuilder WithAgi(Turkish.HRSolutions.SalaryCalculator.AgiSettings? agi) { }
+        [System.Diagnostics.Contracts.Pure]
+        public Turkish.HRSolutions.SalaryCalculator.SalaryCalculationRequestBuilder WithAgiIncludedInNet(bool include = true) { }
+        [System.Diagnostics.Contracts.Pure]
+        public Turkish.HRSolutions.SalaryCalculator.SalaryCalculationRequestBuilder WithDisability(Turkish.HRSolutions.SalaryCalculator.DisabilityDegreeId disability) { }
+        [System.Diagnostics.Contracts.Pure]
+        public Turkish.HRSolutions.SalaryCalculator.SalaryCalculationRequestBuilder WithEmployeeType(Turkish.HRSolutions.SalaryCalculator.EmployeeTypeId employeeType) { }
+        [System.Diagnostics.Contracts.Pure]
+        public Turkish.HRSolutions.SalaryCalculator.SalaryCalculationRequestBuilder WithEmployerDiscount(Turkish.HRSolutions.SalaryCalculator.EmployerSector? sector) { }
+        [System.Diagnostics.Contracts.Pure]
+        public Turkish.HRSolutions.SalaryCalculator.SalaryCalculationRequestBuilder WithMinWageExemption(bool apply = true) { }
+        [System.Diagnostics.Contracts.Pure]
+        public Turkish.HRSolutions.SalaryCalculator.SalaryCalculationRequestBuilder WithMonths(System.Collections.Generic.IReadOnlyList<Turkish.HRSolutions.SalaryCalculator.MonthlyInput> months) { }
+        [System.Diagnostics.Contracts.Pure]
+        public Turkish.HRSolutions.SalaryCalculator.SalaryCalculationRequestBuilder WithMonths(Turkish.HRSolutions.SalaryCalculator.MonthPlan plan) { }
+        [System.Diagnostics.Contracts.Pure]
+        public Turkish.HRSolutions.SalaryCalculator.SalaryCalculationRequestBuilder WithRnD(Turkish.HRSolutions.SalaryCalculator.RnDSettings? rnd) { }
+    }
+    public static class SalaryCalculatorBuilder
+    {
+        public static Turkish.HRSolutions.SalaryCalculator.ISalaryCalculator Create(Turkish.HRSolutions.SalaryCalculator.SalaryParameters? parameters = null) { }
+    }
+    public class SalaryCalculatorConfigurationException : System.InvalidOperationException
+    {
+        public SalaryCalculatorConfigurationException() { }
+        public SalaryCalculatorConfigurationException(string message) { }
+        public SalaryCalculatorConfigurationException(string message, System.Exception? innerException) { }
+        public SalaryCalculatorConfigurationException(string message, System.Collections.Generic.IReadOnlyList<Turkish.HRSolutions.SalaryCalculator.Error> errors, System.Exception? innerException) { }
+        public System.Collections.Generic.IReadOnlyList<Turkish.HRSolutions.SalaryCalculator.Error> Errors { get; }
+    }
+    public static class SalaryCalculatorExtensions
+    {
+        [System.Diagnostics.Contracts.Pure]
+        public static Turkish.HRSolutions.SalaryCalculator.YearStep<Turkish.HRSolutions.SalaryCalculator.GrossToNet> UseGrossToNet(this Turkish.HRSolutions.SalaryCalculator.ISalaryCalculator calculator) { }
+        [System.Diagnostics.Contracts.Pure]
+        public static Turkish.HRSolutions.SalaryCalculator.YearStep<Turkish.HRSolutions.SalaryCalculator.NetToGross> UseNetToGross(this Turkish.HRSolutions.SalaryCalculator.ISalaryCalculator calculator) { }
+        [System.Diagnostics.Contracts.Pure]
+        public static Turkish.HRSolutions.SalaryCalculator.YearStep<Turkish.HRSolutions.SalaryCalculator.TotalToGross> UseTotalToGross(this Turkish.HRSolutions.SalaryCalculator.ISalaryCalculator calculator) { }
+        extension(Turkish.HRSolutions.SalaryCalculator.Calculation<Turkish.HRSolutions.SalaryCalculator.NetToGross> calculation)
+        {
+            [System.Diagnostics.Contracts.Pure]
+            public Turkish.HRSolutions.SalaryCalculator.Calculation<Turkish.HRSolutions.SalaryCalculator.NetToGross> WithAgiIncludedInNet(bool include = true) { }
+        }
+    }
+    public static class SalaryCalculatorMetadataBuilder
+    {
+        public static Turkish.HRSolutions.SalaryCalculator.ISalaryCalculatorMetadata Create(Turkish.HRSolutions.SalaryCalculator.SalaryParameters? parameters = null) { }
+    }
+    public sealed class SalaryParameters
+    {
+        public System.Collections.Generic.IReadOnlyList<int> AvailableYears { get; }
+        public Turkish.HRSolutions.SalaryCalculator.PayrollConstants Constants { get; }
+        public string Revision { get; }
+        public System.Collections.Generic.IReadOnlyList<Turkish.HRSolutions.SalaryCalculator.YearParameter> Years { get; }
+        public static Turkish.HRSolutions.SalaryCalculator.SalaryParameters Embedded { get; }
+        public Turkish.HRSolutions.SalaryCalculator.SalaryParameters WithConstants(Turkish.HRSolutions.SalaryCalculator.PayrollConstants constants) { }
+        public Turkish.HRSolutions.SalaryCalculator.SalaryParameters WithConstantsFromFile(string path) { }
+        public Turkish.HRSolutions.SalaryCalculator.SalaryParameters WithYears(System.Collections.Generic.IEnumerable<Turkish.HRSolutions.SalaryCalculator.YearParameter> years) { }
+        public Turkish.HRSolutions.SalaryCalculator.SalaryParameters WithYearsFromFile(string path) { }
+        public static Turkish.HRSolutions.SalaryCalculator.SalaryParameters FromData(System.Collections.Generic.IEnumerable<Turkish.HRSolutions.SalaryCalculator.YearParameter> years, Turkish.HRSolutions.SalaryCalculator.PayrollConstants constants) { }
+        public static Turkish.HRSolutions.SalaryCalculator.SalaryParameters FromFiles(string yearsPath, string constantsPath) { }
+        public static Turkish.HRSolutions.SalaryCalculator.SalaryParameters FromJson(string years, string constants) { }
+    }
+    public static class ServiceCollectionExtensions
+    {
+        extension(Microsoft.Extensions.DependencyInjection.IServiceCollection services)
+        {
+            public Microsoft.Extensions.DependencyInjection.IServiceCollection AddSalaryCalculator() { }
+            public Microsoft.Extensions.DependencyInjection.IServiceCollection AddSalaryCalculator(Turkish.HRSolutions.SalaryCalculator.SalaryParameters parameters) { }
+            public Microsoft.Extensions.DependencyInjection.IServiceCollection AddSalaryCalculator(System.Func<System.IServiceProvider, Turkish.HRSolutions.SalaryCalculator.SalaryParameters> parameters, Microsoft.Extensions.DependencyInjection.ServiceLifetime lifetime = 0) { }
+        }
+    }
+    public readonly struct SpouseStatus : System.IEquatable<Turkish.HRSolutions.SalaryCalculator.SpouseStatus>
+    {
+        public const string UnemployedKey = "Unemployed";
+        public const string UnmarriedKey = "Unmarried";
+        public const string WorkingKey = "Working";
+        public static readonly Turkish.HRSolutions.SalaryCalculator.SpouseStatus SpouseNotWorking;
+        public static readonly Turkish.HRSolutions.SalaryCalculator.SpouseStatus SpouseWorking;
+        public static readonly Turkish.HRSolutions.SalaryCalculator.SpouseStatus Unmarried;
+        public string AgiTypeKey { get; }
+        public string DisplayName { get; }
+        public string EffectiveAgiTypeKey { get; }
+        public bool IsDefault { get; }
+        public static System.Collections.Generic.IReadOnlyList<Turkish.HRSolutions.SalaryCalculator.SpouseStatus> AllStatuses { get; }
+        public bool Equals(Turkish.HRSolutions.SalaryCalculator.SpouseStatus other) { }
+        public override bool Equals(object? obj) { }
+        public override int GetHashCode() { }
+        public override string ToString() { }
+        public static bool operator !=(Turkish.HRSolutions.SalaryCalculator.SpouseStatus left, Turkish.HRSolutions.SalaryCalculator.SpouseStatus right) { }
+        public static bool operator ==(Turkish.HRSolutions.SalaryCalculator.SpouseStatus left, Turkish.HRSolutions.SalaryCalculator.SpouseStatus right) { }
+    }
+    public sealed class TaxSlice : System.IEquatable<Turkish.HRSolutions.SalaryCalculator.TaxSlice>
+    {
+        public TaxSlice(decimal Rate, decimal? Ceil) { }
+        [System.Text.Json.Serialization.JsonPropertyName("ceil")]
+        public decimal? Ceil { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("rate")]
+        public decimal Rate { get; init; }
+    }
+    public sealed class TotalToGross { }
+    public sealed class YearParameter : System.IEquatable<Turkish.HRSolutions.SalaryCalculator.YearParameter>
+    {
+        public YearParameter(int Year, System.Collections.Immutable.ImmutableArray<Turkish.HRSolutions.SalaryCalculator.MinGrossWage> MinGrossWages, bool MinWageEmployeeTaxExemption, System.Collections.Immutable.ImmutableArray<Turkish.HRSolutions.SalaryCalculator.TaxSlice> TaxSlices, System.Collections.Immutable.ImmutableArray<Turkish.HRSolutions.SalaryCalculator.DisabledMonthlyIncomeTaxDiscountBase> DisabledMonthlyIncomeTaxDiscountBases) { }
+        [System.Text.Json.Serialization.JsonPropertyName("disabledMonthlyIncomeTaxDiscountBases")]
+        public System.Collections.Immutable.ImmutableArray<Turkish.HRSolutions.SalaryCalculator.DisabledMonthlyIncomeTaxDiscountBase> DisabledMonthlyIncomeTaxDiscountBases { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("minGrossWages")]
+        public System.Collections.Immutable.ImmutableArray<Turkish.HRSolutions.SalaryCalculator.MinGrossWage> MinGrossWages { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("minWageEmployeeTaxExemption")]
+        public bool MinWageEmployeeTaxExemption { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("taxSlices")]
+        public System.Collections.Immutable.ImmutableArray<Turkish.HRSolutions.SalaryCalculator.TaxSlice> TaxSlices { get; init; }
+        [System.Text.Json.Serialization.JsonPropertyName("year")]
+        public int Year { get; init; }
+    }
+    public readonly struct YearStep<TDirection> : System.IEquatable<Turkish.HRSolutions.SalaryCalculator.YearStep<TDirection>>
+    {
+        [System.Diagnostics.Contracts.Pure]
+        public Turkish.HRSolutions.SalaryCalculator.Calculation<TDirection> ForYear(int year) { }
+    }
+    public sealed class YearlySalarySnapshot : System.IEquatable<Turkish.HRSolutions.SalaryCalculator.YearlySalarySnapshot>
+    {
+        public YearlySalarySnapshot() { }
+        public required decimal AgiAmount { get; init; }
+        public decimal AvgAgiAmount { get; }
+        public decimal AvgCalculatedGrossSalary { get; }
+        public decimal AvgEmployeeFinalSgkDeduction { get; }
+        public decimal AvgEmployeeIncomeTax { get; }
+        public decimal AvgEmployeeMinWageTaxExemptionAmount { get; }
+        public decimal AvgEmployeeSgkDeduction { get; }
+        public decimal AvgEmployeeSgkExemption { get; }
+        public decimal AvgEmployeeUnemploymentInsuranceDeduction { get; }
+        public decimal AvgEmployeeUnemploymentInsuranceExemption { get; }
+        public decimal AvgEmployerFinalIncomeTax { get; }
+        public decimal AvgEmployerIncomeTaxExemptionAmount { get; }
+        public decimal AvgEmployerSgkDeduction { get; }
+        public decimal AvgEmployerSgkExemption { get; }
+        public decimal AvgEmployerStampTax { get; }
+        public decimal AvgEmployerStampTaxExemption { get; }
+        public decimal AvgEmployerTotalCost { get; }
+        public decimal AvgEmployerTotalSgkCost { get; }
+        public decimal AvgEmployerUnemploymentInsuranceDeduction { get; }
+        public decimal AvgEmployerUnemploymentInsuranceExemption { get; }
+        public decimal AvgFinalNetSalary { get; }
+        public decimal AvgNetSalary { get; }
+        public decimal AvgResearchAndDevelopmentWorkedDays { get; }
+        public decimal AvgStampTax { get; }
+        public decimal AvgTotalSgkExemption { get; }
+        public decimal AvgTotalStampTaxExemption { get; }
+        public decimal AvgWorkDays { get; }
+        public required decimal CalculatedGrossSalary { get; init; }
+        public required decimal EmployeeFinalSgkDeduction { get; init; }
+        public required decimal EmployeeIncomeTax { get; init; }
+        public required decimal EmployeeMinWageTaxExemptionAmount { get; init; }
+        public required decimal EmployeeSgkDeduction { get; init; }
+        public required decimal EmployeeSgkExemption { get; init; }
+        public required decimal EmployeeUnemploymentInsuranceDeduction { get; init; }
+        public required decimal EmployeeUnemploymentInsuranceExemption { get; init; }
+        public required decimal EmployerFinalIncomeTax { get; init; }
+        public required decimal EmployerIncomeTaxExemptionAmount { get; init; }
+        public required decimal EmployerSgkDeduction { get; init; }
+        public required decimal EmployerSgkExemption { get; init; }
+        public required decimal EmployerStampTax { get; init; }
+        public required decimal EmployerStampTaxExemption { get; init; }
+        public required decimal EmployerTotalCost { get; init; }
+        public required decimal EmployerTotalSgkCost { get; init; }
+        public required decimal EmployerUnemploymentInsuranceDeduction { get; init; }
+        public required decimal EmployerUnemploymentInsuranceExemption { get; init; }
+        public required decimal FinalNetSalary { get; init; }
+        public decimal FirstHalfEmployerAvgTotalCostIncludeNonWorked { get; }
+        public decimal FirstHalfEmployerAvgTotalCostSkipNonWorked { get; }
+        public required decimal FirstHalfEmployerTotalCost { get; init; }
+        public required decimal FirstHalfTubitakAvgCost { get; init; }
+        public required int FirstHalfWorkedDays { get; init; }
+        public Turkish.HRSolutions.SalaryCalculator.MonthlyBreakdown this[Turkish.HRSolutions.SalaryCalculator.MonthsOfYear month] { get; }
+        public required System.Collections.Generic.IReadOnlyList<Turkish.HRSolutions.SalaryCalculator.MonthlyBreakdown> MonthlyBreakdowns { get; init; }
+        public required decimal NetSalary { get; init; }
+        public string ParameterRevision { get; init; }
+        public decimal SecondHalfEmployerAvgTotalCostIncludeNonWorked { get; }
+        public decimal SecondHalfEmployerAvgTotalCostSkipNonWorked { get; }
+        public required decimal SecondHalfEmployerTotalCost { get; init; }
+        public required decimal SecondHalfTubitakAvgCost { get; init; }
+        public required int SecondHalfWorkedDays { get; init; }
+        public required decimal StampTax { get; init; }
+        public required decimal TotalResearchAndDevelopmentWorkedDays { get; init; }
+        public required decimal TotalSgkExemption { get; init; }
+        public required decimal TotalStampTaxExemption { get; init; }
+        public required decimal TotalWorkDays { get; init; }
+        public required int Year { get; init; }
+    }
+}

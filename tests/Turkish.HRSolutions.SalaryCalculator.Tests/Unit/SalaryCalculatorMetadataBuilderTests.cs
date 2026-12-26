@@ -94,11 +94,10 @@ public sealed class SalaryCalculatorMetadataBuilderTests
 
         // Act
         var types = metadata.GetEmployeeTypes();
-        var standardType = types.FirstOrDefault(t => t.Id == EmployeeTypeId.Standard);
+        var standardType = types.First(t => t.Id == EmployeeTypeId.Standard);
 
         // Assert
-        await Assert.That(standardType).IsNotNull();
-        await Assert.That(standardType!.Name).IsNotEmpty();
+        await Assert.That(standardType.Name).IsNotEmpty();
     }
 
     // ═══════════════════════════════════════════════════════════════

@@ -43,7 +43,9 @@ Never report a vulnerability in a public issue. Follow the private reporting ins
 
 **Package versions.** Only the latest release on NuGet.org is supported; until the first one, it is `master`.
 
-**.NET versions.** Support covers the runtimes the package targets: .NET 10 and .NET 11.
+**.NET versions.** Support covers the runtimes the package targets: .NET 10, .NET 11, and .NET
+Framework 4.7.2 or later. A project on another runtime, such as .NET 8, can install the
+`netstandard2.0` asset, but that runtime is not tested or supported.
 
 **Years.** The library calculates the years that the README names. A new year is added when its official numbers are
 published, not before.

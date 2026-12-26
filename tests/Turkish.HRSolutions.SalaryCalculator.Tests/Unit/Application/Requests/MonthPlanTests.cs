@@ -63,7 +63,7 @@ public sealed class MonthPlanTests
         var fromJuly = embedded.FindEmployeeType(EmployeeTypeId.Standard)! with { Id = 42, FirstMonth = 202607 };
         var calculator = SalaryCalculatorBuilder.Create(embedded.WithConstants(embedded.Constants with { EmployeeTypes = [.. embedded.Constants.EmployeeTypes, fromJuly] }));
 
-        var year = calculator.UseGrossToNet.ForYear(2026).WithEmployeeType(EmployeeTypeId.FromId(42)).Calculate(MonthPlan.All(0m).From(MonthsOfYear.July, 75_000m)).Value;
+        var year = calculator.UseGrossToNet().ForYear(2026).WithEmployeeType(EmployeeTypeId.FromId(42)).Calculate(MonthPlan.All(0m).From(MonthsOfYear.July, 75_000m)).Value;
 
         await Assert.That(year.MonthlyBreakdowns.Take(6).Select(month => month.CalculatedGrossSalary)).ContainsOnly(gross => gross == 0m);
         await Assert.That(year.MonthlyBreakdowns.Skip(6).Select(month => month.CalculatedGrossSalary)).ContainsOnly(gross => gross == 75_000m);
@@ -82,7 +82,7 @@ public sealed class MonthPlanTests
     {
         var plan = MonthPlan.All(60_000m, rndDays: 25).Only(MonthsOfYear.March, workedDays: 20);
 
-        var fluent = Calculator.UseGrossToNet.ForYear(2026).WithEmployeeType(EmployeeTypeId.RnD5746).Calculate(plan);
+        var fluent = Calculator.UseGrossToNet().ForYear(2026).WithEmployeeType(EmployeeTypeId.RnD5746).Calculate(plan);
         var built = Calculator.Calculate(SalaryCalculationRequest.For(2026, CalculationMode.GrossToNet).WithEmployeeType(EmployeeTypeId.RnD5746).WithMonths(plan).Build());
 
         await Assert.That(fluent.Errors.Select(error => error.Code)).IsEquivalentTo([ErrorCode.RnDDaysExceedWorkedDays], CollectionOrdering.Matching);
@@ -95,7 +95,7 @@ public sealed class MonthPlanTests
         var plan = MonthPlan.All(60_000m).From(default, 75_000m);
         var request = SalaryCalculationRequest.For(1999, CalculationMode.GrossToNet).WithMonths(plan).Build();
 
-        var fluent = Calculator.UseGrossToNet.ForYear(1999).Calculate(plan);
+        var fluent = Calculator.UseGrossToNet().ForYear(1999).Calculate(plan);
         var built = Calculator.Calculate(request);
         var corrected = Calculator.Calculate(request with { Year = 2026, Months = MonthlyInput.Uniform(60_000m) });
 

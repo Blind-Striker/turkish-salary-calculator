@@ -18,10 +18,14 @@ env:
 
 jobs:
   # The analyzers run once, here. The operating system legs compile the same sources without them.
+  # The one target that only Windows adds is the net472 test target, which IncludeNet472Tests adds here.
+  # MSBuild reads the variable as a property in every step, so restore, format and build see the same targets.
   lint:
     name: Lint
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    env:
+      IncludeNet472Tests: true
     steps:
       - uses: actions/checkout@v7
 
@@ -51,6 +55,12 @@ jobs:
       - name: Build with analyzers
         run: dotnet build --configuration Release --no-restore
 
+      # The Release build above produces every shipped asset; validate the package before merge.
+      - name: Validate package
+        run: >
+          dotnet pack src/Turkish.HRSolutions.SalaryCalculator/Turkish.HRSolutions.SalaryCalculator.csproj --no-build --no-restore
+          --configuration Release --output "$RUNNER_TEMP/package-validation"
+
       - name: Copied code
         run: dotnet run --file tools/salary-tool.cs -- verify-clones
 
@@ -65,7 +75,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      # global.json selects the .NET 11 SDK; the .NET 10 runtime beside it runs the net10.0 tests.
+      # global.json selects the .NET 11 SDK; the .NET 10 runtime beside it runs the net10.0 tests. The Windows leg also builds
+      # and runs the net472 tests, on the .NET Framework of the machine.
       - uses: actions/setup-dotnet@v6
         with:
           global-json-file: global.json

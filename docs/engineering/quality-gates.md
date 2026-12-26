@@ -45,7 +45,9 @@ kind follows the suppression policy in [slop-review.md](slop-review.md#suppressi
   file-scoped `.editorconfig` severity hides the diagnostic, but the analyzer still runs: Roslyn
   skips an analyzer only when all its diagnostics are off for the whole compilation.
 - `LangVersion=15.0` and `AnalysisLevel=11.0` are deliberate numeric pins. Never replace either
-  with `latest`. Future language changes move the numeric pin intentionally.
+  with `latest`.
+- C# 15 on net472 is unsupported by the platform documentation but deliberate repository practice,
+  enabled by source polyfills. Future language changes move the numeric pin intentionally.
 - `GenerateDocumentationFile=true` is load-bearing because CLI builds do not report IDE0005
   consistently without it. Keep the adjacent guard comment in `Directory.Build.props`.
 - Analyzer package currency is manual. Since SDK 9, the build does not warn reliably when the
@@ -94,7 +96,7 @@ on the same machine can turn a measurement red without any change to the code. A
 
 A change limited to Markdown, `LICENSE`, and the files under `.github/` other than build inputs
 (workflows, issue and pull request templates) needs no local check; CI still runs. The README is an exception: its
-examples are compared with a test, so it needs `dotnet test`.
+examples are compared with a test, so it needs `dotnet test -c Release`.
 
 A fresh clone or worktree is prepared once before its first local check. `dotnet tool restore` makes the repository's
 local tools, slopwatch among them, available, and the second line installs the clone detector:
@@ -119,8 +121,10 @@ the hook, and in a linked worktree it reads the hook from the main checkout.
 The build is the semantic analyzer wall: compiler diagnostics, build-enforceable IDE rules, SDK CA
 rules, third-party analyzers, and source-generator diagnostics run there for every target
 compilation. The local gate builds with the wall on. CI runs it once, in the lint job's Linux
-build; the three OS legs build with `RunAnalyzers=false`. Every OS compiles the same LF-normalized
-sources for the same targets, so running them again in each leg would find nothing new and cost most of its build time.
+build, which sets `IncludeNet472Tests` so the Windows-only net472 test target is analyzed too;
+the three OS legs build with `RunAnalyzers=false`. Every OS compiles the same LF-normalized
+sources for the same targets, apart from that net472 test target, so running the analyzers again in each leg would find
+nothing new and cost most of its build time.
 The whitespace pass separately retains UTF-8, LF, final-newline, trailing-whitespace, and
 syntax-whitespace enforcement. The warning-level style pass retains deterministic import
 organization and every configured Roslyn style error, including rules classified
@@ -241,12 +245,25 @@ dotnet publish tests/Turkish.HRSolutions.SalaryCalculator.AotConsumer -c Release
 
 On Windows the publish needs the C++ linker: [developing-on-windows.md](developing-on-windows.md).
 
+### The package
+
+A project reference hides a file or a dependency that the package lacks, so the package itself is tried:
+
+- **The lint job packs it with package validation,** which compares the public API of its assets.
+- **`Packaging/` in the tests of the tools packs it** into a feed of its own, and builds and runs a program that knows only that feed.
+  The program restores offline, from the feed and from the packages that the build restored. The tests need the solution built
+  first in the Release configuration, as the local check does.
+- **Its README links the commit it was built from,** not `master`. `Directory.Build.targets` rewrites the packed copy only, and a pack
+  without a known commit fails.
+
 ## Left out, and why
 
 | Rule of opencode-sdk-dotnet | Why not here |
 |---|---|
+| The build warning for a runtime that the package does not support | Not now: the README names the supported versions |
+| Two more tests of the packed README: byte for byte, and with backslashes | The README has no backslash and no image, and the task that writes it is the original's |
+| The packed consumer as a native program | The native program is a CI job of its own, from the project |
 | A second validator for constraints that the server owns | No server |
-| C# 15 on net472 | Comes with that target framework |
 | Reuse of a tested tree in the merge queue | No merge queue, by decision of the maintainer |
 | The pinned server, its Bun and ripgrep, and the switch for another Bun | No server. Bun runs only the clone detector and the live comparison |
 | The passes for service elections and native AOT in the test suite; the measured number of test modules | No test here loads a machine for minutes. The native program is a CI job of its own |
@@ -265,5 +282,3 @@ On Windows the publish needs the C++ linker: [developing-on-windows.md](developi
 | The benchmarks of single components and of a cold start | A regression that the benchmark of a whole year shows but does not explain |
 | The guards over `DOTNET_CLI_HOME`, the playground and merge markers | A test that sets the variable, more playground apps, a marker that reaches `master` |
 | The scan for comments that cite documents or plans | Tried: 870 lines, and it found nothing. The two cases before it were found in review |
-
-A validated package and a consumer built from it are the current work in `../ROADMAP.md`.

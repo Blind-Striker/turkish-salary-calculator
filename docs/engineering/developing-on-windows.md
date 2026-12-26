@@ -42,4 +42,4 @@ request.
 | Rule of opencode-sdk-dotnet | Why not here |
 |---|---|
 | The machine-wide opencode configuration, provider variables, live legs against a server in WSL, stopping it by pattern, the switch for another Bun | No server |
-| The packed-consumer fixture that sets `PATH` itself | There is no packed consumer yet |
+| The packed-consumer fixture that sets `PATH` itself | The packed consumer here is not published as a native program |

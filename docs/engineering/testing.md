@@ -81,7 +81,8 @@ sized to need:
 - A helper or fixture used by one slice lives in that slice's `Support/` or `Fixtures/`. Helpers and fixtures used by several slices stay in
   the test project's root `Support/` and `Fixtures/`. There is no separate test-support project.
 - Tests whose subject is the whole calculation do not mirror a file. They live in `Reference/` (section 9), `Parity/`
-  (the Angular project) and `Documentation/` (the examples of the README).
+  (the Angular project) and `Documentation/` (the examples of the README). The two public API tests stand in the root of the project,
+  because their subject is the whole library.
 - Where a test helper earns its own test (above), the mirror rule applies to it too. A subject with
   several test files keeps those files beside the subject.
 
@@ -161,6 +162,9 @@ amounts. Documentation states the observed count rather than projecting complete
   sealed uses (the public API surface lock, and the suppression
   ledger); behavior tests never snapshot. The one recording of our own amounts is `Regression/`, which says that an amount
   moved and is never evidence that it is right (section 9).
+- The public API is locked by `Snapshots/PublicApi.verified.txt`. `PublicApiBaselineTests` shows a change as a diff of that file, and
+  `ShippedAssetPublicApiTests` holds every asset of the package to it, each read from the build output, so build the solution
+  first. After a deliberate change, read the received file and let it take the place of the verified one.
 - Parallel keys and `[NotInParallel]` order tests inside one host only, while the hosts of one
   run — one per target framework — run at the same time.
 - Parallel tests that start processes or compile carry a `[ParallelLimiter<…>]` of its own
@@ -244,6 +248,7 @@ result in the sense of section 8.
 | Layer | Question | Runs |
 |---|---|---|
 | Unit tests | Does the public API keep its rules? | always |
+| Public API lock | Did a public type or member change, on any target? | always |
 | Recorded Angular outputs | Does the library still match the Angular project? | always |
 | Recorded amounts: `Regression/` | Did a change move any amount? | always |
 | **Witnesses**: `Reference/` | Is the amount right? | always |
@@ -284,8 +289,9 @@ amounts: a plain `dotnet test` does not run them, and CI runs the comparison by 
 ### Commands
 
 ```bash
-# Everything but the live comparison, on both frameworks. The tests of the tools need Bun and the installed clone detector
-dotnet test
+# Everything but the live comparison, on every framework that runs here (net472 on Windows only). The tests of the tools need
+# Bun, the installed clone detector and the Release build, because the package is packed from it
+dotnet test -c Release
 
 # One class, or one test
 dotnet run --project tests/Turkish.HRSolutions.SalaryCalculator.Tests -f net11.0 -- --treenode-filter "/*/*/RequestValidationTests/*"
@@ -311,7 +317,7 @@ that it does not have; use the witnesses for that.
 | Rule of opencode-sdk-dotnet | Why not here |
 |---|---|
 | §1: secrets and the generator in the list of last tests | There are none. The amounts, the parameter files and the refusals stand there instead |
-| §1: test files that several projects compile through links (`tests/Shared/`) | No file is shared yet |
+| §1: test files that several projects compile through links (`tests/Shared/`) | No source file is shared yet; the folder holds one build file |
 | §3: generated record readers, bound-model corpus, transport and union tests | Nothing is generated, and the library has no transport |
 | §5: emitter snapshots, the launcher's exit watches, handle census and sampling-gap detector, shared SDK compilations | They test the launcher and the generator |
 | §6: isolation of the OpenCode server (environment map, scrubbed credentials, machine-wide configuration, run roots, model discovery, client locations, plugin tests, another build of the server) | No server. The rules that hold for any outside process stayed |

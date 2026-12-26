@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text;
 using TUnit.Assertions.Enums;
 using Turkish.HRSolutions.SalaryCalculator.Application.Parameters;
 using Turkish.HRSolutions.SalaryCalculator.Tests.Support;
@@ -132,7 +133,7 @@ public sealed class ParameterValidatorTests
     {
         foreach (var file in new[] { ParameterJson.YearsFile, ParameterJson.ConstantsFile })
         {
-            var exception = await RefuseAsync(file, ParameterJson.Read(file).Replace(FormatVersion + ",", version, StringComparison.Ordinal));
+            var exception = await RefuseAsync(file, new StringBuilder(ParameterJson.Read(file)).Replace(FormatVersion + ",", version).ToString());
 
             var error = await Assert.That(exception.Errors).HasSingleItem();
             await Assert.That(error.Code).IsEqualTo(expected);
@@ -144,9 +145,10 @@ public sealed class ParameterValidatorTests
     [Test]
     public async Task FromJson_Should_Name_Both_Versions_When_Another_Format_Has_Other_Names()
     {
-        var years = ParameterJson.Read(ParameterJson.YearsFile)
-            .Replace(FormatVersion + ",", string.Empty, StringComparison.Ordinal)
-            .Replace("\"yearParameters\":", "\"years\": [], \"formatVersion\": 2, \"yearParameters\":", StringComparison.Ordinal);
+        var years = new StringBuilder(ParameterJson.Read(ParameterJson.YearsFile))
+            .Replace(FormatVersion + ",", string.Empty)
+            .Replace("\"yearParameters\":", "\"years\": [], \"formatVersion\": 2, \"yearParameters\":")
+            .ToString();
 
         var error = await Assert.That((await RefuseAsync(ParameterJson.YearsFile, years)).Errors).HasSingleItem();
 
@@ -161,7 +163,7 @@ public sealed class ParameterValidatorTests
     [Arguments("\"SGKDeductionRate\": 0.14", "\"SGKDeductionRate\": null", "SGKDeductionRate")]
     public async Task FromJson_Should_Refuse_A_Name_That_Is_Unknown_Or_Missing_Or_Stands_Twice(string text, string replacement, string expected)
     {
-        var constants = ParameterJson.Read(ParameterJson.ConstantsFile).Replace(text, replacement, StringComparison.Ordinal);
+        var constants = new StringBuilder(ParameterJson.Read(ParameterJson.ConstantsFile)).Replace(text, replacement).ToString();
 
         var error = await Assert.That((await RefuseAsync(ParameterJson.ConstantsFile, constants)).Errors).HasSingleItem();
 
