@@ -1,5 +1,5 @@
-using System.IO.Abstractions;
 using BenchmarkDotNet.Attributes;
+using Testably.Abstractions;
 using Turkish.HRSolutions.SalaryCalculator.Application.Extensions;
 using Turkish.HRSolutions.SalaryCalculator.Application.Requests;
 using Turkish.HRSolutions.SalaryCalculator.Application.Responses;
@@ -15,7 +15,7 @@ namespace Turkish.HRSolutions.SalaryCalculator.Performance.Tests;
 /// </summary>
 public class EntryPointBenchmarks
 {
-    private static readonly FileSystem Files = new();
+    private static readonly RealFileSystem Files = new();
 
     private readonly ISalaryCalculator _calculator = SalaryCalculatorBuilder.Create();
     private readonly ISalaryCalculatorMetadata _metadata = SalaryCalculatorMetadataBuilder.Create();

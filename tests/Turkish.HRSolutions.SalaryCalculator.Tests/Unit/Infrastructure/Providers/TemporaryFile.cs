@@ -1,4 +1,4 @@
-using System.IO.Abstractions;
+using Testably.Abstractions;
 
 namespace Turkish.HRSolutions.SalaryCalculator.Tests.Unit.Infrastructure.Providers;
 
@@ -7,7 +7,7 @@ namespace Turkish.HRSolutions.SalaryCalculator.Tests.Unit.Infrastructure.Provide
 /// </summary>
 internal sealed class TemporaryFile : IDisposable
 {
-    private static readonly FileSystem FileSystem = new();
+    private static readonly RealFileSystem FileSystem = new();
 
     private TemporaryFile(string path) => Path = path;
 

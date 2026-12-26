@@ -11,7 +11,7 @@
     <PackageReference Include="CliWrap"/>
     <PackageReference Include="Microsoft.Extensions.DependencyInjection"/>
     <PackageReference Include="TUnit"/>
-    <PackageReference Include="TestableIO.System.IO.Abstractions.Wrappers"/>
+    <PackageReference Include="Testably.Abstractions"/>
   </ItemGroup>
 
   <ItemGroup>

@@ -40,7 +40,7 @@ internal sealed class CompareBenchmarksCommand(BenchmarkRun run) : AsyncCommand<
     private static string Change(double before, double after)
         => before <= 0 ? "" : string.Create(CultureInfo.InvariantCulture, $"{(after - before) / before * 100:+0;-0;0} %");
 
-    internal sealed class Settings : CommandSettings
+    internal sealed class Settings : GlobalSettings
     {
         [CommandArgument(0, "<BEFORE>")]
         [Description("The folder of the run before the change.")]

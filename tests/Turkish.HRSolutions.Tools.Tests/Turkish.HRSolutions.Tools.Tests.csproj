@@ -6,7 +6,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="TestableIO.System.IO.Abstractions.TestingHelpers"/>
+    <PackageReference Include="Spectre.Console.Cli.Testing"/>
+    <PackageReference Include="Testably.Abstractions.Testing"/>
     <PackageReference Include="TUnit"/>
   </ItemGroup>
 

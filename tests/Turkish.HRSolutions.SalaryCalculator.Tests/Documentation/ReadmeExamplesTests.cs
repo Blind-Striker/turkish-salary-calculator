@@ -1,7 +1,7 @@
 using System.Globalization;
-using System.IO.Abstractions;
 using System.Text.RegularExpressions;
 using Microsoft.Extensions.DependencyInjection;
+using Testably.Abstractions;
 using Turkish.HRSolutions.SalaryCalculator.Application.Extensions;
 using Turkish.HRSolutions.SalaryCalculator.Application.Requests;
 using Turkish.HRSolutions.SalaryCalculator.Application.Responses;
@@ -20,7 +20,7 @@ namespace Turkish.HRSolutions.SalaryCalculator.Tests.Documentation;
 /// </summary>
 public sealed partial class ReadmeExamplesTests
 {
-    private static readonly FileSystem FileSystem = new();
+    private static readonly RealFileSystem FileSystem = new();
 
     private static readonly ISalaryCalculator Calculator = SalaryCalculatorBuilder.Create();
 

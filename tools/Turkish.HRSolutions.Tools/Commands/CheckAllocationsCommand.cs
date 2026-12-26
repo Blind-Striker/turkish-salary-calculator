@@ -37,7 +37,7 @@ internal sealed class CheckAllocationsCommand(IFileSystem fileSystem, IAnsiConso
         return differences.Count == 0 ? 0 : 1;
     }
 
-    internal sealed class Settings : CommandSettings
+    internal sealed class Settings : GlobalSettings
     {
         [CommandArgument(0, "<RUN>")]
         [Description("The folder that --artifacts named.")]

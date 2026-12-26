@@ -7,10 +7,11 @@
   <ItemGroup>
     <PackageReference Include="CliWrap"/>
     <PackageReference Include="Microsoft.Extensions.DependencyInjection"/>
+    <PackageReference Include="Microsoft.Extensions.Logging"/>
     <PackageReference Include="Spectre.Console"/>
     <PackageReference Include="Spectre.Console.Cli"/>
     <PackageReference Include="Spectre.Console.Cli.Extensions.DependencyInjection"/>
-    <PackageReference Include="TestableIO.System.IO.Abstractions.Wrappers"/>
+    <PackageReference Include="Testably.Abstractions"/>
   </ItemGroup>
 
 </Project>

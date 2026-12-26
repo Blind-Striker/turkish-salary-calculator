@@ -1,11 +1,17 @@
 namespace Turkish.HRSolutions.Tools.Clones;
 
 /// <summary>
-/// A folder that is searched for copied code. Its baseline holds the copies that are accepted.
+/// One area the clone gate scans: its name, the repository-relative path it scans, any further
+/// globs it ignores, the committed baseline that gates it (none for a
+/// scope that only reports), and the duplicated-lines percentage it may not exceed (none for no limit).
 /// </summary>
-internal sealed record CloneScope(string Folder)
+internal sealed record CloneScope(
+    string Name,
+    string Path,
+    IReadOnlyList<string> Ignore,
+    string? Baseline,
+    decimal? Threshold)
 {
-    public static IReadOnlyList<CloneScope> All { get; } = [new("src"), new("tests"), new("tools"), new("playground"), new("sandbox")];
-
-    public string Baseline => $"{CloneDetector.Folder}/{Folder}.baseline.json";
+    /// <summary>Gets whether new clones in this scope fail the gate.</summary>
+    public bool IsGated => Baseline is not null;
 }

@@ -4,6 +4,7 @@ using System.IO.Abstractions;
 using System.Text.Json;
 using CliWrap;
 using CliWrap.Buffered;
+using Testably.Abstractions;
 using TUnit.Core.Interfaces;
 
 namespace Turkish.HRSolutions.SalaryCalculator.Tests.Parity;
@@ -23,7 +24,7 @@ public sealed class AngularCalculatorClient : IAsyncInitializer, IAsyncDisposabl
     /// Initializes a new instance of the <see cref="AngularCalculatorClient"/> class.
     /// </summary>
     public AngularCalculatorClient()
-        : this(new FileSystem())
+        : this(new RealFileSystem())
     {
     }
 

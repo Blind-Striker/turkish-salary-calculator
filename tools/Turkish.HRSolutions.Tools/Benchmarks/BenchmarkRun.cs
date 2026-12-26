@@ -11,7 +11,7 @@ namespace Turkish.HRSolutions.Tools.Benchmarks;
 public sealed partial class BenchmarkRun(IFileSystem fileSystem)
 {
     /// <summary>Reads the run in a folder that <c>--artifacts</c> named.</summary>
-    /// <exception cref="ToolRefusalException">The run has no complete measurement.</exception>
+    /// <exception cref="BenchmarkRunException">The run has no complete measurement.</exception>
     public async Task<IReadOnlyList<BenchmarkCase>> ReadAsync(string folder, CancellationToken cancellationToken)
     {
         var results = fileSystem.Path.Combine(folder, "results");
@@ -26,10 +26,10 @@ public sealed partial class BenchmarkRun(IFileSystem fileSystem)
 
         if (cases.GroupBy(static each => (each.Runtime, each.Name)).FirstOrDefault(static group => group.Skip(1).Any()) is { Key: var twice })
         {
-            throw new ToolRefusalException($"'{results}' has '{twice.Name}' on {twice.Runtime} twice. Give every run a folder of its own.");
+            throw new BenchmarkRunException($"'{results}' has '{twice.Name}' on {twice.Runtime} twice. Give every run a folder of its own.");
         }
 
-        return cases.Count > 0 ? cases : throw new ToolRefusalException($"'{results}' has no full JSON report of a benchmark run.");
+        return cases.Count > 0 ? cases : throw new BenchmarkRunException($"'{results}' has no full JSON report of a benchmark run.");
     }
 
     private static BenchmarkCase Read(JsonElement benchmark)
@@ -41,14 +41,14 @@ public sealed partial class BenchmarkRun(IFileSystem fileSystem)
                && benchmark.TryGetProperty("Memory", out var memory) && memory.ValueKind == JsonValueKind.Object
                && memory.GetProperty("BytesAllocatedPerOperation") is { ValueKind: JsonValueKind.Number } bytes
             ? new BenchmarkCase(RuntimeOf(Text(benchmark, "DisplayInfo")), name, bytes.GetInt64(), statistics.GetProperty("Median").GetDouble())
-            : throw new ToolRefusalException($"'{name}' failed or was measured without memory.");
+            : throw new BenchmarkRunException($"'{name}' failed or was measured without memory.");
     }
 
     private static string Text(JsonElement benchmark, string property) => benchmark.GetProperty(property).GetString() ?? "";
 
     private static string RuntimeOf(string displayInfo) => RuntimePattern().Match(displayInfo) is { Success: true } match
         ? match.Groups["runtime"].Value
-        : throw new ToolRefusalException($"'{displayInfo}' names no runtime. Run the benchmarks with --runtimes.");
+        : throw new BenchmarkRunException($"'{displayInfo}' names no runtime. Run the benchmarks with --runtimes.");
 
     // The caller names the report, so the text is not pinned and the match keeps a time limit.
     [GeneratedRegex(@"Runtime=(?<runtime>[^,)]+)", RegexOptions.ExplicitCapture, matchTimeoutMilliseconds: 1_000)]
