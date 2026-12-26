@@ -105,8 +105,8 @@ public sealed class EveryParameterHasAWitnessTests
         // January is the first month of the year, so nobody has left the lowest bracket with the minimum wage.
         "$.CALCULATION_CONSTANTS.additionalAgi[2].firstMonth" => true,
 
-        // The nearest number of children counts, so another first or last entry gives the same rate; the last key is free.
-        "$.AGI_OPTIONS[0].children" or "$.AGI_OPTIONS[11].children" or "$.AGI_OPTIONS[11].id" => true,
+        // The last key is free.
+        "$.AGI_OPTIONS[11].id" => true,
         _ => false,
     };
 

@@ -136,11 +136,11 @@ public sealed class ErrorTests
     {
         // Act
         var error = Error.Configuration(
-            ErrorCode.InvalidYearParameterProvider,
+            ErrorCode.InvalidParameter,
             "Year parameter provider has no available years.");
 
         // Assert
-        await Assert.That(error.Code).IsEqualTo(ErrorCode.InvalidYearParameterProvider);
+        await Assert.That(error.Code).IsEqualTo(ErrorCode.InvalidParameter);
         await Assert.That(error.Severity).IsEqualTo(ErrorSeverity.Error);
         await Assert.That(error.Field).IsNull();
     }

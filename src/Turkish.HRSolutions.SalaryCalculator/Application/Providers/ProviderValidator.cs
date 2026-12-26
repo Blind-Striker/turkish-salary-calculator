@@ -1,6 +1,10 @@
-using System.Globalization;
+using System.Collections.Immutable;
+using Turkish.HRSolutions.SalaryCalculator.Application.Parameters;
 using Turkish.HRSolutions.SalaryCalculator.Common.Exceptions;
 using Turkish.HRSolutions.SalaryCalculator.Common.Results;
+using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Identifiers;
+using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Parameters;
+using Turkish.HRSolutions.SalaryCalculator.Infrastructure.Providers;
 
 namespace Turkish.HRSolutions.SalaryCalculator.Application.Providers;
 
@@ -9,34 +13,37 @@ namespace Turkish.HRSolutions.SalaryCalculator.Application.Providers;
 /// </summary>
 internal sealed class ProviderValidator(IYearParameterProvider yearProvider, ICalculationConstantsProvider constantsProvider)
 {
-    private const int KnownEmployeeTypeCount = 10;
-
     /// <exception cref="SalaryCalculatorConfigurationException">A provider has no usable data.</exception>
     public void ThrowIfInvalid()
     {
-        // Providers without data have an error of their own only when loading did not already explain why.
-        List<Error> errors = [.. yearProvider.LoadErrors, .. constantsProvider.LoadErrors];
-
-        if (yearProvider is { LoadErrors.Count: 0, AvailableYears.Count: 0 })
+        // The embedded files are the same in every process, and a test checks them.
+        if (yearProvider == YearParameterProvider.Embedded && constantsProvider == CalculationConstantsProvider.Embedded)
         {
-            errors.Add(Error.Configuration(ErrorCode.InvalidYearParameterProvider, "Year parameter provider has no available years."));
+            return;
         }
 
-        for (var id = 1; id <= KnownEmployeeTypeCount && constantsProvider.LoadErrors.Count == 0; id++)
-        {
-            if (constantsProvider.GetEmployeeType(id) is null)
-            {
-                errors.Add(Error.Configuration(
-                    ErrorCode.MissingEmployeeTypeDefinition,
-                    string.Create(CultureInfo.InvariantCulture, $"Employee type {id} is not defined in constants provider.")));
-            }
-        }
+        IReadOnlyList<Error> errors = [.. yearProvider.LoadErrors, .. constantsProvider.LoadErrors, .. ParameterValidator.Check(ReadYears(), ReadConstants())];
 
         if (errors.Count > 0)
         {
             throw new SalaryCalculatorConfigurationException(
-                "Salary calculator providers are invalid: " + string.Join("; ", errors.Select(error => $"{error.Code}: {error.Message}")),
-                errors.Find(error => error.Exception is not null)?.Exception);
+                "Salary calculator parameters are invalid: " + string.Join("; ", errors.Select(error => $"{error.Code}: {error.Message}")),
+                errors,
+                errors.FirstOrDefault(error => error.Exception is not null)?.Exception);
         }
     }
+
+    private ImmutableArray<YearParameter> ReadYears() => yearProvider is YearParameterProvider file
+        ? file.Years
+        : [.. yearProvider.AvailableYears.Select(yearProvider.GetParameter).OfType<YearParameter>()];
+
+    private ConstantParameters? ReadConstants() => constantsProvider is CalculationConstantsProvider file
+        ? file.File
+        : new ConstantParameters(
+            ParameterValidator.FormatVersion,
+            constantsProvider.Constants,
+            [.. constantsProvider.AllEducationTypes],
+            [.. DisabilityDegreeId.KnownDegrees.Select(constantsProvider.GetDisability).OfType<DisabilityConstant>()],
+            [.. constantsProvider.AllEmployeeTypes],
+            [.. constantsProvider.AllAgiOptions]);
 }

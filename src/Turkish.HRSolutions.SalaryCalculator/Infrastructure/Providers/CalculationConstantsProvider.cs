@@ -49,7 +49,8 @@ public sealed class CalculationConstantsProvider : ICalculationConstantsProvider
     /// <inheritdoc />
     public IReadOnlyList<AgiConstant> AllAgiOptions => File?.AgiConstants ?? [];
 
-    private ConstantParameters? File => _file.Value.GetValueOrDefault();
+    /// <summary>The content of the file, or null when it could not be read.</summary>
+    internal ConstantParameters? File => _file.Value.GetValueOrDefault();
 
     /// <summary>
     /// Uses a constants file of your own. The file is read at the first question, and only once.

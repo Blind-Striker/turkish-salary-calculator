@@ -9,7 +9,7 @@ namespace Turkish.HRSolutions.SalaryCalculator.Common.Results;
 /// <list type="bullet">
 /// <item><description>1000-3999 (Input/Config validation) → 400 Bad Request</description></item>
 /// <item><description>4000-4999 (Calculation runtime) → 422 Unprocessable Entity</description></item>
-/// <item><description>5000+ (Provider/Infrastructure) → 500 Internal Server Error</description></item>
+/// <item><description>5000+ (Parameters/Infrastructure) → 500 Internal Server Error</description></item>
 /// </list>
 /// </remarks>
 public enum ErrorCode
@@ -113,15 +113,15 @@ public enum ErrorCode
     CalculationFailed = 4002,
 
     // ═══════════════════════════════════════════════════════════════
-    // Provider/Configuration (5000-5999)
-    // Bootstrap fail-fast errors — these indicate misconfigured providers.
+    // Parameters (5000-5999)
+    // The wages, brackets or rates cannot be used. The parameters are refused before the first calculation.
     // ═══════════════════════════════════════════════════════════════
 
-    /// <summary>Year parameter provider is null or invalid.</summary>
-    InvalidYearParameterProvider = 5000,
+    /// <summary>A wage, bracket, rate or type cannot be right. The message names its place, the rule and the value.</summary>
+    InvalidParameter = 5000,
 
-    /// <summary>The required employee type definition is missing from the provider at bootstrap time.</summary>
-    MissingEmployeeTypeDefinition = 5002,
+    /// <summary>The parameter file has another format version than this library reads.</summary>
+    UnsupportedParameterFormat = 5001,
 
     // ═══════════════════════════════════════════════════════════════
     // Infrastructure (6000-6999)

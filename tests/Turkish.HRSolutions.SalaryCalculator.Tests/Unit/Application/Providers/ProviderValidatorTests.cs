@@ -19,7 +19,7 @@ public sealed class ProviderValidatorTests
         var exception = await Assert.That(() => SalaryCalculatorBuilder.Create(config => config.WithCustomYearProvider(new EmptyYearParameterProvider())))
             .ThrowsExactly<SalaryCalculatorConfigurationException>();
 
-        await Assert.That(exception!.Message).Contains(nameof(ErrorCode.InvalidYearParameterProvider));
+        await Assert.That(exception!.Message).Contains(nameof(ErrorCode.InvalidParameter));
     }
 
     [Test]
@@ -48,8 +48,7 @@ public sealed class ProviderValidatorTests
 
         await Assert.That(exception!.Message).Contains("no-years.json");
         await Assert.That(exception.Message).Contains("no-constants.json");
-        await Assert.That(exception.Message).DoesNotContain(nameof(ErrorCode.InvalidYearParameterProvider));
-        await Assert.That(exception.Message).DoesNotContain(nameof(ErrorCode.MissingEmployeeTypeDefinition));
+        await Assert.That(exception.Message).DoesNotContain(nameof(ErrorCode.InvalidParameter));
         await Assert.That(exception.InnerException).IsTypeOf<FileNotFoundException>();
     }
 

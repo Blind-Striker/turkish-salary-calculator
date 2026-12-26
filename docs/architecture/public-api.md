@@ -37,7 +37,7 @@ an error; a setting that has no effect is a warning.
 | 1000 to 2999 | Wrong input |
 | 3000 to 3999 | Warnings: a setting has no effect |
 | 4000 to 4999 | The calculation found no answer |
-| 5000 to 6005 | Parameters are missing or unreadable |
+| 5000 to 6005 | Parameters are missing, unreadable or cannot be right |
 | 6999 | An unexpected fault, for example an amount that is too large for a `decimal` |
 
 Numbers are stable: a code is never used again for something else. The sample API maps them to HTTP 400, 422 and 500.
@@ -64,8 +64,10 @@ decides the income tax incentive of 17103 and 27103 in those years. There is no 
 or from a file; the embedded ones are shared and parsed once per process.
 
 - Providers are checked when the calculator is created. A file that cannot be used, a provider without years or without one of
-  the ten employee types throws `SalaryCalculatorConfigurationException` with every reason. In a file, a missing value, a
-  repeated entry and periods that do not start with the latest are errors.
+  the ten employee types throws `SalaryCalculatorConfigurationException` with every reason in `Errors`. So does a number that
+  cannot be right, for example a rate of 14 instead of 0.14: `ParameterValidator` holds the rules. In a file, a missing value,
+  an unknown name and a name that stands twice are errors too.
+- `formatVersion` is the version of the file format. A file with another version is refused and not guessed at.
 - `UseFileSystem` replaces both files. A custom provider replaces one side. With dependency injection, name the other side
   first: `UseEmbeddedResources()`, then the custom provider.
 - With dependency injection the calculator gets the shorter lifetime of its two providers, so a scoped provider is never

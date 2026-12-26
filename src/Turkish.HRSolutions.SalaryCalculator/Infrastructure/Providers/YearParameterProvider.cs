@@ -1,4 +1,5 @@
 using System.Collections.Frozen;
+using System.Collections.Immutable;
 using Turkish.HRSolutions.SalaryCalculator.Application.Providers;
 using Turkish.HRSolutions.SalaryCalculator.Common.Results;
 using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Parameters;
@@ -18,7 +19,7 @@ public sealed class YearParameterProvider : IYearParameterProvider
     {
         _file = new Lazy<Result<YearParameters>>(() => new JsonLoader(source).Load(SalaryCalculatorJsonContext.Default.YearParameters));
         _years = new Lazy<FrozenDictionary<int, YearParameter>>(
-            () => (_file.Value.GetValueOrDefault()?.Parameters ?? []).ToDictionary(static year => year.Year).ToFrozenDictionary());
+            () => (Years.IsDefault ? [] : Years).ToDictionary(static year => year.Year).ToFrozenDictionary());
         _availableYears = new Lazy<IReadOnlyList<int>>(() => [.. _years.Value.Keys.Order()]);
     }
 
@@ -32,6 +33,9 @@ public sealed class YearParameterProvider : IYearParameterProvider
 
     /// <inheritdoc />
     public IReadOnlyList<int> AvailableYears => _availableYears.Value;
+
+    /// <summary>The years as they stand in the file, or an array that was never set when the file could not be read.</summary>
+    internal ImmutableArray<YearParameter> Years => _file.Value.GetValueOrDefault()?.Parameters ?? default;
 
     /// <summary>
     /// Uses a parameter file of your own. The file is read at the first question, and only once.

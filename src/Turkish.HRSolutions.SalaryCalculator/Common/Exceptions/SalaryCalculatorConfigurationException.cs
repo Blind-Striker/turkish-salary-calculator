@@ -1,3 +1,5 @@
+using Turkish.HRSolutions.SalaryCalculator.Common.Results;
+
 namespace Turkish.HRSolutions.SalaryCalculator.Common.Exceptions;
 
 /// <summary>
@@ -12,10 +14,9 @@ namespace Turkish.HRSolutions.SalaryCalculator.Common.Exceptions;
 /// <para>
 /// Common causes include:
 /// <list type="bullet">
-/// <item>Missing or corrupted embedded resources</item>
-/// <item>Invalid JSON in configuration files</item>
-/// <item>Missing required employee types or year parameters</item>
-/// <item>Custom provider implementation errors</item>
+/// <item>A parameter file that is missing, empty or not valid JSON</item>
+/// <item>A parameter file in another format version</item>
+/// <item>A wage, bracket, rate or type that cannot be right</item>
 /// </list>
 /// </para>
 /// </remarks>
@@ -58,6 +59,23 @@ public class SalaryCalculatorConfigurationException : InvalidOperationException
     {
         ResourceName = resourceName;
     }
+
+    /// <summary>
+    /// Initializes a new instance of <see cref="SalaryCalculatorConfigurationException"/>.
+    /// </summary>
+    /// <param name="message">The error message describing the configuration failure.</param>
+    /// <param name="errors">Every fault that was found.</param>
+    /// <param name="innerException">The inner exception that caused this failure, or null.</param>
+    public SalaryCalculatorConfigurationException(string message, IReadOnlyList<Error> errors, Exception? innerException)
+        : base(message, innerException)
+    {
+        Errors = errors;
+    }
+
+    /// <summary>
+    /// Every fault that was found, so that all of them can be corrected at once. Empty when the message says everything.
+    /// </summary>
+    public IReadOnlyList<Error> Errors { get; } = [];
 
     /// <summary>
     /// Gets the name of the resource or provider that failed to load (if applicable).
