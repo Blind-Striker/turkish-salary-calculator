@@ -33,9 +33,10 @@ public sealed record ReferenceScenario(string Name, SalaryCalculationRequest Req
     private const int InputColumns = 9;
 
     /// <summary>
-    /// Reads the results that were taken from verginet.net, muhasebenews.com, brutmaas.net and agsoft.com.tr on 2026-12-26.
+    /// Reads the results that were taken from verginet.net, muhasebenews.com, hesaplama.net, brutmaas.net and agsoft.com.tr
+    /// on 2026-12-26.
     /// Verginet's 2017 results are left out, except at the minimum wage: they cap the SGK base there instead of at 7.5 times it.
-    /// The last two have rows only up to 2021: from 2022 on they show the taxes after the exemption and not before it.
+    /// brutmaas.net and agsoft.com.tr have rows only up to 2021: from 2022 on they show the taxes after the exemption and not before it.
     /// Left out too: months whose unrounded tax base ends exactly on a bracket limit, because it reports no income tax for them.
     /// </summary>
     public static IEnumerable<Func<ReferenceScenario>> All() => ReferenceFile
