@@ -18,14 +18,19 @@ public sealed class CalculationConstantsProviderTests
                                            "unemploymentInsuranceRate": 0.01,
                                            "pensionerUnemploymentInsuranceRate": 0
                                          },
-                                         "employer": {
-                                           "SGKDeductionRate": 0.205,
-                                           "SGDPDeductionRate": 0.245,
-                                           "employerDiscount5746": 0.05,
-                                           "unemploymentInsuranceRate": 0.02,
-                                           "pensionerUnemploymentInsuranceRate": 0,
-                                           "SGK5746AdditionalDiscount": 0.5
-                                         }
+                                         "employer": [
+                                           {
+                                             "startYear": 2016,
+                                             "startMonth": 1,
+                                             "SGKDeductionRate": 0.205,
+                                             "SGDPDeductionRate": 0.245,
+                                             "manufacturingDiscount": 0.05,
+                                             "otherSectorsDiscount": 0.05,
+                                             "unemploymentInsuranceRate": 0.02,
+                                             "pensionerUnemploymentInsuranceRate": 0,
+                                             "SGK5746AdditionalDiscount": 0.5
+                                           }
+                                         ]
                                        },
                                        "EMPLOYEE_EDUCATION_TYPES": [],
                                        "DISABILITY_OPTIONS": [],
@@ -56,7 +61,7 @@ public sealed class CalculationConstantsProviderTests
         var provider = CalculationConstantsProvider.FromFile(file.Path);
 
         await Assert.That(provider.LoadErrors).IsEmpty();
-        await Assert.That(provider.Constants.Employer.SgkDeductionRate).IsEqualTo(0.205m);
+        await Assert.That(provider.Constants.Employer[0].SgkDeductionRate).IsEqualTo(0.205m);
     }
 
     [Test]

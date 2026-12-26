@@ -8,7 +8,6 @@ internal sealed class AgiBuilder : IAgiBuilder
 {
     private SpouseStatus _spouseStatus = SpouseStatus.Unmarried;
     private int _numberOfChildren;
-    private bool _includeInTax = true;
 
     /// <inheritdoc />
     public IAgiBuilder Unmarried()
@@ -38,15 +37,8 @@ internal sealed class AgiBuilder : IAgiBuilder
         return this;
     }
 
-    /// <inheritdoc />
-    public IAgiBuilder IncludeInTax(bool include = true)
-    {
-        _includeInTax = include;
-        return this;
-    }
-
     /// <summary>
     /// Builds the <see cref="AgiSettings"/> from accumulated configuration.
     /// </summary>
-    internal AgiSettings Build() => new(_spouseStatus, _numberOfChildren, _includeInTax);
+    internal AgiSettings Build() => new(_spouseStatus, _numberOfChildren);
 }

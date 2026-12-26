@@ -25,6 +25,7 @@ internal sealed class RequestValidator(IYearParameterProvider yearProvider, ICal
         var issues = new List<Error>();
         CheckYear(request.Year, year, issues);
         CheckEmployeeType(request.EmployeeType, employeeType, issues);
+        CheckChoices(request, issues);
         CheckMonths(request.Months, issues);
 
         if (issues.Count > 0 || year is null || employeeType is null)
@@ -63,6 +64,31 @@ internal sealed class RequestValidator(IYearParameterProvider yearProvider, ICal
         }
     }
 
+    private void CheckChoices(SalaryCalculationRequest request, List<Error> issues)
+    {
+        if (!Enum.IsDefined(request.Mode))
+        {
+            issues.Add(new Error(ErrorCode.InvalidCalculationMode, string.Create(CultureInfo.InvariantCulture, $"Calculation mode {(int)request.Mode} is not defined.")));
+        }
+
+        if (request.EmployerDiscount is { } sector && !Enum.IsDefined(sector))
+        {
+            issues.Add(new Error(ErrorCode.InvalidEmployerSector, string.Create(CultureInfo.InvariantCulture, $"Employer sector {(int)sector} is not defined.")));
+        }
+
+        if (constantsProvider.GetDisability(request.Disability) is null)
+        {
+            issues.Add(new Error(
+                ErrorCode.InvalidDisabilityDegree,
+                string.Create(CultureInfo.InvariantCulture, $"Disability degree {request.Disability.Value} is not defined.")));
+        }
+
+        if (request.RnD is { } rnd && constantsProvider.GetEducationType(rnd.Education) is null)
+        {
+            issues.Add(new Error(ErrorCode.InvalidEducationType, string.Create(CultureInfo.InvariantCulture, $"Education type {rnd.Education.Value} is not defined.")));
+        }
+    }
+
     private static void CheckMonths(IReadOnlyList<MonthlyInput> months, List<Error> issues)
     {
         if (months.Count == 0)
@@ -77,6 +103,15 @@ internal sealed class RequestValidator(IYearParameterProvider yearProvider, ICal
         for (var i = 0; i < months.Count; i++)
         {
             var month = months[i];
+
+            if (month.Month.Number != i + 1)
+            {
+                issues.Add(Error.Validation(
+                    ErrorCode.InvalidMonthOrder,
+                    string.Create(CultureInfo.InvariantCulture, $"Month {i + 1}: The monthly inputs must be January to December in order, but this one is '{month.Month}'."),
+                    string.Create(CultureInfo.InvariantCulture, $"Months[{i}].Month"),
+                    (int)month.Month.Number));
+            }
 
             // A month without salary or without days is allowed: the employee did not work yet, or no longer.
             if (month.Salary < 0)
@@ -131,9 +166,9 @@ internal sealed class RequestValidator(IYearParameterProvider yearProvider, ICal
             issues.Add(Error.ValidationWarning(ErrorCode.EducationExemptionNotApplicable, "Education type will be ignored because education exemption is not applicable for this employee type."));
         }
 
-        if (!capabilities.IsAvailable(Capability.Discount5746) && request.Apply5746Discount)
+        if (!capabilities.IsAvailable(Capability.EmployerDiscount) && request.EmployerDiscount is not null)
         {
-            issues.Add(Error.ValidationWarning(ErrorCode.Discount5746NotApplicable, "5746 discount will be ignored because it is not applicable for this configuration."));
+            issues.Add(Error.ValidationWarning(ErrorCode.EmployerDiscountNotApplicable, "The employer discount will be ignored because it is not applicable for this configuration."));
         }
 
         if (!capabilities.IsAvailable(Capability.RnDDaysInput) && HasRnDDays(request.Months))
@@ -143,7 +178,7 @@ internal sealed class RequestValidator(IYearParameterProvider yearProvider, ICal
 
         if (!capabilities.IsAvailable(Capability.AgiIncludedInNet) && request.IsAgiIncludedInNet)
         {
-            issues.Add(Error.ValidationWarning(ErrorCode.AgiIncludedInNetNotApplicable, "AGI included in net will be ignored because it is only applicable in NET_TO_GROSS mode."));
+            issues.Add(Error.ValidationWarning(ErrorCode.AgiIncludedInNetNotApplicable, "AGI included in net will be ignored because it applies only to a search from net to gross in a year with AGI."));
         }
     }
 

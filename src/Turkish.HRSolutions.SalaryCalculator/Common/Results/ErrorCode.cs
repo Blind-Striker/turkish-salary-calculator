@@ -45,8 +45,20 @@ public enum ErrorCode
     /// <summary>Employee type identifier is not valid or not recognized.</summary>
     InvalidEmployeeType = 1010,
 
-    /// <summary>Calculation mode string is not a recognized mode.</summary>
+    /// <summary>The calculation mode is not one of the known modes.</summary>
     InvalidCalculationMode = 1011,
+
+    /// <summary>The monthly inputs are not January to December in order.</summary>
+    InvalidMonthOrder = 1012,
+
+    /// <summary>The disability degree is not defined.</summary>
+    InvalidDisabilityDegree = 1013,
+
+    /// <summary>The education type is not defined.</summary>
+    InvalidEducationType = 1014,
+
+    /// <summary>The sector of the employer discount is not one of the known sectors.</summary>
+    InvalidEmployerSector = 1015,
 
     // ═══════════════════════════════════════════════════════════════
     // Input Structure - FillForward/FillBackward (2000-2999)
@@ -78,10 +90,10 @@ public enum ErrorCode
     /// <summary>AGI is not applicable for this configuration.</summary>
     AgiNotApplicable = 3006,
 
-    /// <summary>5746 SGK discount is not applicable for this configuration.</summary>
-    Discount5746NotApplicable = 3007,
+    /// <summary>The employer discount on the SGK premium is not applicable for this configuration.</summary>
+    EmployerDiscountNotApplicable = 3007,
 
-    /// <summary>AGI included in net is only applicable in NET_TO_GROSS mode.</summary>
+    /// <summary>AGI included in net applies only to a search from net to gross in a year with AGI.</summary>
     AgiIncludedInNetNotApplicable = 3008,
 
     // ═══════════════════════════════════════════════════════════════

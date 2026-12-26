@@ -38,10 +38,10 @@ public enum Capability
     AgiCalculation = 1 << 3,
 
     /// <summary>
-    /// 5746 SGK discount toggle.
-    /// Disabled when pensioner or employee type doesn't support 5746 discount.
+    /// Employer discount on the SGK premium (Law 5510, article 81).
+    /// Disabled for pensioners and for employee types without the discount.
     /// </summary>
-    Discount5746 = 1 << 4,
+    EmployerDiscount = 1 << 4,
 
     /// <summary>
     /// R&amp;D days input field.
@@ -51,10 +51,10 @@ public enum Capability
 
     /// <summary>
     /// AGI included in net salary (NET_TO_GROSS mode only).
-    /// Disabled for GROSS_TO_NET and TOTAL_TO_GROSS modes.
+    /// Disabled for the other modes, and wherever AGI itself is not applicable.
     /// </summary>
     AgiIncludedInNet = 1 << 6,
 
     /// <summary>All capabilities enabled.</summary>
-    All = AgiSelection | EducationType | MinWageExemption | AgiCalculation | Discount5746 | RnDDaysInput | AgiIncludedInNet,
+    All = AgiSelection | EducationType | MinWageExemption | AgiCalculation | EmployerDiscount | RnDDaysInput | AgiIncludedInNet,
 }

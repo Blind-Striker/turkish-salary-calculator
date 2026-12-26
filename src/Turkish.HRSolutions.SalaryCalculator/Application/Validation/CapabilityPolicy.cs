@@ -13,14 +13,15 @@ internal static class CapabilityPolicy
     {
         // Since 2022 the minimum wage exemption replaces AGI.
         var hasMinWageExemption = year.MinWageEmployeeTaxExemption;
+        var hasAgi = employeeType.AgiApplicable && !hasMinWageExemption;
 
-        var disabled = Disable(Capability.AgiSelection, !employeeType.AgiApplicable || hasMinWageExemption)
+        var disabled = Disable(Capability.AgiSelection, !hasAgi)
                        | Disable(Capability.AgiCalculation, hasMinWageExemption)
                        | Disable(Capability.MinWageExemption, !hasMinWageExemption)
                        | Disable(Capability.EducationType, !employeeType.EmployerEducationIncomeTaxExemption)
-                       | Disable(Capability.Discount5746, isPensioner || !employeeType.EmployerSgkDiscount5746Applicable)
+                       | Disable(Capability.EmployerDiscount, isPensioner || !employeeType.EmployerDiscountApplicable)
                        | Disable(Capability.RnDDaysInput, !employeeType.ResearchAndDevelopmentTaxExemption)
-                       | Disable(Capability.AgiIncludedInNet, mode != CalculationMode.NetToGross);
+                       | Disable(Capability.AgiIncludedInNet, !hasAgi || mode != CalculationMode.NetToGross);
 
         return new CapabilityInfo(disabled);
     }

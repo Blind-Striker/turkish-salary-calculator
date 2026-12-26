@@ -150,8 +150,8 @@ public sealed class ErrorTests
     {
         // Act
         var warning = Error.ConfigurationWarning(
-            ErrorCode.Discount5746NotApplicable,
-            "5746 discount ignored for this employee type");
+            ErrorCode.EmployerDiscountNotApplicable,
+            "Employer discount ignored for this employee type");
 
         // Assert
         await Assert.That(warning.Severity).IsEqualTo(ErrorSeverity.Warning);

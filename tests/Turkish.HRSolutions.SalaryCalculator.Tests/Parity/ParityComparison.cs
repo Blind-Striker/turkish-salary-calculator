@@ -30,6 +30,7 @@ internal static class ParityComparison
         var disability = DisabilityDegreeId.FromDegree(input.DisabilityDegree);
         var agi = BuildAgiSettings(input);
         var rnd = BuildRnDSettings(dotNet, input, employeeTypeId);
+        EmployerSector? discount = input.ApplyEmployerDiscount5746 ? EmployerSector.Other : null;
 
         return input.CalculationMode switch
         {
@@ -41,7 +42,7 @@ internal static class ParityComparison
                 disability,
                 input.IsPensioner,
                 input.ApplyMinWageTaxExemption,
-                input.ApplyEmployerDiscount5746,
+                discount,
                 agi,
                 rnd)),
             "NET_TO_GROSS" => dotNet.Calculator.Calculate(new SalaryCalculationRequest(
@@ -52,7 +53,7 @@ internal static class ParityComparison
                 disability,
                 input.IsPensioner,
                 input.ApplyMinWageTaxExemption,
-                input.ApplyEmployerDiscount5746,
+                discount,
                 agi,
                 rnd,
                 input.IsAgiIncludedNet)),
@@ -64,7 +65,7 @@ internal static class ParityComparison
                 disability,
                 input.IsPensioner,
                 input.ApplyMinWageTaxExemption,
-                input.ApplyEmployerDiscount5746,
+                discount,
                 agi,
                 rnd)),
             _ => throw new InvalidOperationException($"Unsupported calculation mode: {input.CalculationMode}"),
@@ -79,7 +80,7 @@ internal static class ParityComparison
         }
 
         var (spouseStatus, children) = MapAgiRate(input.AgiRate);
-        return new AgiSettings(spouseStatus, children, input.IsAgiIncludedTax);
+        return new AgiSettings(spouseStatus, children);
     }
 
     private static RnDSettings? BuildRnDSettings(DotNetCalculatorContext dotNet, TestInput input, EmployeeTypeId employeeTypeId)
@@ -118,6 +119,7 @@ internal static class ParityComparison
     public static TestComparisonResult Compare(
         string testId,
         string description,
+        TestInput input,
         TestOutput expected,
         YearlySalarySnapshot actual)
     {
@@ -143,12 +145,36 @@ internal static class ParityComparison
         AddComparison(results, "Totals.EmployerTotalCost", expected.Totals.EmployerTotalCost, actual.EmployerTotalCost);
         AddComparison(results, "Totals.TotalSgkExemption", expected.Totals.TotalSgkExemption, actual.TotalSgkExemption);
 
+        results.RemoveAll(field => IsCorrectedByTheLaw(input, field.FieldName));
+
         return new TestComparisonResult
         {
             TestId = testId,
             Description = description,
             Passed = results.All(f => f.Passed),
             FieldResults = results,
+        };
+    }
+
+    /// <summary>
+    /// The one rule where Angular is wrong and the library follows the law. Since 2022 the minimum wage exemption is the same
+    /// for everybody, but Angular lowers it by the disability deduction and computes it with the pensioner's premium
+    /// (Income Tax Communiqué 319, articles 5 and 6). <c>CommuniqueExamplesTests</c> and the public calculators prove the amounts.
+    /// </summary>
+    private static bool IsCorrectedByTheLaw(TestInput input, string fieldName)
+    {
+        if (input.Year < 2022 || !input.ApplyMinWageTaxExemption || !(input.IsPensioner || input.DisabilityDegree > 0))
+        {
+            return false;
+        }
+
+        return fieldName.Split('.')[^1] switch
+        {
+            "EmployeeIncomeTaxExemption" or "EmployeeMinWageTaxExemption" or "NetSalary" or "FinalNetSalary" or "EmployerFinalIncomeTax" => true,
+
+            // The state pays the rest of the income tax for R&D days, so the rest changes with the exemption.
+            "EmployerIncomeTaxExemption" or "EmployerTotalCost" => input.ResearchAndDevelopmentWorkedDays > 0,
+            _ => false,
         };
     }
 

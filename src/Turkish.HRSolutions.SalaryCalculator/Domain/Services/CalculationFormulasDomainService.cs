@@ -1,4 +1,5 @@
 using Turkish.HRSolutions.SalaryCalculator.Domain.Models;
+using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Enums;
 using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Parameters;
 
 namespace Turkish.HRSolutions.SalaryCalculator.Domain.Services;
@@ -51,6 +52,7 @@ internal static class CalculationFormulasDomainService
 
     public static decimal CalcEmployeeSgkExemption(
         CalculationConstant constants,
+        EmployerConstant employer,
         EmployeeTypeConstant employeeType,
         MinGrossWage minGrossWage,
         int workedDays,
@@ -73,15 +75,15 @@ internal static class CalculationFormulasDomainService
             return exemption;
         }
 
-        var totalSgkRate = CalcTotalSgkRate(constants);
+        var totalSgkRate = CalcTotalSgkRate(constants, employer);
         exemption = minGrossWage.Amount / totalSgkRate * constants.Employee.SgkDeductionRate * workedDays / constants.MonthDayCount;
         return Math.Min(employeeSgkDeduction, exemption);
     }
 
-    public static decimal CalcTotalSgkRate(CalculationConstant constants)
+    public static decimal CalcTotalSgkRate(CalculationConstant constants, EmployerConstant employer)
     {
-        return constants.Employee.SgkDeductionRate + constants.Employee.UnemploymentInsuranceRate + constants.Employer.SgkDeductionRate +
-               constants.Employer.UnemploymentInsuranceRate;
+        return constants.Employee.SgkDeductionRate + constants.Employee.UnemploymentInsuranceRate + employer.SgkDeductionRate +
+               employer.UnemploymentInsuranceRate;
     }
 
     public static decimal CalcEmployeeUnemploymentInsuranceDeduction(CalculationConstant constants, EmployeeTypeConstant employeeType, decimal sgkBase, bool isPensioner = false)
@@ -155,6 +157,7 @@ internal static class CalculationFormulasDomainService
 
     public static decimal CalcEmployeeUnemploymentInsuranceExemption(
         CalculationConstant constants,
+        EmployerConstant employer,
         EmployeeTypeConstant employeeType,
         MinGrossWage minGrossWage,
         int workedDays,
@@ -177,7 +180,7 @@ internal static class CalculationFormulasDomainService
             return exemption;
         }
 
-        var totalSgkRate = CalcTotalSgkRate(constants);
+        var totalSgkRate = CalcTotalSgkRate(constants, employer);
         exemption = minGrossWage.Amount / totalSgkRate * constants.Employee.UnemploymentInsuranceRate * workedDays / constants.MonthDayCount;
         return Math.Min(employeeUnemploymentInsuranceDeduction, exemption);
     }
@@ -239,27 +242,28 @@ internal static class CalculationFormulasDomainService
         return grossSalary + stampTaxExemption + employeeIncomeTaxExemption - (sgkDeduction + employeeUnemploymentInsuranceDeduction + stampTax + employeeIncomeTax);
     }
 
-    public static decimal CalcEmployerSgkDeduction(CalculationConstant constants, EmployeeTypeConstant employeeType, decimal sgkBase, bool isPensioner = false)
+    public static decimal CalcEmployerSgkDeduction(EmployerConstant employer, EmployeeTypeConstant employeeType, decimal sgkBase, bool isPensioner = false)
     {
         if (!employeeType.EmployerSgkApplicable)
         {
             return 0;
         }
 
-        var rate = isPensioner ? constants.Employer.SgdpDeductionRate : constants.Employer.SgkDeductionRate;
+        var rate = isPensioner ? employer.SgdpDeductionRate : employer.SgkDeductionRate;
 
         return sgkBase * rate;
     }
 
     public static decimal CalcEmployerSgkExemption(
         CalculationConstant constants,
+        EmployerConstant employer,
         EmployeeTypeConstant employeeType,
         MinGrossWage minGrossWage,
         int workedDays,
         int researchAndDevelopmentWorkedDays,
         decimal sgkBase,
         decimal employerSgkDeduction,
-        bool applyEmployerDiscount5746,
+        EmployerSector? discountSector,
         bool isPensioner = false)
     {
         decimal exemption = 0;
@@ -268,36 +272,26 @@ internal static class CalculationFormulasDomainService
             return exemption;
         }
 
-        if (applyEmployerDiscount5746 && employeeType.EmployerSgkDiscount5746Applicable)
-        {
-            exemption += sgkBase * constants.Employer.EmployerDiscount5746;
-        }
+        var discount = employeeType.EmployerDiscountApplicable ? employer.Discount(discountSector) : 0m;
+        exemption += sgkBase * discount;
 
         if (employeeType.Employer5746AdditionalDiscountApplicable)
         {
-            if (applyEmployerDiscount5746 && employeeType.EmployerSgkDiscount5746Applicable)
-            {
-                exemption += sgkBase
-                             * (researchAndDevelopmentWorkedDays / (decimal)workedDays)
-                             * (constants.Employer.SgkDeductionRate - constants.Employer.EmployerDiscount5746)
-                             * constants.Employer.Sgk5746AdditionalDiscount;
-            }
-            else
-            {
-                exemption += sgkBase * (researchAndDevelopmentWorkedDays / (decimal)workedDays) *
-                             constants.Employer.SgkDeductionRate * constants.Employer.Sgk5746AdditionalDiscount;
-            }
+            exemption += sgkBase
+                         * (researchAndDevelopmentWorkedDays / (decimal)workedDays)
+                         * (employer.SgkDeductionRate - discount)
+                         * employer.Sgk5746AdditionalDiscount;
         }
         else if (employeeType.SgkMinWageBasedExemption)
         {
             var minWageSgkBase = CalcGrossSalary(minGrossWage.Amount, workedDays, constants.MonthDayCount);
-            exemption = CalcEmployerSgkDeduction(constants, employeeType, minWageSgkBase, isPensioner);
+            exemption = CalcEmployerSgkDeduction(employer, employeeType, minWageSgkBase, isPensioner);
         }
         else if (employeeType.SgkMinWageBased17103Exemption)
         {
-            var totalSgkRate = CalcTotalSgkRate(constants);
+            var totalSgkRate = CalcTotalSgkRate(constants, employer);
             var minWageSgkBase = CalcGrossSalary(minGrossWage.Amount / totalSgkRate, workedDays, constants.MonthDayCount);
-            exemption = CalcEmployerSgkDeduction(constants, employeeType, minWageSgkBase, isPensioner);
+            exemption = CalcEmployerSgkDeduction(employer, employeeType, minWageSgkBase, isPensioner);
             exemption = Math.Min(employerSgkDeduction, exemption);
         }
         else if (employeeType.EmployerSgkShareTotalExemption)
@@ -308,7 +302,7 @@ internal static class CalculationFormulasDomainService
         return exemption;
     }
 
-    public static decimal CalcEmployerUnemploymentInsuranceDeduction(CalculationConstant constants, EmployeeTypeConstant employeeType, decimal sgkBase, bool isPensioner = false)
+    public static decimal CalcEmployerUnemploymentInsuranceDeduction(EmployerConstant employer, EmployeeTypeConstant employeeType, decimal sgkBase, bool isPensioner = false)
     {
         if (!employeeType.EmployerUnemploymentInsuranceApplicable)
         {
@@ -316,14 +310,15 @@ internal static class CalculationFormulasDomainService
         }
 
         var rate = isPensioner
-            ? constants.Employer.PensionerUnemploymentInsuranceRate
-            : constants.Employer.UnemploymentInsuranceRate;
+            ? employer.PensionerUnemploymentInsuranceRate
+            : employer.UnemploymentInsuranceRate;
 
         return sgkBase * rate;
     }
 
     public static decimal CalcEmployerUnemploymentInsuranceExemption(
         CalculationConstant constants,
+        EmployerConstant employer,
         EmployeeTypeConstant employeeType,
         MinGrossWage minGrossWage,
         int workedDays,
@@ -338,7 +333,7 @@ internal static class CalculationFormulasDomainService
 
         if (employeeType.SgkMinWageBasedExemption)
         {
-            return minGrossWage.Amount * constants.Employer.UnemploymentInsuranceRate * workedDays / constants.MonthDayCount;
+            return minGrossWage.Amount * employer.UnemploymentInsuranceRate * workedDays / constants.MonthDayCount;
         }
 
         if (!employeeType.SgkMinWageBased17103Exemption)
@@ -346,8 +341,8 @@ internal static class CalculationFormulasDomainService
             return exemption;
         }
 
-        var totalSgkRate = CalcTotalSgkRate(constants);
-        exemption = minGrossWage.Amount / totalSgkRate * constants.Employer.UnemploymentInsuranceRate * workedDays / constants.MonthDayCount;
+        var totalSgkRate = CalcTotalSgkRate(constants, employer);
+        exemption = minGrossWage.Amount / totalSgkRate * employer.UnemploymentInsuranceRate * workedDays / constants.MonthDayCount;
         return Math.Min(employerUnemploymentInsuranceDeduction, exemption);
     }
 
@@ -409,23 +404,20 @@ internal static class CalculationFormulasDomainService
     }
 
     public static decimal CalcTaxBaseOfGivenGrossSalary(
-        YearParameter yearParameter,
         MinGrossWage minGrossWage,
         EmployeeTypeConstant employeeType,
         CalculationConstant constants,
         decimal grossSalary,
         int workedDays,
-        int disabilityDegree,
-        bool isPensioner = false
+        decimal disabledIncomeTaxBase,
+        bool isPensioner
     )
     {
         var taxBase = CalcGrossSalary(grossSalary, workedDays, constants.MonthDayCount);
         var sgkBase = CalcSgkBase(minGrossWage, grossSalary, workedDays, constants.MonthDayCount);
         var employeeSgkDeduction = CalcEmployeeSgkDeduction(constants, employeeType, sgkBase, isPensioner);
         var employeeUnemploymentInsuranceDeduction = CalcEmployeeUnemploymentInsuranceDeduction(constants, employeeType, sgkBase, isPensioner);
-        var employeeDisabledIncomeTaxBaseAmount = CalcDisabledIncomeTaxBaseAmount(yearParameter, disabilityDegree, workedDays, constants.MonthDayCount);
 
-        // final: calcIncomeTaxBase
-        return CalcIncomeTaxBase(taxBase, employeeSgkDeduction, employeeUnemploymentInsuranceDeduction, employeeDisabledIncomeTaxBaseAmount);
+        return CalcIncomeTaxBase(taxBase, employeeSgkDeduction, employeeUnemploymentInsuranceDeduction, disabledIncomeTaxBase);
     }
 }

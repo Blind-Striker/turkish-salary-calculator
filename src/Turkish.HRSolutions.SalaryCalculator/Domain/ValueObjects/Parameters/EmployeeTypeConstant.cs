@@ -25,7 +25,7 @@ namespace Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Parameters;
 /// <param name="EmployerStampTaxApplicable">The employer pays the withheld stamp tax to the state.</param>
 /// <param name="EmployerEducationIncomeTaxExemption">The income tax exemption depends on the education type (Law 5746).</param>
 /// <param name="EmployerSgkShareTotalExemption">The state pays the employer's whole SGK premium (Law 6111).</param>
-/// <param name="EmployerSgkDiscount5746Applicable">The employer discount on the SGK premium can be applied.</param>
+/// <param name="EmployerDiscountApplicable">The employer discount on the SGK premium (Law 5510, article 81) can be applied.</param>
 /// <param name="Employer5746AdditionalDiscountApplicable">The state pays half of the employer's SGK premium for R&amp;D days.</param>
 public sealed record EmployeeTypeConstant(
     [property: JsonPropertyName("id")] int Id,
@@ -48,5 +48,5 @@ public sealed record EmployeeTypeConstant(
     [property: JsonPropertyName("employerStampTaxApplicable")] bool EmployerStampTaxApplicable,
     [property: JsonPropertyName("employerEducationIncomeTaxExemption")] bool EmployerEducationIncomeTaxExemption,
     [property: JsonPropertyName("employerSGKShareTotalExemption")] bool EmployerSgkShareTotalExemption,
-    [property: JsonPropertyName("employerSGKDiscount5746Applicable")] bool EmployerSgkDiscount5746Applicable,
+    [property: JsonPropertyName("employerDiscountApplicable")] bool EmployerDiscountApplicable,
     [property: JsonPropertyName("employer5746AdditionalDiscountApplicable")] bool Employer5746AdditionalDiscountApplicable);

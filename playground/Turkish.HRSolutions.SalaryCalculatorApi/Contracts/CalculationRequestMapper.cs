@@ -27,6 +27,13 @@ internal static class CalculationRequestMapper
                 $"Invalid calculation mode: '{dto.Mode}'. Use 'gross-to-net', 'net-to-gross', or 'total-to-gross'.");
         }
 
+        if (!TryParseSector(dto.EmployerDiscount, out var sector))
+        {
+            return Result<SalaryCalculationRequest>.Failure(
+                ErrorCode.InvalidEmployerSector,
+                $"Invalid employer discount: '{dto.EmployerDiscount}'. Use 'manufacturing' or 'other', or leave it out.");
+        }
+
         if (dto.Months is null || dto.Months.Count == 0)
         {
             return Result<SalaryCalculationRequest>.Failure(
@@ -34,9 +41,9 @@ internal static class CalculationRequestMapper
                 "Monthly input data is required. Provide 12 monthly entries.");
         }
 
-        // Convert months (1-indexed to 0-indexed for AllMonths array)
+        // A number outside 1 to 12 becomes a month without a value, which the library refuses with the position of the entry.
         var months = dto.Months.Select(m => new MonthlyInput(
-            MonthsOfYear.AllMonths[m.Month - 1],
+            m.Month is >= 1 and <= 12 ? MonthsOfYear.AllMonths[m.Month - 1] : default,
             m.Salary,
             m.WorkedDays,
             m.RnDDays)).ToArray();
@@ -49,46 +56,32 @@ internal static class CalculationRequestMapper
             Disability: dto.DisabilityDegreeId.HasValue ? DisabilityDegreeId.FromDegree(dto.DisabilityDegreeId.Value) : default,
             IsPensioner: dto.IsPensioner,
             ApplyMinWageExemption: dto.ApplyMinWageExemption,
-            Apply5746Discount: dto.Apply5746Discount,
+            EmployerDiscount: sector,
             Agi: dto.Agi?.ToLibrarySettings(),
             RnD: dto.RnD?.ToLibrarySettings(),
             IsAgiIncludedInNet: dto.IsAgiIncludedInNet));
     }
 
     /// <summary>
-    /// Maps the uniform API DTO to a library SalaryCalculationRequest.
+    /// Maps the uniform API DTO to a library SalaryCalculationRequest: twelve equal months.
     /// </summary>
-    public static Result<SalaryCalculationRequest> ToLibraryRequest(this UniformCalculationRequestDto dto)
-    {
-        var mode = ParseMode(dto.Mode);
-        if (mode is null)
-        {
-            return Result<SalaryCalculationRequest>.Failure(
-                ErrorCode.InvalidCalculationMode,
-                $"Invalid calculation mode: '{dto.Mode}'. Use 'gross-to-net', 'net-to-gross', or 'total-to-gross'.");
-        }
-
-        // Create uniform months
-        var months = MonthlyInput.Uniform(dto.Salary, dto.WorkedDays, dto.RnDDays);
-
-        return Result<SalaryCalculationRequest>.Success(new SalaryCalculationRequest(
-            Mode: mode.Value,
-            Year: dto.Year,
-            Months: months,
-            EmployeeType: dto.EmployeeTypeId.HasValue ? EmployeeTypeId.FromId(dto.EmployeeTypeId.Value) : default,
-            Disability: dto.DisabilityDegreeId.HasValue ? DisabilityDegreeId.FromDegree(dto.DisabilityDegreeId.Value) : default,
-            IsPensioner: dto.IsPensioner,
-            ApplyMinWageExemption: dto.ApplyMinWageExemption,
-            Apply5746Discount: dto.Apply5746Discount,
-            Agi: dto.Agi?.ToLibrarySettings(),
-            RnD: dto.RnD?.ToLibrarySettings(),
-            IsAgiIncludedInNet: dto.IsAgiIncludedInNet));
-    }
+    public static Result<SalaryCalculationRequest> ToLibraryRequest(this UniformCalculationRequestDto dto) => new CalculationRequestDto(
+        dto.Mode,
+        dto.Year,
+        [.. Enumerable.Range(1, 12).Select(month => new MonthlyInputDto(month, dto.Salary, dto.WorkedDays, dto.RnDDays))],
+        dto.EmployeeTypeId,
+        dto.DisabilityDegreeId,
+        dto.IsPensioner,
+        dto.ApplyMinWageExemption,
+        dto.EmployerDiscount,
+        dto.Agi,
+        dto.RnD,
+        dto.IsAgiIncludedInNet).ToLibraryRequest();
 
     /// <summary>
     /// Maps AGI settings DTO to library type.
     /// </summary>
-    public static AgiSettings ToLibrarySettings(this AgiSettingsDto dto) => new(ParseSpouseStatus(dto.SpouseStatus), dto.NumberOfChildren, dto.IncludeInTax);
+    public static AgiSettings ToLibrarySettings(this AgiSettingsDto dto) => new(ParseSpouseStatus(dto.SpouseStatus), dto.NumberOfChildren);
 
     /// <summary>
     /// Maps R&amp;D settings DTO to library type.
@@ -102,6 +95,18 @@ internal static class CalculationRequestMapper
         "total-to-gross" or "totaltogross" => CalculationMode.TotalToGross,
         _ => null,
     };
+
+    private static bool TryParseSector(string? value, out EmployerSector? sector)
+    {
+        sector = value?.ToLowerInvariant() switch
+        {
+            "manufacturing" => EmployerSector.Manufacturing,
+            "other" => EmployerSector.Other,
+            _ => null,
+        };
+
+        return sector is not null || string.IsNullOrEmpty(value);
+    }
 
     private static SpouseStatus ParseSpouseStatus(string? status) => status?.ToLowerInvariant() switch
     {

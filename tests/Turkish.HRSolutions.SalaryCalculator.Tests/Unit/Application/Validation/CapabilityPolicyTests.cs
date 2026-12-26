@@ -1,6 +1,7 @@
 using Turkish.HRSolutions.SalaryCalculator.Application.Services;
 using Turkish.HRSolutions.SalaryCalculator.Application.Validation;
 using Turkish.HRSolutions.SalaryCalculator.Common.Results;
+using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Enums;
 using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Identifiers;
 
 namespace Turkish.HRSolutions.SalaryCalculator.Tests.Unit.Application.Validation;
@@ -51,8 +52,8 @@ public sealed class CapabilityPolicyTests
     [Arguments(Capability.RnDDaysInput, 2024, Teknokent4691, true)]
     [Arguments(Capability.RnDDaysInput, 2024, RnD5746, true)]
     [Arguments(Capability.RnDDaysInput, 2024, Employer, false)]
-    [Arguments(Capability.Discount5746, 2024, Standard, true)]
-    [Arguments(Capability.Discount5746, 2024, Employer, false)]
+    [Arguments(Capability.EmployerDiscount, 2024, Standard, true)]
+    [Arguments(Capability.EmployerDiscount, 2024, Employer, false)]
     public async Task GetCapabilities_Should_FollowTheYearAndTheEmployeeType(Capability capability, int year, int employeeTypeId, bool expected)
     {
         var result = Metadata.GetCapabilities(year, EmployeeTypeId.FromId(employeeTypeId));
@@ -67,6 +68,15 @@ public sealed class CapabilityPolicyTests
         var result = Metadata.GetCapabilities(2024, EmployeeTypeId.Standard, isPensioner: true);
 
         await Assert.That(result.IsSuccess).IsTrue();
-        await Assert.That(result.Value.IsAvailable(Capability.Discount5746)).IsFalse();
+        await Assert.That(result.Value.IsAvailable(Capability.EmployerDiscount)).IsFalse();
+    }
+
+    [Test]
+    [Arguments(2020, CalculationMode.NetToGross, true)]
+    [Arguments(2020, CalculationMode.GrossToNet, false)]
+    [Arguments(2024, CalculationMode.NetToGross, false)]
+    public async Task IsCapabilityAvailable_Should_OfferAgiInNet_Only_When_SearchingFromNetInAYearWithAgi(int year, CalculationMode mode, bool expected)
+    {
+        await Assert.That(Metadata.IsCapabilityAvailable(Capability.AgiIncludedInNet, year, mode: mode)).IsEqualTo(expected);
     }
 }

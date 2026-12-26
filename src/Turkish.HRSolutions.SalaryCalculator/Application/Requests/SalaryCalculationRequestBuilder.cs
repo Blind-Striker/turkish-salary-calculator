@@ -15,7 +15,7 @@ public sealed class SalaryCalculationRequestBuilder
     private DisabilityDegreeId _disability;
     private bool _isPensioner;
     private bool _applyMinWageExemption = true;
-    private bool _apply5746Discount;
+    private EmployerSector? _employerDiscount;
     private AgiSettings? _agi;
     private RnDSettings? _rnd;
     private bool _isAgiIncludedInNet;
@@ -77,11 +77,11 @@ public sealed class SalaryCalculationRequestBuilder
     }
 
     /// <summary>
-    /// Sets whether to apply 5746 additional 50% SGK discount.
+    /// Applies the employer discount on the SGK premium (Law 5510, article 81) for the sector of the workplace; null leaves it out.
     /// </summary>
-    public SalaryCalculationRequestBuilder With5746Discount(bool apply = true)
+    public SalaryCalculationRequestBuilder WithEmployerDiscount(EmployerSector? sector)
     {
-        _apply5746Discount = apply;
+        _employerDiscount = sector;
         return this;
     }
 
@@ -132,7 +132,7 @@ public sealed class SalaryCalculationRequestBuilder
             _disability,
             _isPensioner,
             _applyMinWageExemption,
-            _apply5746Discount,
+            _employerDiscount,
             _agi,
             _rnd,
             _isAgiIncludedInNet);

@@ -8,14 +8,52 @@
       "unemploymentInsuranceRate": 0.01,
       "pensionerUnemploymentInsuranceRate": 0
     },
-    "employer": {
-      "SGKDeductionRate": 0.205,
-      "SGDPDeductionRate": 0.245,
-      "employerDiscount5746": 0.05,
-      "unemploymentInsuranceRate": 0.02,
-      "pensionerUnemploymentInsuranceRate": 0,
-      "SGK5746AdditionalDiscount": 0.5
-    }
+    "employer": [
+      {
+        "startYear": 2026,
+        "startMonth": 1,
+        "SGKDeductionRate": 0.2175,
+        "SGDPDeductionRate": 0.2475,
+        "manufacturingDiscount": 0.05,
+        "otherSectorsDiscount": 0.02,
+        "unemploymentInsuranceRate": 0.02,
+        "pensionerUnemploymentInsuranceRate": 0,
+        "SGK5746AdditionalDiscount": 0.5
+      },
+      {
+        "startYear": 2025,
+        "startMonth": 2,
+        "SGKDeductionRate": 0.2075,
+        "SGDPDeductionRate": 0.2475,
+        "manufacturingDiscount": 0.05,
+        "otherSectorsDiscount": 0.04,
+        "unemploymentInsuranceRate": 0.02,
+        "pensionerUnemploymentInsuranceRate": 0,
+        "SGK5746AdditionalDiscount": 0.5
+      },
+      {
+        "startYear": 2024,
+        "startMonth": 9,
+        "SGKDeductionRate": 0.2075,
+        "SGDPDeductionRate": 0.2475,
+        "manufacturingDiscount": 0.05,
+        "otherSectorsDiscount": 0.05,
+        "unemploymentInsuranceRate": 0.02,
+        "pensionerUnemploymentInsuranceRate": 0,
+        "SGK5746AdditionalDiscount": 0.5
+      },
+      {
+        "startYear": 2016,
+        "startMonth": 1,
+        "SGKDeductionRate": 0.205,
+        "SGDPDeductionRate": 0.245,
+        "manufacturingDiscount": 0.05,
+        "otherSectorsDiscount": 0.05,
+        "unemploymentInsuranceRate": 0.02,
+        "pensionerUnemploymentInsuranceRate": 0,
+        "SGK5746AdditionalDiscount": 0.5
+      }
+    ]
   },
   "EMPLOYEE_EDUCATION_TYPES": [
     {
@@ -78,7 +116,7 @@
       "employerStampTaxApplicable": true,
       "employerEducationIncomeTaxExemption": false,
       "employerSGKShareTotalExemption": false,
-      "employerSGKDiscount5746Applicable": true,
+      "employerDiscountApplicable": true,
       "employer5746AdditionalDiscountApplicable": false
     },
     {
@@ -102,7 +140,7 @@
       "employerStampTaxApplicable": true,
       "employerEducationIncomeTaxExemption": false,
       "employerSGKShareTotalExemption": false,
-      "employerSGKDiscount5746Applicable": true,
+      "employerDiscountApplicable": true,
       "employer5746AdditionalDiscountApplicable": true
     },
     {
@@ -126,7 +164,7 @@
       "employerStampTaxApplicable": true,
       "employerEducationIncomeTaxExemption": true,
       "employerSGKShareTotalExemption": false,
-      "employerSGKDiscount5746Applicable": true,
+      "employerDiscountApplicable": true,
       "employer5746AdditionalDiscountApplicable": true
     },
     {
@@ -150,7 +188,7 @@
       "employerStampTaxApplicable": true,
       "employerEducationIncomeTaxExemption": false,
       "employerSGKShareTotalExemption": true,
-      "employerSGKDiscount5746Applicable": false,
+      "employerDiscountApplicable": false,
       "employer5746AdditionalDiscountApplicable": false
     },
     {
@@ -174,7 +212,7 @@
       "employerStampTaxApplicable": true,
       "employerEducationIncomeTaxExemption": false,
       "employerSGKShareTotalExemption": false,
-      "employerSGKDiscount5746Applicable": false,
+      "employerDiscountApplicable": false,
       "employer5746AdditionalDiscountApplicable": false
     },
     {
@@ -198,7 +236,7 @@
       "employerStampTaxApplicable": true,
       "employerEducationIncomeTaxExemption": false,
       "employerSGKShareTotalExemption": false,
-      "employerSGKDiscount5746Applicable": false,
+      "employerDiscountApplicable": false,
       "employer5746AdditionalDiscountApplicable": false
     },
     {
@@ -222,7 +260,7 @@
       "employerStampTaxApplicable": true,
       "employerEducationIncomeTaxExemption": false,
       "employerSGKShareTotalExemption": false,
-      "employerSGKDiscount5746Applicable": false,
+      "employerDiscountApplicable": false,
       "employer5746AdditionalDiscountApplicable": false
     },
     {
@@ -246,7 +284,7 @@
       "employerStampTaxApplicable": true,
       "employerEducationIncomeTaxExemption": false,
       "employerSGKShareTotalExemption": false,
-      "employerSGKDiscount5746Applicable": false,
+      "employerDiscountApplicable": false,
       "employer5746AdditionalDiscountApplicable": false
     },
     {
@@ -270,7 +308,7 @@
       "employerStampTaxApplicable": true,
       "employerEducationIncomeTaxExemption": true,
       "employerSGKShareTotalExemption": false,
-      "employerSGKDiscount5746Applicable": false,
+      "employerDiscountApplicable": false,
       "employer5746AdditionalDiscountApplicable": false
     },
     {
@@ -294,7 +332,7 @@
       "employerStampTaxApplicable": true,
       "employerEducationIncomeTaxExemption": false,
       "employerSGKShareTotalExemption": false,
-      "employerSGKDiscount5746Applicable": true,
+      "employerDiscountApplicable": true,
       "employer5746AdditionalDiscountApplicable": false
     }
   ],

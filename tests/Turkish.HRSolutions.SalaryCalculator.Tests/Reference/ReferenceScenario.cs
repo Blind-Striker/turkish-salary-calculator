@@ -43,11 +43,18 @@ public sealed record ReferenceScenario(string Name, SalaryCalculationRequest Req
             MonthlyInput.Uniform(Amount(row[3])),
             Disability: disability == 0 ? DisabilityDegreeId.None : DisabilityDegreeId.FromDegree(disability),
             IsPensioner: row[7] is "yes",
-            Apply5746Discount: row[4] is not "none",
+            EmployerDiscount: Sector(row[4]),
             Agi: year < 2022 ? new AgiSettings(Spouse(row[5]), Integer(row[6])) : null);
 
         return new ReferenceScenario(name, request, [.. rows.Select(month => new ReferenceMonth(Integer(month[9]), [.. month[10..].Select(Amount)]))]);
     }
+
+    private static EmployerSector? Sector(string discount) => discount switch
+    {
+        "none" => null,
+        "manufacturing" => EmployerSector.Manufacturing,
+        _ => EmployerSector.Other,
+    };
 
     private static SpouseStatus Spouse(string value) => value switch
     {

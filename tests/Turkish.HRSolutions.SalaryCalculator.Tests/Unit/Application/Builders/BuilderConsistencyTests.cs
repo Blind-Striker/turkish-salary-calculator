@@ -33,7 +33,7 @@ public sealed class BuilderConsistencyTests
     {
         var calculator = CreateCalculator();
         var months = MonthlyInput.Uniform(50_000m);
-        var agi = new AgiSettings(SpouseStatus.SpouseNotWorking, 2, true);
+        var agi = new AgiSettings(SpouseStatus.SpouseNotWorking, 2);
         var rnd = new RnDSettings(EducationTypeId.Doctorate);
 
         var fromModeBuilder = calculator.UseGrossToNet
@@ -42,8 +42,8 @@ public sealed class BuilderConsistencyTests
             .WithDisability(DisabilityDegreeId.First)
             .AsPensioner()
             .WithMinWageExemption(false)
-            .With5746Discount()
-            .WithAgi(a => a.SpouseNotWorking().WithChildren(2).IncludeInTax())
+            .WithEmployerDiscount(EmployerSector.Manufacturing)
+            .WithAgi(a => a.SpouseNotWorking().WithChildren(2))
             .WithRnDSettings(r => r.WithEducation(EducationTypeId.Doctorate))
             .Build(months);
 
@@ -54,7 +54,7 @@ public sealed class BuilderConsistencyTests
             .WithDisability(DisabilityDegreeId.First)
             .AsPensioner()
             .WithMinWageExemption(false)
-            .With5746Discount()
+            .WithEmployerDiscount(EmployerSector.Manufacturing)
             .WithAgi(agi)
             .WithRnD(rnd)
             .Build();
@@ -197,7 +197,7 @@ public sealed class BuilderConsistencyTests
             .ForYear(2024)
             .WithEmployeeType(EmployeeTypeId.Teknokent4691)
             .WithDisability(DisabilityDegreeId.Second)
-            .With5746Discount()
+            .WithEmployerDiscount(EmployerSector.Manufacturing)
             .WithRnDSettings(r => r.WithEducation(EducationTypeId.MastersOrFundamentalSciences))
             .Calculate(months);
 
@@ -206,7 +206,7 @@ public sealed class BuilderConsistencyTests
             .WithMonths(months)
             .WithEmployeeType(EmployeeTypeId.Teknokent4691)
             .WithDisability(DisabilityDegreeId.Second)
-            .With5746Discount()
+            .WithEmployerDiscount(EmployerSector.Manufacturing)
             .WithRnD(new RnDSettings(EducationTypeId.MastersOrFundamentalSciences))
             .Build();
         var resultB = calculator.Calculate(request);

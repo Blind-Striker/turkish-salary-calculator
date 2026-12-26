@@ -216,9 +216,9 @@ public sealed class SalaryCalculatorMetadataServiceTests
     {
         var service = CreateService();
 
-        // Pensioners cannot use 5746 discount
-        var notPensioner = service.IsCapabilityAvailable(Capability.Discount5746, 2024, isPensioner: false);
-        var pensioner = service.IsCapabilityAvailable(Capability.Discount5746, 2024, isPensioner: true);
+        // The employer discount does not apply to pensioners
+        var notPensioner = service.IsCapabilityAvailable(Capability.EmployerDiscount, 2024, isPensioner: false);
+        var pensioner = service.IsCapabilityAvailable(Capability.EmployerDiscount, 2024, isPensioner: true);
 
         await Assert.That(notPensioner).IsTrue();
         await Assert.That(pensioner).IsFalse();

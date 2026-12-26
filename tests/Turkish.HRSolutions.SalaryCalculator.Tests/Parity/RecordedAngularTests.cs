@@ -18,7 +18,7 @@ public sealed class RecordedAngularTests
         var result = ParityComparison.Calculate(DotNet, scenario.Input);
         await Assert.That(result.IsSuccess).IsTrue().Because(ParityComparison.FormatErrors(result));
 
-        var comparison = ParityComparison.Compare(scenario.TestId, scenario.Description, scenario.Output, result.Value);
+        var comparison = ParityComparison.Compare(scenario.TestId, scenario.Description, scenario.Input, scenario.Output, result.Value);
 
         await Assert.That(comparison.Passed).IsTrue().Because(ParityComparison.FormatFailure(comparison));
     }

@@ -1,5 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using Turkish.HRSolutions.SalaryCalculator.Application.Providers;
+using Turkish.HRSolutions.SalaryCalculator.Application.Services;
 using Turkish.HRSolutions.SalaryCalculator.Infrastructure.Configuration;
 
 namespace Turkish.HRSolutions.SalaryCalculator.Infrastructure.DependencyInjection;
@@ -54,10 +55,21 @@ public static class ServiceCollectionExtensions
                 ValidateProvidersRegistered(services);
             }
 
-            services.AddSingleton(static provider => SalaryCalculatorMetadataBuilder.Create(
-                provider.GetRequiredService<IYearParameterProvider>(), provider.GetRequiredService<ICalculationConstantsProvider>()));
-            services.AddSingleton(static provider => SalaryCalculatorBuilder.Create(
-                provider.GetRequiredService<IYearParameterProvider>(), provider.GetRequiredService<ICalculationConstantsProvider>()));
+            // A calculator keeps its providers, so it must not live longer than they do.
+            var lifetime = services
+                .Where(static service => service.ServiceType == typeof(IYearParameterProvider) || service.ServiceType == typeof(ICalculationConstantsProvider))
+                .Max(static service => service.Lifetime);
+
+            services.Add(ServiceDescriptor.Describe(
+                typeof(ISalaryCalculatorMetadata),
+                static provider => SalaryCalculatorMetadataBuilder.Create(
+                    provider.GetRequiredService<IYearParameterProvider>(), provider.GetRequiredService<ICalculationConstantsProvider>()),
+                lifetime));
+            services.Add(ServiceDescriptor.Describe(
+                typeof(ISalaryCalculator),
+                static provider => SalaryCalculatorBuilder.Create(
+                    provider.GetRequiredService<IYearParameterProvider>(), provider.GetRequiredService<ICalculationConstantsProvider>()),
+                lifetime));
 
             return services;
         }

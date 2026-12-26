@@ -1,5 +1,6 @@
 using Turkish.HRSolutions.SalaryCalculator.Application.Validation;
 using Turkish.HRSolutions.SalaryCalculator.Common.Results;
+using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Enums;
 using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Identifiers;
 
 namespace Turkish.HRSolutions.SalaryCalculator.Application.Services;
@@ -44,13 +45,15 @@ public interface ISalaryCalculatorMetadata
 
     /// <summary>
     /// Gets capabilities for a given configuration.
-    /// Use to build dynamic UIs that mirror Angular's disabled states.
+    /// Use it to show only the settings that have an effect.
     /// </summary>
     /// <param name="year">The calculation year.</param>
     /// <param name="employeeType">The employee type (defaults to Standard if not specified).</param>
     /// <param name="isPensioner">Whether the employee is a pensioner.</param>
+    /// <param name="mode">The calculation mode. Only a search from net to gross can count AGI in the net salary.</param>
     /// <returns>A result containing capability information or errors if validation fails.</returns>
-    public Result<CapabilityInfo> GetCapabilities(int year, EmployeeTypeId? employeeType = null, bool isPensioner = false);
+    public Result<CapabilityInfo> GetCapabilities(int year, EmployeeTypeId? employeeType = null, bool isPensioner = false,
+        CalculationMode mode = CalculationMode.GrossToNet);
 
     /// <summary>
     /// Checks if a specific capability is available for the given configuration.
@@ -59,6 +62,8 @@ public interface ISalaryCalculatorMetadata
     /// <param name="year">The calculation year.</param>
     /// <param name="employeeType">The employee type (defaults to Standard if not specified).</param>
     /// <param name="isPensioner">Whether the employee is a pensioner.</param>
+    /// <param name="mode">The calculation mode. Only a search from net to gross can count AGI in the net salary.</param>
     /// <returns>True if the capability is available; false if disabled or validation fails.</returns>
-    public bool IsCapabilityAvailable(Capability capability, int year, EmployeeTypeId? employeeType = null, bool isPensioner = false);
+    public bool IsCapabilityAvailable(Capability capability, int year, EmployeeTypeId? employeeType = null, bool isPensioner = false,
+        CalculationMode mode = CalculationMode.GrossToNet);
 }

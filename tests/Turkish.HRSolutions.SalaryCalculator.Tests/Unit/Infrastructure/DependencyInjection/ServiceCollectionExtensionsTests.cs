@@ -47,6 +47,21 @@ public sealed class ServiceCollectionExtensionsTests
     }
 
     [Test]
+    public async Task AddSalaryCalculator_Should_NotOutliveAScopedProvider()
+    {
+        var services = new ServiceCollection();
+        services.AddSalaryCalculator(config => config
+            .UseEmbeddedResources()
+            .WithCustomYearProvider(_ => YearParameterProvider.FromFile("missing.json"), ServiceLifetime.Scoped));
+
+        var lifetimes = services
+            .Where(service => service.ServiceType == typeof(ISalaryCalculator) || service.ServiceType == typeof(ISalaryCalculatorMetadata))
+            .Select(service => service.Lifetime);
+
+        await Assert.That(lifetimes).IsEquivalentTo([ServiceLifetime.Scoped, ServiceLifetime.Scoped]);
+    }
+
+    [Test]
     public async Task AddSalaryCalculator_Should_ThrowInvalidOperationException_When_ConfigActionProvided_But_NoProvidersRegistered()
     {
         // Arrange

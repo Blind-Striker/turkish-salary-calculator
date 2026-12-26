@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices;
+using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Enums;
 using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Parameters;
 
 namespace Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Models;
@@ -28,7 +29,8 @@ internal readonly record struct EmployeeYearlyParameters
 
     public required bool ApplyMinWageTaxExemption { get; init; }
 
-    public required bool ApplyEmployerDiscount5746 { get; init; }
+    /// <summary>The sector whose employer discount applies, or null without a discount.</summary>
+    public required EmployerSector? DiscountSector { get; init; }
 
     public required bool IsAgiCalculationEnabled { get; init; }
 

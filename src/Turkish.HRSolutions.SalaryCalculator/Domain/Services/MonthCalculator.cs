@@ -23,6 +23,7 @@ internal readonly struct MonthCalculator
     private readonly EmployeeYearlyParameters _parameters;
     private readonly MonthlySalary _input;
     private readonly MinGrossWage _minGrossWage;
+    private readonly EmployerConstant _employer;
     private readonly decimal _cumulativeIncomeTaxBase;
     private readonly decimal _disabledIncomeTaxBase;
 
@@ -32,11 +33,12 @@ internal readonly struct MonthCalculator
     /// <summary>The income tax of the minimum wage that the employer keeps, or null for other employee types and years.</summary>
     private readonly decimal? _employerMinWageIncomeTax;
 
-    public MonthCalculator(in EmployeeYearlyParameters parameters, in MonthlySalary input, MinGrossWage minGrossWage, in RunningTotals previousMonths)
+    public MonthCalculator(in EmployeeYearlyParameters parameters, in MonthlySalary input, MinGrossWage minGrossWage, EmployerConstant employer, in RunningTotals previousMonths)
     {
         _parameters = parameters;
         _input = input;
         _minGrossWage = minGrossWage;
+        _employer = employer;
         _cumulativeIncomeTaxBase = previousMonths.IncomeTaxBase;
         _disabledIncomeTaxBase = CalcDisabledIncomeTaxBaseAmount(
             parameters.Year, parameters.DisabilityDegree, input.WorkedDays, parameters.Constants.MonthDayCount);
@@ -48,13 +50,15 @@ internal readonly struct MonthCalculator
 
         if (parameters.Year.MinWageEmployeeTaxExemption)
         {
+            // The law takes the minimum wage after the premiums of a standard employee, for everybody: no disability deduction,
+            // no pensioner's premium and a full month even when fewer days were worked (Income Tax Communiqué 319, articles 5 and 6).
             _incomeTaxExemptionLimit = CalcMinWageIncomeTax(
-                parameters.StandardEmployeeType, parameters.Constants.MonthDayCount, isPensioner: false, previousMonths.MinWageIncomeTaxBase);
+                parameters.StandardEmployeeType, parameters.Constants.MonthDayCount, disabledIncomeTaxBase: 0m, isPensioner: false, previousMonths.MinWageIncomeTaxBase);
         }
         else if (parameters.EmployeeType.TaxMinWageBasedExemption)
         {
             _employerMinWageIncomeTax = CalcMinWageIncomeTax(
-                parameters.EmployeeType, input.WorkedDays, parameters.IsPensioner, cumulativeIncomeTaxBase: 0m);
+                parameters.EmployeeType, input.WorkedDays, _disabledIncomeTaxBase, parameters.IsPensioner, cumulativeIncomeTaxBase: 0m);
         }
     }
 
@@ -140,38 +144,37 @@ internal readonly struct MonthCalculator
         var workedDays = _input.WorkedDays;
         var rndDays = _input.ResearchAndDevelopmentDays;
 
-        var sgk = CalcEmployerSgkDeduction(constants, type, employee.SgkBase, isPensioner);
-        var unemployment = CalcEmployerUnemploymentInsuranceDeduction(constants, type, employee.SgkBase, isPensioner);
+        var sgk = CalcEmployerSgkDeduction(_employer, type, employee.SgkBase, isPensioner);
+        var unemployment = CalcEmployerUnemploymentInsuranceDeduction(_employer, type, employee.SgkBase, isPensioner);
 
         return new EmployerFigures
         {
-            EmployeeSgkExemption = CalcEmployeeSgkExemption(constants, type, _minGrossWage, workedDays, employee.SgkDeduction, isPensioner),
+            EmployeeSgkExemption = CalcEmployeeSgkExemption(constants, _employer, type, _minGrossWage, workedDays, employee.SgkDeduction, isPensioner),
             EmployeeUnemploymentInsuranceExemption = CalcEmployeeUnemploymentInsuranceExemption(
-                constants, type, _minGrossWage, workedDays, employee.UnemploymentInsuranceDeduction, isPensioner),
+                constants, _employer, type, _minGrossWage, workedDays, employee.UnemploymentInsuranceDeduction, isPensioner),
             StampTax = type.EmployerStampTaxApplicable
                 ? employee.StampTax - (employee.EmployerStampTaxExemption + employee.StampTaxExemption)
                 : 0m,
             SgkDeduction = sgk,
             SgkExemption = CalcEmployerSgkExemption(
-                constants, type, _minGrossWage, workedDays, rndDays, employee.SgkBase, sgk, _parameters.ApplyEmployerDiscount5746, isPensioner),
+                constants, _employer, type, _minGrossWage, workedDays, rndDays, employee.SgkBase, sgk, _parameters.DiscountSector, isPensioner),
             UnemploymentInsuranceDeduction = unemployment,
             UnemploymentInsuranceExemption = CalcEmployerUnemploymentInsuranceExemption(
-                constants, type, _minGrossWage, workedDays, unemployment, isPensioner),
+                constants, _employer, type, _minGrossWage, workedDays, unemployment, isPensioner),
             IncomeTaxExemption = CalcEmployerIncomeTaxExemption(
                 type, _parameters.EducationExemptionRate, workedDays, rndDays, employee, _employerMinWageIncomeTax),
         };
     }
 
-    private decimal CalcMinWageIncomeTax(EmployeeTypeConstant employeeType, int workedDays, bool isPensioner, decimal cumulativeIncomeTaxBase)
+    private decimal CalcMinWageIncomeTax(EmployeeTypeConstant employeeType, int workedDays, decimal disabledIncomeTaxBase, bool isPensioner, decimal cumulativeIncomeTaxBase)
     {
         var incomeTaxBase = CalcTaxBaseOfGivenGrossSalary(
-            _parameters.Year,
             _minGrossWage,
             employeeType,
             _parameters.Constants,
             _minGrossWage.Amount,
             workedDays,
-            _parameters.DisabilityDegree,
+            disabledIncomeTaxBase,
             isPensioner);
 
         return CalcEmployeeIncomeTax(employeeType, _parameters.Year, cumulativeIncomeTaxBase, incomeTaxBase).Amount;
@@ -205,7 +208,9 @@ internal readonly struct MonthCalculator
     {
         var desiredTotalCost = _input.Amount;
         var left = 0m;
-        var right = desiredTotalCost * 2;
+
+        // The cost belongs to the worked days, but the gross salary to a full month.
+        var right = desiredTotalCost * 2 * _parameters.Constants.MonthDayCount / _input.WorkedDays;
         var middle = (left + right) / 2m;
 
         for (var i = 0; i < MaxSearchSteps; i++)
