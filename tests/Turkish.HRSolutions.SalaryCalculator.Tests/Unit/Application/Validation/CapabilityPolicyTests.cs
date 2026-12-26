@@ -27,7 +27,7 @@ public sealed class CapabilityPolicyTests
         var result = Metadata.GetCapabilities(year, EmployeeTypeId.FromId(employeeTypeId));
 
         await Assert.That(result.IsFailure).IsTrue();
-        await Assert.That(result.Errors.Any(e => e.Code == expected)).IsTrue();
+        await Assert.That(result.Errors.Select(e => e.Code)).Contains(expected);
     }
 
     /// <summary>

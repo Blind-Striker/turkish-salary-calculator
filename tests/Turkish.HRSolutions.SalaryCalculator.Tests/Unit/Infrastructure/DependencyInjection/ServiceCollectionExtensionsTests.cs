@@ -1,4 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
+using TUnit.Assertions.Enums;
 using Turkish.HRSolutions.SalaryCalculator.Application.Providers;
 using Turkish.HRSolutions.SalaryCalculator.Application.Services;
 using Turkish.HRSolutions.SalaryCalculator.Infrastructure.DependencyInjection;
@@ -61,7 +62,7 @@ public sealed class ServiceCollectionExtensionsTests
             .Where(service => service.ServiceType == typeof(ISalaryCalculator) || service.ServiceType == typeof(ISalaryCalculatorMetadata))
             .Select(service => service.Lifetime);
 
-        await Assert.That(lifetimes).IsEquivalentTo([expected, expected]);
+        await Assert.That(lifetimes).IsEquivalentTo([expected, expected], CollectionOrdering.Matching);
     }
 
     [Test]

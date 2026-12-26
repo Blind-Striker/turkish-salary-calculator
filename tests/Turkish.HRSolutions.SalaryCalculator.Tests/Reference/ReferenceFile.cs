@@ -1,5 +1,5 @@
 using System.Globalization;
-using System.IO.Abstractions;
+using Testably.Abstractions;
 using Turkish.HRSolutions.SalaryCalculator.Application.Responses;
 using Turkish.HRSolutions.SalaryCalculator.Common.Results;
 
@@ -10,7 +10,7 @@ namespace Turkish.HRSolutions.SalaryCalculator.Tests.Reference;
 /// </summary>
 internal static class ReferenceFile
 {
-    private static readonly FileSystem FileSystem = new();
+    private static readonly RealFileSystem FileSystem = new();
 
     /// <summary>One group of rows for each input; the key is the name of the scenario.</summary>
     public static IEnumerable<IGrouping<string, string[]>> ReadScenarios(string fileName, int inputColumns) => FileSystem.File

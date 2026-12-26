@@ -130,18 +130,25 @@ never got a machine, or that was renamed or removed, is a failure and not a sile
 
 ## Clone gate
 
+Each scope's jscpd run is bounded to 10 minutes and fails the gate naming the scope if exceeded;
+cancelling the tool cancels that run.
+
 The detector ignores using directives and three anchored argument-guard lines: the one-field
 constructor assignment `_name = name ?? throw new ArgumentNullException(nameof(name));`,
 `ArgumentNullException.ThrowIfNull(name);` and `ArgumentException.ThrowIfNullOrWhiteSpace(name);`.
 They carry no logic, so a guard prelude alone is never a clone, while a duplicated body around it
-still is.
+still is. jscpd skips an ignore pattern it cannot compile (it rejects backreferences) without
+failing, so the detector's tests prove that each pattern takes effect in a real run. A baseline
+entry that matches no clone fails the gate like a new clone does.
 
 The lint job runs `dotnet run --file tools/salary-tool.cs -- verify-clones`: the pinned jscpd in
 `tools/jscpd/`, installed with Bun from its own lockfile, at a 50-token minimum over five
 scopes: `src/`, `tests/`, `tools/`, `playground/` and `sandbox/`. Each is gated against its committed baseline in
-`tools/jscpd/`: a clone a baseline does not hold fails the job. A baseline
-entry that matches no clone fails the gate like a new clone does. A failure names each new clone with its
-two `file:line` ranges.
+`tools/jscpd/`: a clone a baseline does not hold fails the job, `tools/` also fails above 3%
+duplicated lines, and `tests/` above 1.5%. The tests ceiling is the measurement plus 0.25 points,
+rounded up to the next 0.5%, and it only ever falls: a change that removes test clones lowers it
+to that value when it is lower than the current ceiling. A failure names each new clone with its
+two `file:line` ranges and its size in tokens.
 
 `verify-clones --update-baseline` rewrites the baselines, mechanically. A pull request whose baseline
 gains a fingerprint or a higher count accounts for each gain in its body, the same way a new
@@ -199,7 +206,8 @@ dotnet run --file tools/salary-tool.cs -- check-allocations .benchmarks/ci --upd
 ```
 
 `--runtimes` is load-bearing: it labels each case with the runtime name, and `check-allocations` and `compare-benchmarks`
-join on exactly (runtime, case). A run without it is refused, and so is a run with a failed case.
+join on exactly (runtime, case). A run without it is refused, and so is a run with a failed case. `compare-benchmarks`
+fails when the two runs share no case, and prints the BenchmarkDotNet version and the host of each.
 
 ## Only in this repository
 
@@ -256,4 +264,4 @@ On Windows the publish needs the C++ linker: [developing-on-windows.md](developi
 | The guards over `DOTNET_CLI_HOME`, the playground and merge markers | A test that sets the variable, more playground apps, a marker that reaches `master` |
 | The scan for comments that cite documents or plans | Tried: 870 lines, and it found nothing. The two cases before it were found in review |
 
-The suppression ledger, the guards over test code and package validation are the current work in `../ROADMAP.md`.
+A validated package and a consumer built from it are the current work in `../ROADMAP.md`.

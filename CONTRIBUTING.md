@@ -128,7 +128,8 @@ When a rule fires:
    that names its reason.
 3. **Do not silence the rule yourself.** A suppression of any kind (`#pragma warning disable`,
    `[SuppressMessage]`, `<NoWarn>`, an `.editorconfig` severity) needs the maintainer's approval
-   and is named in the pull request description.
+   and is named in the pull request description. A test counts every suppression in the
+   repository, so one that is not recorded fails that test.
 
 The package targets `net10.0` and `net11.0`. Code must build on both, and as native AOT.
 A trim or native AOT warning (`IL2xxx`, `IL3xxx`) is never suppressed: annotate the type or remove the reflection.

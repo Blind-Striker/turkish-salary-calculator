@@ -176,8 +176,8 @@ A suppression silences a gate, so it is rare, visible and counted:
   - `#pragma warning disable`;
   - `[SuppressMessage]`;
   - `.editorconfig` severities, `.globalconfig` and `<NoWarn>`.
-- **It is counted.** The reviewer counts every channel above and names each change of the count in the review, because
-  slopwatch accepts a suppression that carries a reason. Today only `.editorconfig` and `.globalconfig` hold entries.
+- **It is counted.** The suppression ledger test fails on any change the ledger does not show, so
+  the ledger moves in the same pull request as the suppression.
 - **A best-effort swallow** is a failure the caller cannot act on, such as cleanup after the
   outcome is already decided. It uses a reason-bearing `[SlopwatchSuppress("SW003", "...")]` that
   says where the failure is observed. A discarded `Try…` result is not a substitute.
@@ -232,5 +232,4 @@ stays.
 |---|---|
 | SLOP-G1 to G5, and generated output under "Not slop here" | Nothing is generated |
 | Claims about OpenCode (P3) | Claims about the law, with the same demand |
-| The suppression ledger, a test that fails on every added, removed or changed suppression | Not here yet: a reviewer has to see a changed arbitration until it is |
 | The research behind the catalog | It is a private document of that repository |

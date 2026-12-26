@@ -58,7 +58,7 @@ public sealed class AllocationBaselineTests
     {
         var differences = AllocationBaseline.Compare(Baseline, [Year, File with { Name = "Renamed" }]);
 
-        await Assert.That(differences.Any(static difference => difference.Contains("nothing recorded", StringComparison.Ordinal))).IsTrue();
-        await Assert.That(differences.Any(static difference => difference.Contains("not measured", StringComparison.Ordinal))).IsTrue();
+        await Assert.That(string.Join('\n', differences)).Contains("nothing recorded");
+        await Assert.That(string.Join('\n', differences)).Contains("not measured");
     }
 }

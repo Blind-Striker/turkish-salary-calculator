@@ -29,9 +29,4 @@ public sealed record AngularCliResponse
     /// Gets or sets error details if the calculation failed.
     /// </summary>
     public AngularCliError? Error { get; set; }
-
-    /// <summary>
-    /// Gets or sets elapsed time for the CLI call in milliseconds.
-    /// </summary>
-    public long ElapsedMs { get; set; }
 }

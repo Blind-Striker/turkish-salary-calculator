@@ -1,8 +1,9 @@
+using TUnit.Assertions.Enums;
 using Turkish.HRSolutions.SalaryCalculator.Application.Services;
 using Turkish.HRSolutions.SalaryCalculator.Application.Validation;
 using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Identifiers;
 
-namespace Turkish.HRSolutions.SalaryCalculator.Tests.Unit.Infrastructure.Services;
+namespace Turkish.HRSolutions.SalaryCalculator.Tests.Unit;
 
 public sealed class SalaryCalculatorMetadataBuilderTests
 {
@@ -81,7 +82,7 @@ public sealed class SalaryCalculatorMetadataBuilderTests
 
         // Assert
         await Assert.That(types).IsNotEmpty();
-        await Assert.That(types.Any(t => t.Id == EmployeeTypeId.Standard)).IsTrue();
+        await Assert.That(types.Select(t => t.Id)).Contains(EmployeeTypeId.Standard);
     }
 
     [Test]
@@ -114,7 +115,7 @@ public sealed class SalaryCalculatorMetadataBuilderTests
 
         // Assert
         await Assert.That(types).IsNotEmpty();
-        await Assert.That(types.Any(t => t.Id == EducationTypeId.Doctorate)).IsTrue();
+        await Assert.That(types.Select(t => t.Id)).Contains(EducationTypeId.Doctorate);
     }
 
     // ═══════════════════════════════════════════════════════════════
@@ -132,10 +133,9 @@ public sealed class SalaryCalculatorMetadataBuilderTests
 
         // Assert
         await Assert.That(degrees).Count().IsEqualTo(4); // None, First, Second, Third
-        await Assert.That(degrees.Any(d => d.Id == DisabilityDegreeId.None)).IsTrue();
-        await Assert.That(degrees.Any(d => d.Id == DisabilityDegreeId.First)).IsTrue();
-        await Assert.That(degrees.Any(d => d.Id == DisabilityDegreeId.Second)).IsTrue();
-        await Assert.That(degrees.Any(d => d.Id == DisabilityDegreeId.Third)).IsTrue();
+        // Which degrees are offered matters, not their order.
+        await Assert.That(degrees.Select(d => d.Id)).IsEquivalentTo(
+            [DisabilityDegreeId.None, DisabilityDegreeId.First, DisabilityDegreeId.Second, DisabilityDegreeId.Third], CollectionOrdering.Any);
     }
 
     // ═══════════════════════════════════════════════════════════════

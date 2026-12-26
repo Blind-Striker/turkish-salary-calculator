@@ -1,3 +1,4 @@
+using TUnit.Assertions.Enums;
 using Turkish.HRSolutions.SalaryCalculator.Application.Requests;
 using Turkish.HRSolutions.SalaryCalculator.Application.Services;
 using Turkish.HRSolutions.SalaryCalculator.Common.Results;
@@ -70,6 +71,7 @@ public sealed class RequestValidationTests
 
         var result = Calculator.Calculate(request);
 
+        // Which errors are reported matters, not their order.
         await Assert.That(result.Errors.Select(e => e.Code).Distinct()).IsEquivalentTo(
         [
             ErrorCode.YearNotSupported,
@@ -77,7 +79,7 @@ public sealed class RequestValidationTests
             ErrorCode.InvalidSalaryAmount,
             ErrorCode.InvalidWorkedDays,
             ErrorCode.RnDDaysExceedWorkedDays,
-        ]);
+        ], CollectionOrdering.Any);
     }
 
     [Test]
@@ -99,7 +101,7 @@ public sealed class RequestValidationTests
 
         await Assert.That(result.IsSuccess).IsTrue();
         await Assert.That(result.HasWarnings).IsTrue();
-        await Assert.That(result.Errors.Select(warning => warning.Code)).IsEquivalentTo([expected]).Because(setting);
+        await Assert.That(result.Errors.Select(warning => warning.Code)).IsEquivalentTo([expected], CollectionOrdering.Matching).Because(setting);
     }
 
     public static IEnumerable<Func<(string Setting, SalaryCalculationRequest Request, ErrorCode Expected)>> UnusedSettings()

@@ -87,13 +87,14 @@ sized to need:
 
 ## 2. Filesystem rule
 
-**TestableIO supplies the repository's only filesystem double** through the shared
-`System.IO.Abstractions.IFileSystem` contract (sealed decision; its analyzer enforces it wherever an abstractions assembly is
-referenced — even test code reaches `Path` through `IFileSystem.Path`):
+**Testably supplies the repository's only filesystem double** through the shared
+`System.IO.Abstractions.IFileSystem` contract (sealed decision; the independent TestableIO
+analyzer enforces it wherever an abstractions assembly is referenced — even test code reaches `Path` through `IFileSystem.Path`):
 
-- Unit and contract tests: `MockFileSystem`, assembled
+- Unit and contract tests: `Testably.Abstractions.Testing.MockFileSystem`, assembled
   through the scenario builders.
-- Tests that run a real process, and full-artifact smoke tests: the real file system of the same library.
+- Tests that run a real process, and full-artifact smoke tests:
+  `Testably.Abstractions.RealFileSystem`.
 - Raw `System.IO` never appears in test code, and no second filesystem fake is ever
   introduced — one canonical fake per repository. Fault injection decorates that fake: an
   `IFileSystem` that delegates to the double and fails the chosen calls is
@@ -277,7 +278,7 @@ does not run them, and CI runs the comparison by name with a minimum number of t
 ### Commands
 
 ```bash
-# Everything that needs no other tool, on both frameworks
+# Everything but the live comparison, on both frameworks. The tests of the tools need Bun and the installed clone detector
 dotnet test
 
 # One class, or one test
@@ -310,5 +311,7 @@ that it does not have; use the witnesses for that.
 | §5: a lock between two test hosts, a pass of its own for heavy tests, blocking on a thread of its own | No test shares a resource between hosts, loads a machine for long, or blocks |
 | §1: the test that caps the lines of test infrastructure | Not now: it is a few hundred lines. It comes when the infrastructure grows faster than the tests |
 
-The guards over weak assertions, order-blind comparisons, the real clock, file size and mirrored folders are the current
-work in `../ROADMAP.md`.
+Guards in `tests/Turkish.HRSolutions.Tools.Tests/RepositoryGates` enforce a part of this page: assertions that can only say
+"false", comparisons that ignore the order without saying so, the real clock, files over 800 lines, and folders that do not
+mirror their subject. Each has a list of accepted sites; the lists are empty, and a pull request that adds a site gives the
+reason.

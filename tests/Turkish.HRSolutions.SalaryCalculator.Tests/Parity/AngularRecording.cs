@@ -1,6 +1,6 @@
-using System.IO.Abstractions;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Testably.Abstractions;
 
 namespace Turkish.HRSolutions.SalaryCalculator.Tests.Parity;
 
@@ -15,7 +15,7 @@ internal static class AngularRecording
     /// <summary>Six decimals keep the file small and stay far below the compared precision.</summary>
     private const int Decimals = 6;
 
-    private static readonly FileSystem FileSystem = new();
+    private static readonly RealFileSystem FileSystem = new();
 
     public static IEnumerable<Func<RecordedScenario>> Scenarios()
     {

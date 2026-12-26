@@ -1,4 +1,4 @@
-using System.IO.Abstractions.TestingHelpers;
+using Testably.Abstractions.Testing;
 using Turkish.HRSolutions.Tools.Benchmarks;
 
 namespace Turkish.HRSolutions.Tools.Tests.Benchmarks;
@@ -42,17 +42,19 @@ public sealed class BenchmarkRunTests
     public async Task ReadAsync_Should_Refuse_When_ACaseIsThereTwice()
     {
         var files = new MockFileSystem();
-        files.AddFile(files.Path.Combine("run", "results", "One-report-full.json"), new MockFileData(Good));
-        files.AddFile(files.Path.Combine("run", "results", "Two-report-full.json"), new MockFileData(Good));
+        files.Directory.CreateDirectory(files.Path.Combine("run", "results"));
+        await files.File.WriteAllTextAsync(files.Path.Combine("run", "results", "One-report-full.json"), Good);
+        await files.File.WriteAllTextAsync(files.Path.Combine("run", "results", "Two-report-full.json"), Good);
 
         await Assert.That(() => new BenchmarkRun(files).ReadAsync("run", CancellationToken.None)).Throws<ToolRefusalException>();
     }
 
-    private static Task<IReadOnlyList<BenchmarkCase>> ReadAsync(string report)
+    private static async Task<IReadOnlyList<BenchmarkCase>> ReadAsync(string report)
     {
         var files = new MockFileSystem();
-        files.AddFile(files.Path.Combine("run", "results", "Year-report-full.json"), new MockFileData(report));
+        files.Directory.CreateDirectory(files.Path.Combine("run", "results"));
+        await files.File.WriteAllTextAsync(files.Path.Combine("run", "results", "Year-report-full.json"), report);
 
-        return new BenchmarkRun(files).ReadAsync("run", CancellationToken.None);
+        return await new BenchmarkRun(files).ReadAsync("run", CancellationToken.None);
     }
 }
