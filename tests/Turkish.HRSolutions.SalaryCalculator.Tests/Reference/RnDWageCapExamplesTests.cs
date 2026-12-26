@@ -142,7 +142,7 @@ public sealed class RnDWageCapExamplesTests
         EmployeeTypeId type, decimal gross, int firstMonth, int rndDays, int workedDays = 30, bool hasExemption = true)
     {
         var months = MonthsOfYear.AllMonths.Select(month => month.Number < firstMonth ? new MonthlyInput(month, 0m, 0) : new MonthlyInput(month, gross, workedDays, rndDays));
-        var education = type == EmployeeTypeId.RnD5746 ? RnDSettings.DoctorateOrFundamentalSciencesMasters() : null;
+        var education = type == EmployeeTypeId.RnD5746 ? RnDSettings.Doctorate() : null;
         var request = new SalaryCalculationRequest(
             CalculationMode.GrossToNet, 2025, [.. months], type, ApplyMinWageExemption: hasExemption, RnD: education);
 

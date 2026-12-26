@@ -132,11 +132,11 @@ public sealed class TotalToGrossBuilderTests
         var request = calculator.UseTotalToGross
             .ForYear(2024)
             .WithEmployeeType(EmployeeTypeId.RnD5746)
-            .WithRnDSettings(r => r.WithEducation(EducationTypeId.DoctorateOrFundamentalSciencesMasters))
+            .WithRnDSettings(r => r.WithEducation(EducationTypeId.Doctorate))
             .Build(MonthlyInput.Uniform(100_000m));
 
         await Assert.That(request.RnD).IsNotNull();
-        await Assert.That(request.RnD!.Education).IsEqualTo(EducationTypeId.DoctorateOrFundamentalSciencesMasters);
+        await Assert.That(request.RnD!.Education).IsEqualTo(EducationTypeId.Doctorate);
     }
 
     [Test]

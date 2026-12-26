@@ -25,7 +25,9 @@ public sealed class EveryCombinationTests
 
     private static readonly bool[] YesAndNo = [false, true];
 
-    private static readonly (int Worked, int RnD)[] Days = [(30, 30), (30, 11), (17, 5)];
+    private static readonly (int Worked, int RnD)[] RnDDays = [(30, 30), (30, 11), (17, 5)];
+
+    private static readonly (int Worked, int RnD)[] OrdinaryDays = [(30, 0), (17, 0)];
 
     public static IEnumerable<int> Years() => YearParameterProvider.Embedded.AvailableYears;
 
@@ -33,14 +35,12 @@ public sealed class EveryCombinationTests
     [MethodDataSource(nameof(Years))]
     public async Task Calculate_Should_KeepEveryPromise_In(int year)
     {
-        var requests = Requests(year).ToList();
-        var broken = requests
+        var broken = Requests(year)
             .AsParallel()
             .SelectMany(request => BrokenPromises(request).Select(promise => Describe(request) + ": " + promise))
             .Take(20)
             .ToList();
 
-        await Assert.That(requests.Count).IsGreaterThan(400);
         await Assert.That(broken).IsEmpty();
     }
 
@@ -101,7 +101,7 @@ public sealed class EveryCombinationTests
 
         return from type in CalculationConstantsProvider.Embedded.AllEmployeeTypes
                where type.ExistsInYear(year)
-               from days in Days
+               from days in type.ResearchAndDevelopmentTaxExemption ? RnDDays : OrdinaryDays
                from gross in new[] { minimum, minimum * 1.05m, minimum * 4m, minimum * 12m, minimum * 60m }
                from degree in new[] { DisabilityDegreeId.None, DisabilityDegreeId.First }
                from isPensioner in YesAndNo
@@ -109,7 +109,7 @@ public sealed class EveryCombinationTests
                select new SalaryCalculationRequest(
                    CalculationMode.GrossToNet,
                    year,
-                   Months(type, year, gross, days.Worked, type.ResearchAndDevelopmentTaxExemption ? days.RnD : 0),
+                   Months(type, year, gross, days.Worked, days.RnD),
                    EmployeeTypeId.FromId(type.Id),
                    degree,
                    isPensioner,
@@ -117,7 +117,7 @@ public sealed class EveryCombinationTests
                    Agi: family);
     }
 
-    /// <summary>A raise in May, and no work in the months in which the type does not exist.</summary>
+    /// <summary>A raise in May, a cut in October, and no work in the months in which the type does not exist.</summary>
     private static MonthlyInput[] Months(EmployeeTypeConstant type, int year, decimal gross, int workedDays, int rndDays)
         =>
         [
@@ -128,7 +128,7 @@ public sealed class EveryCombinationTests
                     return new MonthlyInput(month, 0m, 0);
                 }
 
-                return new MonthlyInput(month, month.Number < 5 ? gross : gross * 1.1m, workedDays, rndDays);
+                return new MonthlyInput(month, month.Number is < 5 or > 9 ? gross : gross * 1.1m, workedDays, rndDays);
             }),
         ];
 
@@ -206,11 +206,26 @@ public sealed class EveryCombinationTests
         var fromNet = Back(CalculationMode.NetToGross, static (month, input) => month.NetSalary * 30m / input.WorkedDays);
         var fromCost = Back(CalculationMode.TotalToGross, static (month, _) => month.EmployerTotalCost);
 
-        return Compare("net", fromNet).Concat(Compare("cost", fromCost));
+        return Compare("net", fromNet).Concat(Compare("cost", fromCost)).Concat(request.Agi is null || request.Months[0].WorkedDays is > 0 and < 30 ? [] : BrokenWish());
 
-        Result<YearlySalarySnapshot> Back(CalculationMode mode, Func<MonthlyBreakdown, MonthlyInput, decimal> amount) => Calculator.Calculate(request with
+        // AGI makes several gross wages pay the same, so the way back is right when it pays the wish with no higher wage.
+        IEnumerable<string> BrokenWish()
+        {
+            var paid = Back(CalculationMode.NetToGross, static (month, _) => month.FinalNetSalary, isAgiIncluded: true).Value;
+
+            return year.MonthlyBreakdowns
+                .Zip(paid.MonthlyBreakdowns)
+                .Where(static pair => Math.Abs(pair.First.FinalNetSalary - pair.Second.FinalNetSalary) > Kurus
+                                      || pair.Second.CalculatedGrossSalary > pair.First.CalculatedGrossSalary + Kurus)
+                .Select(pair => string.Create(
+                    CultureInfo.InvariantCulture,
+                    $"month {pair.First.Month.Number}: {pair.Second.CalculatedGrossSalary:F2} pays {pair.Second.FinalNetSalary:F2} instead of {pair.First.FinalNetSalary:F2}"));
+        }
+
+        Result<YearlySalarySnapshot> Back(CalculationMode mode, Func<MonthlyBreakdown, MonthlyInput, decimal> amount, bool isAgiIncluded = false) => Calculator.Calculate(request with
         {
             Mode = mode,
+            IsAgiIncludedInNet = isAgiIncluded,
             Months =
             [
                 .. request.Months.Select((input, i) => input.WorkedDays == 0

@@ -11,7 +11,7 @@ namespace Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Parameters;
 /// <param name="Order">The position in a list.</param>
 /// <param name="Show">Whether the type is offered for selection.</param>
 /// <param name="FirstMonth">The first month in which the type exists, for example 201801, or null without a beginning.</param>
-/// <param name="LastMonth">The last month in which the type exists, for example 202405, or null without an end.</param>
+/// <param name="LastMonth">The last month in which the type exists, for example 202212, or null without an end.</param>
 /// <param name="MinWorkedDays">The fewest worked days of a month in which the type applies.</param>
 /// <param name="SgkApplicable">The employee pays the SGK premium.</param>
 /// <param name="SgkMinWageBasedExemption">The premiums on the minimum wage are exempt (Law 7103, incentive 27103).</param>
@@ -57,6 +57,9 @@ public sealed record EmployeeTypeConstant(
     [property: JsonPropertyName("employerDiscountApplicable")] bool EmployerDiscountApplicable,
     [property: JsonPropertyName("employer5746AdditionalDiscountApplicable")] bool Employer5746AdditionalDiscountApplicable)
 {
+    /// <summary>The state supports this type, but not for a working pensioner (Law 4447, provisional articles 10, 19 and 21).</summary>
+    internal bool IsHiringIncentive => EmployerSgkShareTotalExemption || SgkMinWageBasedExemption || SgkMinWageBased17103Exemption;
+
     internal bool ExistsIn(int payrollMonth) => !(payrollMonth < FirstMonth) && !(payrollMonth > LastMonth);
 
     internal bool ExistsInYear(int year) => !(PayrollMonth.From(year, 12) < FirstMonth) && !(PayrollMonth.From(year, 1) > LastMonth);

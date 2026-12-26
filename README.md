@@ -101,7 +101,7 @@ var withAbsence = calculator.UseGrossToNet.ForYear(2026).Calculate(months);
 var researcher = calculator.UseGrossToNet
     .ForYear(2026)
     .WithEmployeeType(EmployeeTypeId.RnD5746)
-    .WithRnDSettings(rnd => rnd.WithEducation(EducationTypeId.DoctorateOrFundamentalSciencesMasters))
+    .WithRnDSettings(rnd => rnd.WithEducation(EducationTypeId.Doctorate))
     .WithEmployerDiscount(EmployerSector.Other)
     .Calculate(MonthlyInput.Uniform(150_000m, workedDays: 30, rndDays: 25));
 

@@ -14,11 +14,9 @@ public sealed record LawExample(
     int Month,
     string Field,
     Func<MonthlyBreakdown, decimal> Actual,
-    decimal Expected) : IWitness
+    decimal Expected,
+    decimal Tolerance = 0.01m) : IWitness
 {
-    /// <summary>The official examples round every step to a kuruş, sometimes up and sometimes down.</summary>
-    private const decimal Tolerance = 0.03m;
-
     public IEnumerable<string> Differences(Result<YearlySalarySnapshot> answer)
     {
         ArgumentNullException.ThrowIfNull(answer);

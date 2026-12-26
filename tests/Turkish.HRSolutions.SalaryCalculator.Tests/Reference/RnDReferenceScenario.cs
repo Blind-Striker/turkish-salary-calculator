@@ -67,7 +67,7 @@ public sealed record RnDReferenceScenario(string Name, SalaryCalculationRequest 
             },
             RnD: row[2] switch
             {
-                "research95" => RnDSettings.DoctorateOrFundamentalSciencesMasters(),
+                "research95" => RnDSettings.Doctorate(),
                 "research90" => RnDSettings.MastersOrFundamentalSciencesBachelors(),
                 "research80" => RnDSettings.Other(),
                 _ => null,

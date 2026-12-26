@@ -46,6 +46,7 @@ Numbers are stable: a code is never used again for something else. The sample AP
 |---|---|
 | `AgiNotApplicable` | AGI settings for 2022 or later, or for an employee type without AGI |
 | `AgiIncludedInNetNotApplicable` | AGI in net outside net to gross, or where AGI does not apply |
+| `IncentiveNotApplicable` | 6111, 17103 or 27103 for a working pensioner |
 | `EmployerDiscountNotApplicable` | The discount for a pensioner or for a type without it |
 | `EducationExemptionNotApplicable` | An education for a type other than 5746 |
 | `RnDDaysNotApplicable` | R&D days for a type without R&D |

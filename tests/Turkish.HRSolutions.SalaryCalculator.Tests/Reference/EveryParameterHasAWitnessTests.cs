@@ -9,7 +9,8 @@ namespace Turkish.HRSolutions.SalaryCalculator.Tests.Reference;
 
 /// <summary>
 /// The test of the tests. It changes every number of the parameter files, one at a time, and expects that a witness notices:
-/// an example of the law or a public calculator. A number that nobody notices could be wrong today.
+/// an example of the law or a public calculator. A number that nobody notices could be wrong today. That a noticed number is
+/// right follows from the witnesses, not from this test.
 /// </summary>
 public sealed class EveryParameterHasAWitnessTests
 {

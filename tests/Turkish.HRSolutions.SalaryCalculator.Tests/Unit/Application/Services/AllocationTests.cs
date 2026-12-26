@@ -29,7 +29,7 @@ public sealed class AllocationTests
             EmployeeTypeId.RnD5746,
             DisabilityDegreeId.Second,
             EmployerDiscount: EmployerSector.Other,
-            RnD: RnDSettings.DoctorateOrFundamentalSciencesMasters());
+            RnD: RnDSettings.Doctorate());
 
         await Assert.That(AllocatedBytes(standard)).IsLessThanOrEqualTo(BudgetInBytes);
         await Assert.That(AllocatedBytes(researcher)).IsLessThanOrEqualTo(BudgetInBytes);

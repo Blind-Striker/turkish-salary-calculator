@@ -48,8 +48,7 @@ internal static class YearCalculator
             totals = new RunningTotals(
                 totals.Salary + employee.GrossSalary,
                 totals.IncomeTaxBase + employee.IncomeTaxBase,
-                totals.MinWageIncomeTaxBase + CalcMinWageIncomeTaxBase(parameters, minGrossWage, employee.FullMonthGrossSalary),
-                Math.Max(totals.HighestGrossSalary, employee.FullMonthGrossSalary));
+                totals.MinWageIncomeTaxBase + CalcMinWageIncomeTaxBase(parameters, minGrossWage, employee.FullMonthGrossSalary));
             months[i] = SnapshotComposer.ComposeMonth(inputs[i].Month, input, employee, employerFigures, totals, parameters.Year.TaxSlices);
         }
 

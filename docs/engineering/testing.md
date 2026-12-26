@@ -34,7 +34,8 @@ A witness is a calculation whose answer comes from the law or from somebody else
   date on which a rule changed, and payrolls that must be refused. **A new edge case is a new row here**, with its source.
 - `calculator-references.tsv` and `rnd-references.tsv` are results of public calculators.
 - `EveryParameterHasAWitnessTests` changes every number of the two parameter files, one at a time. When no witness notices, it
-  fails and names the number. It decides how many rows are enough: a row that adds no rule, no boundary and no number is one too
+  fails and names the number. It shows that a wrong number is noticed; that the present one is right follows from the
+  witnesses. It also decides how many rows are enough: a row that adds no rule, no boundary and no number is one too
   many.
 - `EveryCombinationTests` runs every year, type, family, disability, number of days and wage level. It checks no amount, only
   promises: nothing is negative, no money comes from nowhere, the way back finds the same gross, a higher wage never pays less.

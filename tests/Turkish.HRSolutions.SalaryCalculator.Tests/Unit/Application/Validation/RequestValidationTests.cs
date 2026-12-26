@@ -104,10 +104,11 @@ public sealed class RequestValidationTests
 
     public static IEnumerable<Func<(string Setting, SalaryCalculationRequest Request, ErrorCode Expected)>> UnusedSettings()
     {
+        yield return () => ("an incentive for a pensioner", Valid with { IsPensioner = true, EmployeeType = EmployeeTypeId.Law6111 }, ErrorCode.IncentiveNotApplicable);
         yield return () => ("AGI since 2022", Valid with { Agi = AgiSettings.MarriedSpouseNotWorking(2) }, ErrorCode.AgiNotApplicable);
         yield return () => ("the discount for a pensioner", Valid with { IsPensioner = true, EmployerDiscount = EmployerSector.Manufacturing }, ErrorCode.EmployerDiscountNotApplicable);
         yield return () => ("R&D days of a standard employee", Valid with { Months = MonthlyInput.Uniform(30_000m, 30, 15) }, ErrorCode.RnDDaysNotApplicable);
-        yield return () => ("the education of a standard employee", Valid with { RnD = RnDSettings.DoctorateOrFundamentalSciencesMasters() }, ErrorCode.EducationExemptionNotApplicable);
+        yield return () => ("the education of a standard employee", Valid with { RnD = RnDSettings.Doctorate() }, ErrorCode.EducationExemptionNotApplicable);
         yield return () => ("AGI in net from gross", Valid with { IsAgiIncludedInNet = true }, ErrorCode.AgiIncludedInNetNotApplicable);
         yield return () => ("AGI in net since 2022", Valid with { Mode = CalculationMode.NetToGross, IsAgiIncludedInNet = true }, ErrorCode.AgiIncludedInNetNotApplicable);
         yield return () => (

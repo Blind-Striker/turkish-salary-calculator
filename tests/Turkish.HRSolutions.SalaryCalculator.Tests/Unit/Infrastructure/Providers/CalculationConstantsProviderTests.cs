@@ -53,7 +53,7 @@ public sealed class CalculationConstantsProviderTests
         await Assert.That(provider.AllEducationTypes).IsNotEmpty();
         await Assert.That(provider.GetEmployeeType(EmployeeTypeId.Standard)!.Id).IsEqualTo(1);
         await Assert.That(provider.GetDisability(DisabilityDegreeId.Second)!.Degree).IsEqualTo(2);
-        await Assert.That(provider.GetEducationType(EducationTypeId.DoctorateOrFundamentalSciencesMasters)!.ExemptionRate).IsEqualTo(0.95m);
+        await Assert.That(provider.GetEducationType(EducationTypeId.Doctorate)!.ExemptionRate).IsEqualTo(0.95m);
         await Assert.That(provider.GetAgi(provider.AllAgiOptions[0].Id)).IsEqualTo(provider.AllAgiOptions[0]);
     }
 

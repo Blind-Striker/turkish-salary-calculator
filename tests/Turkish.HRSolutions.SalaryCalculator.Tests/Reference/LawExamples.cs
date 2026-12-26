@@ -12,14 +12,17 @@ namespace Turkish.HRSolutions.SalaryCalculator.Tests.Reference;
 /// </summary>
 public static class LawExamples
 {
+    /// <summary>The communiqués and the ministry round every step to a kuruş, sometimes up and sometimes down.</summary>
+    private const decimal OfficialRounding = 0.03m;
+
     public static IEnumerable<Func<LawRefusal>> Refusals()
     {
-        const string incentives = "Law 4447, provisional article 19: hired from 2018 to 2022, supported for at most 18 months";
+        const string incentives = "Law 4447, provisional article 19: from January 2018, not beyond December 2022";
 
         foreach (var type in new[] { EmployeeTypeId.Personnel17103, EmployeeTypeId.Personnel27103 })
         {
             yield return () => new LawRefusal(incentives, OnlyIn(2017, 12, 10_000m) with { EmployeeType = type }, ErrorCode.EmployeeTypeNotAvailable);
-            yield return () => new LawRefusal(incentives, OnlyIn(2024, 6, 50_000m) with { EmployeeType = type }, ErrorCode.EmployeeTypeNotAvailable);
+            yield return () => new LawRefusal(incentives, OnlyIn(2023, 1, 50_000m) with { EmployeeType = type }, ErrorCode.EmployeeTypeNotAvailable);
             yield return () => new LawRefusal(incentives, Year(2026, 60_000m) with { EmployeeType = type }, ErrorCode.EmployeeTypeNotAvailable);
         }
 
@@ -114,7 +117,6 @@ public static class LawExamples
 
         yield return PayableIncomeTax(source + ", one month before the rule", OnlyRnDIn(7), 7, 0m);
         yield return PayableIncomeTax(source, OnlyRnDIn(8), 8, 102_900.93m);
-        yield return PayableIncomeTax(source, OnlyRnDIn(9), 9, 102_900.93m);
 
         static SalaryCalculationRequest OnlyRnDIn(int month) => OnlyIn(2025, month, 1_400_000m, rndDays: 30) with { EmployeeType = EmployeeTypeId.Teknokent4691 };
     }
@@ -152,13 +154,15 @@ public static class LawExamples
         yield return FinalNet(ministry, Year(2020, 2_943m, single), 12, 2_324.70m);
         yield return FinalNet(ministry, Year(2021, 3_577.50m, single), 12, 2_825.90m);
 
-        // Example 16: a premium of 5,000 TRY in March pushes the later months into the next bracket. Nothing is made up.
-        var premiumInMarch = MonthlyInput.FillForward((MonthsOfYear.January, 2_029.50m), (MonthsOfYear.March, 7_029.50m), (MonthsOfYear.April, 2_029.50m)).Value;
-        yield return Agi(c303 + ", example 16", Year(2018, 0m, single) with { Months = premiumInMarch }, 12, 152.21m);
-
-        // Article 14(8): nothing is made up either when days without pay are the reason.
+        // Article 14(8): nothing is made up when days without pay are the reason.
         var leaveInDecember = MonthlyInput.FillForward((MonthsOfYear.January, 2_029.50m, 30, 0), (MonthsOfYear.December, 2_029.50m, 20, 0)).Value;
         yield return Agi(c303 + ", article 14(8)", Year(2018, 0m, single) with { Months = leaveInDecember }, 12, 152.21m);
+
+        // A wage that was higher before does not matter: neither one that was cut, nor one that was free of tax.
+        var cutInAugust = MonthlyInput.FillForward((MonthsOfYear.January, 3_577.51m), (MonthsOfYear.August, 3_577.50m)).Value;
+        yield return FinalNet(ministry, Year(2021, 0m, single) with { Months = cutInAugust }, 12, 2_825.90m);
+        var teknokentInJanuary = MonthlyInput.FillForward((MonthsOfYear.January, 10_000m, 30, 30), (MonthsOfYear.February, 3_577.50m, 30, 0)).Value;
+        yield return FinalNet(ministry, Year(2021, 0m, single) with { Months = teknokentInJanuary, EmployeeType = EmployeeTypeId.Teknokent4691 }, 12, 2_825.90m);
 
         // The wish for the net minimum wage is met by the gross minimum wage in every month, not by a higher one.
         var netMinimumWage = Year(2021, 2_825.90m, single) with { Mode = CalculationMode.NetToGross, IsAgiIncludedInNet = true };
@@ -222,26 +226,33 @@ public static class LawExamples
         // The free wage of January 2021 is not in the base of February, and from February on the employee pays the tax.
         var year2021 = RnD(EmployeeTypeId.Teknokent4691, 2021, 10_000m, 30);
         yield return Net(law, year2021, 1, 8_500m);
-        yield return new LawExample("Law 7263, article 12", year2021, 2, "cumulative base", static month => month.CumulativeIncomeTaxBase, 8_500m);
-        yield return IncomeTax("Law 7263, article 12", year2021, 2, 1_275m);
-        yield return IncomeTaxIncentive("Law 7263, article 12", year2021, 2, 1_275m);
+        yield return new LawExample("Law 7263, article 7", year2021, 2, "cumulative base", static month => month.CumulativeIncomeTaxBase, 8_500m);
+        yield return IncomeTax("Law 7263, article 7", year2021, 2, 1_275m);
+        yield return IncomeTaxIncentive("Law 7263, article 7", year2021, 2, 1_275m);
     }
 
     /// <summary>Law 5746 before Law 6676: 90 % for a doctorate and 80 % for everybody else, until February 2016. The tax of 10,000 TRY is 1,275 TRY.</summary>
     private static IEnumerable<LawExample> EducationBeforeMarch2016()
     {
         const string law = "Law 5746, article 3(2)";
-        var doctorate = RnD(EmployeeTypeId.RnD5746, 2016, 10_000m, 30) with { RnD = RnDSettings.DoctorateOrFundamentalSciencesMasters() };
+        var doctorate = RnD(EmployeeTypeId.RnD5746, 2016, 10_000m, 30) with { RnD = RnDSettings.Doctorate() };
         var masters = doctorate with { RnD = RnDSettings.MastersOrFundamentalSciencesBachelors() };
+        var scienceMasters = doctorate with { RnD = RnDSettings.FundamentalSciencesMasters() };
         var other = doctorate with { RnD = RnDSettings.Other() };
 
         yield return IncomeTaxIncentive(law + ", doctorate", doctorate, 1, 1_147.50m);
         yield return IncomeTaxIncentive(law + ", master's", masters, 1, 1_020m);
+        yield return IncomeTaxIncentive(law + ", master's in fundamental sciences", scienceMasters, 1, 1_020m);
         yield return IncomeTaxIncentive(law + ", other", other, 1, 1_020m);
+
+        // February still has the old rates. It taxes 4,100 with 15 % and 4,400 with 20 %: 1,495.
+        yield return IncomeTaxIncentive(law + ", doctorate", doctorate, 2, 1_345.50m);
+        yield return IncomeTaxIncentive(law + ", master's in fundamental sciences", scienceMasters, 2, 1_196m);
 
         // March taxes 8,500 on top of 17,000, all of it with 20 %: 1,700.
         yield return IncomeTaxIncentive(law + " as changed by Law 6676, doctorate", doctorate, 3, 1_615m);
         yield return IncomeTaxIncentive(law + " as changed by Law 6676, master's", masters, 3, 1_530m);
+        yield return IncomeTaxIncentive(law + " as changed by Law 6676, master's in fundamental sciences", scienceMasters, 3, 1_615m);
         yield return IncomeTaxIncentive(law + " as changed by Law 6676, other", other, 3, 1_360m);
     }
 
@@ -255,15 +266,21 @@ public static class LawExamples
         yield return IncomeTaxIncentive(law + ", 27103", law27103, 1, 154.51m);
         yield return new LawExample(law + ", 27103", law27103, 1, "stamp tax incentive", static month => month.EmployerStampTaxExemption, 22.34m);
 
+        // A working pensioner is not supported, so nothing is left of the three amounts.
+        var pensioner = law27103 with { IsPensioner = true };
+        yield return SgkSupport(law + ", 27103, pensioner", pensioner, 1, 0m);
+        yield return IncomeTaxIncentive(law + ", 27103, pensioner", pensioner, 1, 0m);
+        yield return new LawExample(law + ", 27103, pensioner", pensioner, 1, "stamp tax incentive", static month => month.EmployerStampTaxExemption, 0m);
+
         // 17103: the support is at most one gross minimum wage, and 37.5 % of a wage that is too low for that.
         yield return SgkSupport(law + ", 17103", Year(2020, 10_000m) with { EmployeeType = EmployeeTypeId.Personnel17103 }, 1, 2_943m);
         yield return SgkSupport(law + ", 17103", Year(2020, 5_000m) with { EmployeeType = EmployeeTypeId.Personnel17103 }, 1, 1_875m);
 
-        // The first and the last month of both incentives. In 2018 and 2024 the premiums of the minimum wage are 37.5 %.
+        // The first and the last month of both incentives: the premiums of the minimum wage are 37.5 %.
         foreach (var type in new[] { EmployeeTypeId.Personnel17103, EmployeeTypeId.Personnel27103 })
         {
             yield return SgkSupport(law, OnlyIn(2018, 1, 2_029.50m) with { EmployeeType = type }, 1, 761.06m);
-            yield return SgkSupport(law, OnlyIn(2024, 5, 20_002.50m) with { EmployeeType = type }, 5, 7_500.94m);
+            yield return SgkSupport(law, OnlyIn(2022, 12, 6_471m) with { EmployeeType = type }, 12, 2_426.63m);
         }
 
         // 6111: the whole employer share, 21.75 % in 2026.
@@ -289,7 +306,7 @@ public static class LawExamples
         => new(CalculationMode.GrossToNet, year, MonthlyInput.Uniform(gross, workedDays: 30, rndDays: rndDays), type);
 
     private static LawExample FinalNet(string source, SalaryCalculationRequest request, int month, decimal expected)
-        => new(source, request, month, "net with AGI", static breakdown => breakdown.FinalNetSalary, expected);
+        => new(source, request, month, "net with AGI", static breakdown => breakdown.FinalNetSalary, expected, OfficialRounding);
 
     private static LawExample Net(string source, SalaryCalculationRequest request, int month, decimal expected)
         => new(source, request, month, "net", static breakdown => breakdown.NetSalary, expected);

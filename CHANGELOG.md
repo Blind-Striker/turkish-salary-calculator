@@ -26,5 +26,5 @@ Nothing has been published yet. This is what the first release contains.
 - AGI: 85 % for a spouse without income and three children, and from October 2016 the additional AGI up to the net minimum wage.
 - Law 4691 until January 2021: the wage for R&D days is free of tax for the employee.
 - Law 5746 until February 2016: 90 % for a doctorate, 80 % for everybody else.
-- 17103 and 27103 exist only from January 2018 to May 2024, and domestic work needs ten days a month. Anything else is refused.
+- 17103 and 27103 exist only from January 2018 to December 2022 and not for pensioners, and domestic work needs ten days a month. Anything else is refused.
 - Total cost to gross and net to gross work for months with few worked days.

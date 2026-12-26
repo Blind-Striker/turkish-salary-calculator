@@ -38,6 +38,11 @@ internal sealed class RequestValidator(IYearParameterProvider yearProvider, ICal
             return Result.Failure(issues);
         }
 
+        if (request.IsPensioner && employeeType.IsHiringIncentive)
+        {
+            issues.Add(Error.ValidationWarning(ErrorCode.IncentiveNotApplicable, "The incentive will be ignored because the state does not support a working pensioner with it."));
+        }
+
         CheckUnusedSettings(request, CapabilityPolicy.Resolve(employeeType, year, request.IsPensioner, request.Mode), issues);
 
         return issues.Count > 0 ? Result.Success(issues) : Result.Success();

@@ -82,7 +82,7 @@
     },
     {
       "id": 2,
-      "text": "Doktoralı veya Temel Bilimler Yüksek Lisanslı",
+      "text": "Doktoralı",
       "exemptionRate": 0.95,
       "exemptionRateBeforeMarch2016": 0.9
     },
@@ -90,6 +90,12 @@
       "id": 3,
       "text": "Yüksek Lisanslı veya Temel Bilimleri Lisanslı",
       "exemptionRate": 0.9,
+      "exemptionRateBeforeMarch2016": 0.8
+    },
+    {
+      "id": 4,
+      "text": "Temel Bilimler Yüksek Lisanslı",
+      "exemptionRate": 0.95,
       "exemptionRateBeforeMarch2016": 0.8
     }
   ],
@@ -258,7 +264,7 @@
       "order": 6,
       "show": true,
       "firstMonth": 201801,
-      "lastMonth": 202405,
+      "lastMonth": 202212,
       "minWorkedDays": 0,
       "SGKApplicable": true,
       "SGKMinWageBasedExemption": true,
@@ -285,7 +291,7 @@
       "order": 7,
       "show": true,
       "firstMonth": 201801,
-      "lastMonth": 202405,
+      "lastMonth": 202212,
       "minWorkedDays": 0,
       "SGKApplicable": true,
       "SGKMinWageBasedExemption": false,

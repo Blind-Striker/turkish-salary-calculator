@@ -16,7 +16,7 @@ public sealed class SalaryCalculationRequestTests
         // Arrange
         var months = MonthlyInput.Uniform(50_000m);
         var agi = new AgiSettings(SpouseStatus.SpouseNotWorking, 2);
-        var rnd = new RnDSettings(EducationTypeId.DoctorateOrFundamentalSciencesMasters);
+        var rnd = new RnDSettings(EducationTypeId.Doctorate);
 
         // Act
         var request = new SalaryCalculationRequest(
@@ -317,7 +317,7 @@ public sealed class SalaryCalculationRequestTests
     public async Task WithRnD_Should_SetRnDSettings()
     {
         // Arrange
-        var rnd = new RnDSettings(EducationTypeId.DoctorateOrFundamentalSciencesMasters);
+        var rnd = new RnDSettings(EducationTypeId.Doctorate);
 
         // Act
         var request = SalaryCalculationRequest.For(2025)
@@ -329,7 +329,7 @@ public sealed class SalaryCalculationRequestTests
 
         // Assert
         await Assert.That(request.RnD).IsNotNull();
-        await Assert.That(request.RnD!.Education).IsEqualTo(EducationTypeId.DoctorateOrFundamentalSciencesMasters);
+        await Assert.That(request.RnD!.Education).IsEqualTo(EducationTypeId.Doctorate);
     }
 
     // ═══════════════════════════════════════════════════════════════

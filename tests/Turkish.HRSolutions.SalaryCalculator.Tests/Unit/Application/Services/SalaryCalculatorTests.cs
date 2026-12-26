@@ -93,16 +93,16 @@ public sealed class SalaryCalculatorTests
     [Test]
     public async Task Calculate_Should_LimitIncentive17103_By_TheRatesOfTheMonth()
     {
-        // 20,002.50 / (14 % + 1 % + 20.5 % + 2 %) = 53,340 is the exempt base, and the employer pays 20.5 % on it.
+        // 5,004 / (14 % + 1 % + 20.5 % + 2 %) = 13,344 is the exempt base, and the employer pays 20.5 % on it.
         var month = Calculator
             .UseGrossToNet
-            .ForYear(2024)
+            .ForYear(2022)
             .WithEmployeeType(EmployeeTypeId.Personnel17103)
-            .Calculate(MonthlyInput.FillForward((MonthsOfYear.January, 100_000m, 30, 0), (MonthsOfYear.June, 0m, 0, 0)))
+            .Calculate(30_000m)
             .Value
             .MonthlyBreakdowns[0];
 
-        await Assert.That(month.EmployerSgkExemption).IsEqualTo(10_934.70m).Within(0.01m);
+        await Assert.That(month.EmployerSgkExemption).IsEqualTo(2_735.52m).Within(0.01m);
     }
 
     [Test]

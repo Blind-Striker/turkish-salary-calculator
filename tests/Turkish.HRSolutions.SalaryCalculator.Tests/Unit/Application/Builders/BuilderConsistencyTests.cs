@@ -34,7 +34,7 @@ public sealed class BuilderConsistencyTests
         var calculator = CreateCalculator();
         var months = MonthlyInput.Uniform(50_000m);
         var agi = new AgiSettings(SpouseStatus.SpouseNotWorking, 2);
-        var rnd = new RnDSettings(EducationTypeId.DoctorateOrFundamentalSciencesMasters);
+        var rnd = new RnDSettings(EducationTypeId.Doctorate);
 
         var fromModeBuilder = calculator.UseGrossToNet
             .ForYear(2021)
@@ -44,7 +44,7 @@ public sealed class BuilderConsistencyTests
             .WithMinWageExemption(false)
             .WithEmployerDiscount(EmployerSector.Manufacturing)
             .WithAgi(a => a.SpouseNotWorking().WithChildren(2))
-            .WithRnDSettings(r => r.WithEducation(EducationTypeId.DoctorateOrFundamentalSciencesMasters))
+            .WithRnDSettings(r => r.WithEducation(EducationTypeId.Doctorate))
             .Build(months);
 
         var fromRequestBuilder = SalaryCalculationRequest.For(2021)

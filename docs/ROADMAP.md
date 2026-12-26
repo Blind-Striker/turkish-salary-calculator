@@ -18,7 +18,6 @@ What is next, what waits, and what is known to be wrong. Finished work leaves th
 
 - **R&D months in which only some days are for R&D, above the wage cap.** The texts leave room, and two public calculators read them
   differently ([calculation](architecture/calculation.md), "The R&D wage cap"). A ruling of the Revenue Administration would settle it.
-- **17103 and 27103 in 2023 and 2024.** The library knows no hiring date, so it cannot refuse a person whose 12 or 18 months are over.
 - **Pensioners from March 2023 to August 2024.** Law 7438 gave the employers of some new pensioners 5 points off the SGDP
   premium. The library has no setting for it.
 - **Custom providers are checked only roughly.** A year without a wage or a month without rates is found by the calculation

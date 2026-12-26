@@ -34,7 +34,7 @@ public class YearBenchmarks
             EmployeeTypeId.RnD5746,
             DisabilityDegreeId.Second,
             EmployerDiscount: EmployerSector.Other,
-            RnD: RnDSettings.DoctorateOrFundamentalSciencesMasters());
+            RnD: RnDSettings.Doctorate());
     }
 
     /// <summary>A standard employee.</summary>

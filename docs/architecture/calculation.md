@@ -38,9 +38,9 @@ spouse without income, 7.5 % for each of the first two children, 10 % for the th
 never more than the income tax. An unmarried employee can have supported children too.
 
 **The additional AGI, from October 2016.** When the tax brackets push the net wage of a full month below the net minimum wage of an
-unmarried employee, AGI makes up the difference (Income Tax Communiqués 294, 299 and 303). It does not when days without pay are
-the reason, and not after a month with a higher wage: the communiqué excludes unusual payments such as a premium (303, article
-14(7)), and the library sees a premium only as a higher wage. Verginet leaves this rule out.
+unmarried employee, AGI makes up the difference (Income Tax Communiqués 294, 299 and 303), but not when days without pay are the
+reason. The communiqué also leaves out a drop that a premium caused. The library takes every entered wage as the regular one and
+knows no premiums, so enter such a year without the premium. Verginet leaves the whole rule out.
 
 **R&D days of law 4691 until January 2021.** The wage for these days was free of income tax and stamp tax **for the employee**, so
 it is not in the tax base of later months either. Law 7263 (3 February 2021) turned this into the incentive below.
@@ -116,7 +116,7 @@ The flags in `calculation-constants.json` decide which rules apply. `EmployeeTyp
 | 3 | R&D (5746) | As 2, with an income tax share by education: 80, 90 or 95 % |
 | 4 | 6111 | The state pays the employer's whole SGK premium |
 | 5 | Employer | No premiums |
-| 6 | 27103 | January 2018 to May 2024 (hired until 2022, at most 18 months). The state pays premiums, and before 2022 taxes, on the minimum wage |
+| 6 | 27103 | January 2018 to December 2022. The state pays premiums, and before 2022 taxes, on the minimum wage |
 | 7 | 17103 | As 6, up to the minimum wage divided by the sum of all premium rates |
 | 8, 9 | Employer with 4691 or 5746 | No premiums; taxes of R&D days as 2 and 3 |
 | 10 | Domestic worker | At least ten days a month; under that another premium applies, and the library refuses. No income tax and no stamp tax |
@@ -131,7 +131,7 @@ On purpose, and only here:
 - a search in a month with few worked days, where the original ends too early;
 - 85 % AGI, not 80 %, for a spouse without income and three children, and the additional AGI;
 - the wage for R&D days of law 4691 until January 2021, and the education rates of law 5746 until February 2016;
-- 17103 and 27103 only from January 2018 to May 2024.
+- 17103 and 27103 only from January 2018 to December 2022, and never for a pensioner.
 
 The comparison tests give the library Angular's constants and expect the exact effect of the other exemption. Every field
 must then match to one kuruş.

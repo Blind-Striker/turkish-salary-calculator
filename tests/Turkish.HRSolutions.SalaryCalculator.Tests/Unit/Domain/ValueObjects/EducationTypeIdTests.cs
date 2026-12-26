@@ -19,7 +19,7 @@ public sealed class EducationTypeIdTests
     public async Task Doctorate_Should_Have_Value_2()
     {
         // Assert
-        await Assert.That(EducationTypeId.DoctorateOrFundamentalSciencesMasters.Value).IsEqualTo(2);
+        await Assert.That(EducationTypeId.Doctorate.Value).IsEqualTo(2);
     }
 
     [Test]
@@ -33,7 +33,7 @@ public sealed class EducationTypeIdTests
     public async Task KnownTypes_Should_Contain_All_3_Types()
     {
         // Assert
-        await Assert.That(EducationTypeId.KnownTypes).Count().IsEqualTo(3);
+        await Assert.That(EducationTypeId.KnownTypes).Count().IsEqualTo(4);
     }
 
     // ═══════════════════════════════════════════════════════════════
@@ -68,7 +68,7 @@ public sealed class EducationTypeIdTests
     public async Task ImplicitConversion_Should_Convert_To_Int()
     {
         // Act
-        int value = EducationTypeId.DoctorateOrFundamentalSciencesMasters;
+        int value = EducationTypeId.Doctorate;
 
         // Assert
         await Assert.That(value).IsEqualTo(2);
@@ -83,7 +83,7 @@ public sealed class EducationTypeIdTests
     {
         // Assert
         await Assert.That(EducationTypeId.OtherRnDPersonnel.ToString()).IsEqualTo("OtherRnDPersonnel");
-        await Assert.That(EducationTypeId.DoctorateOrFundamentalSciencesMasters.ToString()).IsEqualTo("DoctorateOrFundamentalSciencesMasters");
+        await Assert.That(EducationTypeId.Doctorate.ToString()).IsEqualTo("Doctorate");
         await Assert.That(EducationTypeId.MastersOrFundamentalSciencesBachelors.ToString()).IsEqualTo("MastersOrFundamentalSciencesBachelors");
     }
 
@@ -117,7 +117,7 @@ public sealed class EducationTypeIdTests
     {
         // Arrange
         var type1 = EducationTypeId.OtherRnDPersonnel;
-        var type2 = EducationTypeId.DoctorateOrFundamentalSciencesMasters;
+        var type2 = EducationTypeId.Doctorate;
 
         // Assert
         await Assert.That(type1).IsNotEqualTo(type2);
@@ -127,7 +127,7 @@ public sealed class EducationTypeIdTests
     public async Task GetHashCode_Should_Be_Same_For_Equal_Values()
     {
         // Arrange
-        var type1 = EducationTypeId.DoctorateOrFundamentalSciencesMasters;
+        var type1 = EducationTypeId.Doctorate;
         var type2 = EducationTypeId.FromId(2);
 
         // Assert

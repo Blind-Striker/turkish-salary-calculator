@@ -102,6 +102,9 @@ public enum ErrorCode
     /// <summary>AGI included in net applies only to a search from net to gross in a year with AGI.</summary>
     AgiIncludedInNetNotApplicable = 3008,
 
+    /// <summary>The state does not support a working pensioner with incentive 6111, 17103 or 27103.</summary>
+    IncentiveNotApplicable = 3009,
+
     // ═══════════════════════════════════════════════════════════════
     // Calculation Runtime (4000-4999)
     // ═══════════════════════════════════════════════════════════════
