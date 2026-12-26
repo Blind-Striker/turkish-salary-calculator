@@ -9,7 +9,9 @@ The test suite consists of two main categories:
 | Category | Purpose | Count | Run by Default |
 |----------|---------|-------|----------------|
 | **Unit Tests** | Test individual components in isolation | ~365 | ✅ Yes |
-| **Parity Tests** | Verify .NET matches Angular (source of truth) | ~127 | ❌ No (`[Explicit]`) |
+| **Recorded Angular outputs** | Compare every monthly field with the recorded Angular result, to one kuruş | 127 | ✅ Yes |
+| **Public calculators** | Compare with results taken from verginet.net and muhasebenews.com on 2026-12-26 | 103 | ✅ Yes |
+| **Live parity Tests** | Run the Angular calculator itself; needs Bun and the submodule | 127 | ❌ No (`[Explicit]`) |
 
 ## Test Framework
 
@@ -70,6 +72,18 @@ dotnet test
 # Or using dotnet run for more options
 dotnet run --project tests/Turkish.HRSolutions.SalaryCalculator.Tests
 ```
+
+### Reference data
+
+`Parity/angular-outputs.jsonl` holds the input and output of every Angular scenario. After an update of
+`external/maas-hesaplama`, record it again and read the diff before you commit it:
+
+```bash
+dotnet run --project tests/Turkish.HRSolutions.SalaryCalculator.Tests -- --treenode-filter "/*/*/AngularParityTests/Record*"
+```
+
+`Reference/calculator-references.tsv` holds the results of two public calculators. The differences that are known
+and not corrected yet are listed in `ReferenceCalculatorTests.IsKnownDifference`.
 
 ### Parity Tests (Explicit)
 
