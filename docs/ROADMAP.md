@@ -10,8 +10,7 @@ What is next, what waits, and what is known to be wrong. Finished work leaves th
    The income tax brackets and the disability deductions are not published yet. The amounts for 2026 came out on
    31 December 2025, so expect them around New Year. Then follow
    [A new year](architecture/calculation.md#a-new-year). Until then the library refuses 2027 instead of guessing.
-2. **First release**, `0.1.0`, on nuget.org with Trusted Publishing.
-3. **What a real payroll also has**, decided by the maintainer on 26 December 2026. The first two come before the web interface,
+2. **What a real payroll also has**, decided by the maintainer on 26 December 2026. The first two come before the web interface,
    the third with it. Each starts with the checks of [Claims about the law](engineering/workflow.md#claims-about-the-law); so far
    only a web search was made.
    - **The tax base of an earlier employer.** One input: the income tax base that an employee brings along after a change of job.
@@ -20,7 +19,7 @@ What is next, what waits, and what is known to be wrong. Finished work leaves th
      next two months (Law 5510, article 80). muhasebenews.com calculates it. Until then a bonus can be added to the gross wage of
      its month, which is right as long as the month stays below the ceiling.
    - **Meal and transport allowances and private insurance premiums**, each with its limits.
-4. **A web interface** that shows the API: the Angular original, or Blazor. After the first release.
+3. **A web interface** that shows the API: the Angular original, or Blazor.
 
 ## Open questions
 
@@ -46,7 +45,7 @@ What is next, what waits, and what is known to be wrong. Finished work leaves th
 - **Pensioners from March 2023 to August 2024.** Law 7438 gave the employers of some new pensioners 5 points off the SGDP
   premium. The library has no setting for it.
 - **Bonuses, a tax base from an earlier employer, meal and transport allowances and private insurance** are not modelled; see
-  point 3 above. Two employers at the same time are not modelled either, and are not planned.
+  point 2 above. Two employers at the same time are not modelled either, and are not planned.
 - **A person hired during the year:** the exemption restarts at zero (Communiqué 319, example 15). A month without wage
   gives that result here; a move from one employer to another inside one month does not.
 

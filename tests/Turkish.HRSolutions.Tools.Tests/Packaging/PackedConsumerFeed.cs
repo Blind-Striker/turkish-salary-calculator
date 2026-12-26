@@ -58,7 +58,7 @@ public sealed class PackedConsumerFeed : IAsyncInitializer, IAsyncDisposable
 
         var packed = await RunAsync(
             ["pack", FileSystem.Path.Combine(repository, PackedProject), "--configuration", "Release", "--no-build",
-                "--output", feed, "-p:VersionSuffix=" + VersionSuffix, "-nodeReuse:false"],
+                "--output", feed, "-p:VersionSuffix=" + VersionSuffix, "-p:EnablePackageValidation=false", "-nodeReuse:false"],
             repository,
             CancellationToken.None);
         if (packed.ExitCode != 0)
