@@ -235,7 +235,13 @@ internal static class PayrollConstantsValidator
                 count += string.Equals(option.Type, type, StringComparison.Ordinal) && option.Covers(children) ? 1 : 0;
             }
 
-            faults.Require(count == 1, new ParameterPlace("AGI_OPTIONS"), $"must have one entry of the type {type} for {children.ToString(CultureInfo.InvariantCulture)} children", count);
+            if (count != 1)
+            {
+                faults.Add(
+                    new ParameterPlace("AGI_OPTIONS"),
+                    string.Create(CultureInfo.InvariantCulture, $"must have one entry of the type {type} for {children} children"),
+                    count.ToString(CultureInfo.InvariantCulture));
+            }
         }
     }
 
