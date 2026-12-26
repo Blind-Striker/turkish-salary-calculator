@@ -53,6 +53,7 @@ public sealed class CalculationTests
     [Arguments(typeof(Calculation<NetToGross>), typeof(Calculation<NetToGross>))]
     [Arguments(typeof(SalaryCalculatorExtensions), typeof(Calculation<NetToGross>))]
     [Arguments(typeof(MonthPlan), typeof(MonthPlan))]
+    [Arguments(typeof(SalaryCalculationRequestBuilder), typeof(SalaryCalculationRequestBuilder))]
     public async Task Every_Step_Should_Be_Marked_As_Pure(Type type, Type next)
     {
         ArgumentNullException.ThrowIfNull(type);

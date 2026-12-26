@@ -14,8 +14,7 @@ public sealed class BuilderConsistencyTests
             .ForYear(2024)
             .Build(months);
 
-        var fromRequestBuilder = SalaryCalculationRequest.For(2024)
-            .WithMode(CalculationMode.GrossToNet)
+        var fromRequestBuilder = SalaryCalculationRequest.For(2024, CalculationMode.GrossToNet)
             .WithMonths(months)
             .Build();
 
@@ -41,8 +40,7 @@ public sealed class BuilderConsistencyTests
             .WithEducation(EducationTypeId.Doctorate)
             .Build(months);
 
-        var fromRequestBuilder = SalaryCalculationRequest.For(2021)
-            .WithMode(CalculationMode.GrossToNet)
+        var fromRequestBuilder = SalaryCalculationRequest.For(2021, CalculationMode.GrossToNet)
             .WithMonths(months)
             .WithEmployeeType(EmployeeTypeId.RnD5746)
             .WithDisability(DisabilityDegreeId.First)
@@ -66,8 +64,7 @@ public sealed class BuilderConsistencyTests
             .ForYear(2024)
             .Build(months);
 
-        var fromRequestBuilder = SalaryCalculationRequest.For(2024)
-            .WithMode(CalculationMode.NetToGross)
+        var fromRequestBuilder = SalaryCalculationRequest.For(2024, CalculationMode.NetToGross)
             .WithMonths(months)
             .Build();
 
@@ -85,8 +82,7 @@ public sealed class BuilderConsistencyTests
             .WithAgiIncludedInNet()
             .Build(months);
 
-        var fromRequestBuilder = SalaryCalculationRequest.For(2021)
-            .WithMode(CalculationMode.NetToGross)
+        var fromRequestBuilder = SalaryCalculationRequest.For(2021, CalculationMode.NetToGross)
             .WithMonths(months)
             .WithAgiIncludedInNet()
             .Build();
@@ -104,8 +100,7 @@ public sealed class BuilderConsistencyTests
             .ForYear(2024)
             .Build(months);
 
-        var fromRequestBuilder = SalaryCalculationRequest.For(2024)
-            .WithMode(CalculationMode.TotalToGross)
+        var fromRequestBuilder = SalaryCalculationRequest.For(2024, CalculationMode.TotalToGross)
             .WithMonths(months)
             .Build();
 
@@ -122,8 +117,7 @@ public sealed class BuilderConsistencyTests
             .ForYear(2024)
             .Calculate(months);
 
-        var request = SalaryCalculationRequest.For(2024)
-            .WithMode(CalculationMode.GrossToNet)
+        var request = SalaryCalculationRequest.For(2024, CalculationMode.GrossToNet)
             .WithMonths(months)
             .Build();
         var resultB = calculator.Calculate(request);
@@ -145,8 +139,7 @@ public sealed class BuilderConsistencyTests
             .ForYear(2024)
             .Calculate(months);
 
-        var request = SalaryCalculationRequest.For(2024)
-            .WithMode(CalculationMode.NetToGross)
+        var request = SalaryCalculationRequest.For(2024, CalculationMode.NetToGross)
             .WithMonths(months)
             .Build();
         var resultB = calculator.Calculate(request);
@@ -168,8 +161,7 @@ public sealed class BuilderConsistencyTests
             .ForYear(2024)
             .Calculate(months);
 
-        var request = SalaryCalculationRequest.For(2024)
-            .WithMode(CalculationMode.TotalToGross)
+        var request = SalaryCalculationRequest.For(2024, CalculationMode.TotalToGross)
             .WithMonths(months)
             .Build();
         var resultB = calculator.Calculate(request);
@@ -195,8 +187,7 @@ public sealed class BuilderConsistencyTests
             .WithEducation(EducationTypeId.MastersOrFundamentalSciencesBachelors)
             .Calculate(months);
 
-        var request = SalaryCalculationRequest.For(2024)
-            .WithMode(CalculationMode.GrossToNet)
+        var request = SalaryCalculationRequest.For(2024, CalculationMode.GrossToNet)
             .WithMonths(months)
             .WithEmployeeType(EmployeeTypeId.Teknokent4691)
             .WithDisability(DisabilityDegreeId.Second)

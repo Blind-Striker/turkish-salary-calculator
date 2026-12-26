@@ -14,14 +14,12 @@ namespace Turkish.HRSolutions.SalaryCalculator;
 /// <b>Usage via fluent builder:</b>
 /// <code>
 /// // Gross to Net
-/// var request = SalaryCalculationRequest.For(2024)
-///     .WithMode(CalculationMode.GrossToNet)
+/// var request = SalaryCalculationRequest.For(2024, CalculationMode.GrossToNet)
 ///     .WithMonths(MonthlyInput.Uniform(50000m))
 ///     .Build();
 ///
 /// // Net to Gross with AGI included
-/// var request = SalaryCalculationRequest.For(2021)
-///     .WithMode(CalculationMode.NetToGross)
+/// var request = SalaryCalculationRequest.For(2021, CalculationMode.NetToGross)
 ///     .WithMonths(MonthlyInput.Uniform(5000m))
 ///     .WithAgi(AgiSettings.MarriedSpouseNotWorking(numberOfChildren: 2))
 ///     .WithAgiIncludedInNet()
@@ -96,11 +94,12 @@ public sealed record SalaryCalculationRequest(
         : Disability;
 
     /// <summary>
-    /// Starts building a salary calculation request for the specified year.
+    /// Starts building a salary calculation request for the specified year and direction.
     /// </summary>
     /// <param name="year">The calculation year.</param>
+    /// <param name="mode">What the entered salary means.</param>
     /// <returns>A builder to configure the request.</returns>
-    public static SalaryCalculationRequestBuilder For(int year) => new(year);
+    public static SalaryCalculationRequestBuilder For(int year, CalculationMode mode) => new(year, mode);
 
     /// <summary>
     /// Copies the months unless nobody can change them. A null list stays null, so that the calculation can answer with an error.

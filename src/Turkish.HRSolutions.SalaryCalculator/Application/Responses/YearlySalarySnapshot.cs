@@ -37,6 +37,15 @@ public sealed record YearlySalarySnapshot
     /// </summary>
     public required IReadOnlyList<MonthlyBreakdown> MonthlyBreakdowns { get; init; }
 
+    /// <summary>
+    /// The breakdown of one month, for example <c>snapshot[MonthsOfYear.March]</c>.
+    /// </summary>
+    /// <param name="month">The month.</param>
+    /// <exception cref="ArgumentOutOfRangeException">Thrown when the month is not set.</exception>
+    public MonthlyBreakdown this[MonthsOfYear month] => month.IsDefault
+        ? throw new ArgumentOutOfRangeException(nameof(month), "The month is not set.")
+        : MonthlyBreakdowns[month.Number - 1];
+
     // ═══════════════════════════════════════════════════════════════
     // Work Days (Total & Average)
     // ═══════════════════════════════════════════════════════════════

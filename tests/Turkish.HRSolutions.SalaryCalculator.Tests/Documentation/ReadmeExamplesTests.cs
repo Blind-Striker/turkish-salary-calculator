@@ -69,8 +69,8 @@ public sealed partial class ReadmeExamplesTests
         var calculator = SalaryCalculatorBuilder.Create();
         var result = calculator.UseGrossToNet.ForYear(2026).Calculate(60_000m);
 
-        var january = result.Value.MonthlyBreakdowns[0];
-        var december = result.Value.MonthlyBreakdowns[11];
+        var january = result.Value[MonthsOfYear.January];
+        var december = result.Value[MonthsOfYear.December];
         // end
 
         await Assert.That(january.EmployeeSgkDeduction + january.EmployeeUnemploymentInsuranceDeduction).IsEqualTo(9_000.00m).Within(0.005m);

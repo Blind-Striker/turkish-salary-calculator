@@ -737,6 +737,11 @@ dotnet_diagnostic.CA1000.severity = none
 dotnet_diagnostic.CA1024.severity = none
 dotnet_diagnostic.CA2225.severity = none
 
+# CA1043 wants a number or a text as the argument of an indexer. A month is the key of a year here, and a number would not say
+# whether January is 0 or 1. Winner: the indexer by MonthsOfYear; CA1043 remains enabled for every other file.
+[src/Turkish.HRSolutions.SalaryCalculator/Application/Responses/YearlySalarySnapshot.cs]
+dotnet_diagnostic.CA1043.severity = none
+
 # Every public type of the library stands in one namespace, so that one using finds the whole API and moving a file breaks no
 # caller. Winner: the namespace test (NamespacePolicyTests), which also holds internal types to the namespace of their folder;
 # IDE0130 remains enabled for every other project.

@@ -27,6 +27,18 @@ public sealed class YearlySalarySnapshotTests
     ];
 
     [Test]
+    public async Task Indexer_Should_Give_The_Month_By_Its_Name()
+    {
+        await Assert.That(PartialYear[MonthsOfYear.March]).IsSameReferenceAs(PartialYear.MonthlyBreakdowns[2]);
+    }
+
+    [Test]
+    public async Task Indexer_Should_Refuse_A_Month_That_Is_Not_Set()
+    {
+        await Assert.That(() => PartialYear[default]).Throws<ArgumentOutOfRangeException>();
+    }
+
+    [Test]
     [MethodDataSource(nameof(Totals))]
     [DisplayName("Total: $name")]
     public async Task Total_Should_Be_The_Sum_Of_The_Months(

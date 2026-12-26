@@ -118,7 +118,7 @@ public sealed class SalaryCalculationRequestTests
     public async Task For_Should_CreateBuilder_With_Year()
     {
         // Arrange & Act
-        var request = SalaryCalculationRequest.For(2025)
+        var request = SalaryCalculationRequest.For(2025, CalculationMode.GrossToNet)
             .WithMonths(MonthlyInput.Uniform(50_000m))
             .Build();
 
@@ -127,22 +127,10 @@ public sealed class SalaryCalculationRequestTests
     }
 
     [Test]
-    public async Task Builder_Should_DefaultMode_To_GrossToNet()
-    {
-        // Arrange & Act
-        var request = SalaryCalculationRequest.For(2025)
-            .WithMonths(MonthlyInput.Uniform(50_000m))
-            .Build();
-
-        // Assert
-        await Assert.That(request.Mode).IsEqualTo(CalculationMode.GrossToNet);
-    }
-
-    [Test]
     public async Task Build_Should_ThrowInvalidOperation_When_MonthsNotSpecified()
     {
         // Arrange
-        var builder = SalaryCalculationRequest.For(2025);
+        var builder = SalaryCalculationRequest.For(2025, CalculationMode.GrossToNet);
 
         // Act & Assert
         await Assert.That(builder.Build)
@@ -154,7 +142,7 @@ public sealed class SalaryCalculationRequestTests
     public async Task Build_Should_ThrowInvalidOperation_When_MonthsEmpty()
     {
         // Arrange
-        var builder = SalaryCalculationRequest.For(2025)
+        var builder = SalaryCalculationRequest.For(2025, CalculationMode.GrossToNet)
             .WithMonths([]);
 
         // Act & Assert
@@ -164,18 +152,17 @@ public sealed class SalaryCalculationRequestTests
     }
 
     // ═══════════════════════════════════════════════════════════════
-    // Builder Tests - Mode Setting
+    // Builder Tests - Direction
     // ═══════════════════════════════════════════════════════════════
 
     [Test]
     [Arguments(CalculationMode.GrossToNet)]
     [Arguments(CalculationMode.NetToGross)]
     [Arguments(CalculationMode.TotalToGross)]
-    public async Task WithMode_Should_SetMode(CalculationMode mode)
+    public async Task For_Should_Carry_The_Direction(CalculationMode mode)
     {
         // Arrange & Act
-        var request = SalaryCalculationRequest.For(2025)
-            .WithMode(mode)
+        var request = SalaryCalculationRequest.For(2025, mode)
             .WithMonths(MonthlyInput.Uniform(50_000m))
             .Build();
 
@@ -191,7 +178,7 @@ public sealed class SalaryCalculationRequestTests
     public async Task WithEmployeeType_Should_SetEmployeeType()
     {
         // Arrange & Act
-        var request = SalaryCalculationRequest.For(2025)
+        var request = SalaryCalculationRequest.For(2025, CalculationMode.GrossToNet)
             .WithMonths(MonthlyInput.Uniform(50_000m))
             .WithEmployeeType(EmployeeTypeId.Teknokent4691)
             .Build();
@@ -204,7 +191,7 @@ public sealed class SalaryCalculationRequestTests
     public async Task WithDisability_Should_SetDisability()
     {
         // Arrange & Act
-        var request = SalaryCalculationRequest.For(2025)
+        var request = SalaryCalculationRequest.For(2025, CalculationMode.GrossToNet)
             .WithMonths(MonthlyInput.Uniform(50_000m))
             .WithDisability(DisabilityDegreeId.Second)
             .Build();
@@ -217,7 +204,7 @@ public sealed class SalaryCalculationRequestTests
     public async Task AsPensioner_Should_SetIsPensionerTrue_By_Default()
     {
         // Arrange & Act
-        var request = SalaryCalculationRequest.For(2025)
+        var request = SalaryCalculationRequest.For(2025, CalculationMode.GrossToNet)
             .WithMonths(MonthlyInput.Uniform(50_000m))
             .AsPensioner()
             .Build();
@@ -230,7 +217,7 @@ public sealed class SalaryCalculationRequestTests
     public async Task AsPensioner_Should_SetIsPensionerFalse_When_Specified()
     {
         // Arrange & Act
-        var request = SalaryCalculationRequest.For(2025)
+        var request = SalaryCalculationRequest.For(2025, CalculationMode.GrossToNet)
             .WithMonths(MonthlyInput.Uniform(50_000m))
             .AsPensioner(false)
             .Build();
@@ -247,7 +234,7 @@ public sealed class SalaryCalculationRequestTests
     public async Task WithMinWageExemption_Should_SetApplyMinWageExemption()
     {
         // Arrange & Act
-        var request = SalaryCalculationRequest.For(2025)
+        var request = SalaryCalculationRequest.For(2025, CalculationMode.GrossToNet)
             .WithMonths(MonthlyInput.Uniform(50_000m))
             .WithMinWageExemption(false)
             .Build();
@@ -260,7 +247,7 @@ public sealed class SalaryCalculationRequestTests
     public async Task WithEmployerDiscount_Should_SetTheSector()
     {
         // Arrange & Act
-        var request = SalaryCalculationRequest.For(2025)
+        var request = SalaryCalculationRequest.For(2025, CalculationMode.GrossToNet)
             .WithMonths(MonthlyInput.Uniform(50_000m))
             .WithEmployerDiscount(EmployerSector.Manufacturing)
             .Build();
@@ -273,7 +260,7 @@ public sealed class SalaryCalculationRequestTests
     public async Task WithEmployerDiscount_Should_LeaveOutTheDiscount_When_SectorIsNull()
     {
         // Arrange & Act
-        var request = SalaryCalculationRequest.For(2025)
+        var request = SalaryCalculationRequest.For(2025, CalculationMode.GrossToNet)
             .WithMonths(MonthlyInput.Uniform(50_000m))
             .WithEmployerDiscount(null)
             .Build();
@@ -293,8 +280,7 @@ public sealed class SalaryCalculationRequestTests
         var agi = new AgiSettings(SpouseStatus.SpouseNotWorking, 3);
 
         // Act
-        var request = SalaryCalculationRequest.For(2021) // Pre-2022 year
-            .WithMode(CalculationMode.GrossToNet)
+        var request = SalaryCalculationRequest.For(2021, CalculationMode.GrossToNet) // Pre-2022 year
             .WithMonths(MonthlyInput.Uniform(30_000m))
             .WithAgi(agi)
             .Build();
@@ -316,8 +302,7 @@ public sealed class SalaryCalculationRequestTests
         var rnd = new RnDSettings(EducationTypeId.Doctorate);
 
         // Act
-        var request = SalaryCalculationRequest.For(2025)
-            .WithMode(CalculationMode.GrossToNet)
+        var request = SalaryCalculationRequest.For(2025, CalculationMode.GrossToNet)
             .WithMonths(MonthlyInput.Uniform(80_000m))
             .WithEmployeeType(EmployeeTypeId.RnD5746)
             .WithRnD(rnd)
@@ -336,8 +321,7 @@ public sealed class SalaryCalculationRequestTests
     public async Task WithAgiIncludedInNet_Should_SetIsAgiIncludedInNetTrue_By_Default()
     {
         // Arrange & Act
-        var request = SalaryCalculationRequest.For(2021)
-            .WithMode(CalculationMode.NetToGross)
+        var request = SalaryCalculationRequest.For(2021, CalculationMode.NetToGross)
             .WithMonths(MonthlyInput.Uniform(25_000m))
             .WithAgiIncludedInNet()
             .Build();
@@ -350,8 +334,7 @@ public sealed class SalaryCalculationRequestTests
     public async Task WithAgiIncludedInNet_Should_SetIsAgiIncludedInNetFalse_When_Specified()
     {
         // Arrange & Act
-        var request = SalaryCalculationRequest.For(2021)
-            .WithMode(CalculationMode.NetToGross)
+        var request = SalaryCalculationRequest.For(2021, CalculationMode.NetToGross)
             .WithMonths(MonthlyInput.Uniform(25_000m))
             .WithAgiIncludedInNet(false)
             .Build();
@@ -372,8 +355,7 @@ public sealed class SalaryCalculationRequestTests
         var rnd = new RnDSettings(EducationTypeId.MastersOrFundamentalSciencesBachelors);
 
         // Act
-        var request = SalaryCalculationRequest.For(2021)
-            .WithMode(CalculationMode.NetToGross)
+        var request = SalaryCalculationRequest.For(2021, CalculationMode.NetToGross)
             .WithMonths(MonthlyInput.Uniform(40_000m))
             .WithEmployeeType(EmployeeTypeId.RnD5746)
             .WithDisability(DisabilityDegreeId.Third)
@@ -402,15 +384,15 @@ public sealed class SalaryCalculationRequestTests
     [Test]
     public async Task Builder_Should_AllowOverridingPreviousValues()
     {
-        // Arrange & Act - Set mode twice, last one wins
-        var request = SalaryCalculationRequest.For(2025)
-            .WithMode(CalculationMode.GrossToNet)
-            .WithMode(CalculationMode.TotalToGross)
+        // Arrange & Act - Set the employee type twice, last one wins
+        var request = SalaryCalculationRequest.For(2025, CalculationMode.GrossToNet)
+            .WithEmployeeType(EmployeeTypeId.Teknokent4691)
+            .WithEmployeeType(EmployeeTypeId.RnD5746)
             .WithMonths(MonthlyInput.Uniform(50_000m))
             .Build();
 
         // Assert
-        await Assert.That(request.Mode).IsEqualTo(CalculationMode.TotalToGross);
+        await Assert.That(request.EmployeeType).IsEqualTo(EmployeeTypeId.RnD5746);
     }
 
     // ═══════════════════════════════════════════════════════════════
@@ -446,8 +428,7 @@ public sealed class SalaryCalculationRequestTests
     public async Task Record_Should_SupportWith_Expression()
     {
         // Arrange
-        var original = SalaryCalculationRequest.For(2025)
-            .WithMode(CalculationMode.GrossToNet)
+        var original = SalaryCalculationRequest.For(2025, CalculationMode.GrossToNet)
             .WithMonths(MonthlyInput.Uniform(50_000m))
             .Build();
 

@@ -75,7 +75,7 @@ public sealed class MonthPlanTests
         var plan = MonthPlan.All(60_000m, rndDays: 25).Only(MonthsOfYear.March, workedDays: 20);
 
         var fluent = Calculator.UseGrossToNet.ForYear(2026).WithEmployeeType(EmployeeTypeId.RnD5746).Calculate(plan);
-        var built = Calculator.Calculate(SalaryCalculationRequest.For(2026).WithEmployeeType(EmployeeTypeId.RnD5746).WithMonths(plan).Build());
+        var built = Calculator.Calculate(SalaryCalculationRequest.For(2026, CalculationMode.GrossToNet).WithEmployeeType(EmployeeTypeId.RnD5746).WithMonths(plan).Build());
 
         await Assert.That(fluent.Errors.Select(error => error.Code)).IsEquivalentTo([ErrorCode.RnDDaysExceedWorkedDays], CollectionOrdering.Matching);
         await Assert.That(built.Errors.Select(error => error.Code)).IsEquivalentTo([ErrorCode.RnDDaysExceedWorkedDays], CollectionOrdering.Matching);
@@ -85,7 +85,7 @@ public sealed class MonthPlanTests
     public async Task A_Month_That_Is_Not_Set_Should_Be_An_Error_Beside_The_Others()
     {
         var plan = MonthPlan.All(60_000m).From(default, 75_000m);
-        var request = SalaryCalculationRequest.For(1999).WithMonths(plan).Build();
+        var request = SalaryCalculationRequest.For(1999, CalculationMode.GrossToNet).WithMonths(plan).Build();
 
         var fluent = Calculator.UseGrossToNet.ForYear(1999).Calculate(plan);
         var built = Calculator.Calculate(request);

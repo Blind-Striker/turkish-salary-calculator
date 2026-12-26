@@ -25,8 +25,8 @@ using Turkish.HRSolutions.SalaryCalculator;
 var calculator = SalaryCalculatorBuilder.Create();
 var result = calculator.UseGrossToNet.ForYear(2026).Calculate(60_000m);
 
-var january = result.Value.MonthlyBreakdowns[0];
-var december = result.Value.MonthlyBreakdowns[11];
+var january = result.Value[MonthsOfYear.January];
+var december = result.Value[MonthsOfYear.December];
 ```
 
 The same gross wage gives another net wage later in the year, because the income tax brackets apply to the sum since January:
