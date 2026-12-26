@@ -22,6 +22,20 @@ What is next, what waits, and what is known to be wrong. Finished work leaves th
    - **Meal and transport allowances and private insurance premiums**, each with its limits.
 4. **A web interface** that shows the API: the Angular original, or Blazor. After the first release.
 
+## Open questions
+
+- **Where the project lives.** The repository and the package belong to the maintainer's own accounts, `Blind-Striker` on GitHub and
+  `DenizIrgin` on nuget.org. An organization of its own on both sites pays off once more than the library stands here: the web
+  interface, a command line tool, or other packages around Turkish payroll. Decide it before the second package is published.
+  The move itself needs no help from NuGet: an owner adds the organization as an owner of the package
+  ([package owners](https://learn.microsoft.com/nuget/nuget-org/publish-a-package#manage-package-owners-on-nugetorg)). Trusted
+  Publishing is tied to one owner and one repository, so both moves need a new policy and a new value of
+  `NUGET_TRUSTED_PUBLISHING_USER`.
+- **Reserving the package name.** The id is taken with the first release. The prefix `Turkish.HRSolutions.*` is reserved by a mail
+  from the maintainer to account@nuget.org; then nobody else can publish under it, and the package gets the check mark. NuGet asks
+  whether the prefix [clearly identifies its owner](https://learn.microsoft.com/nuget/nuget-org/id-prefix-reservation#id-prefix-reservation-criteria).
+  An organization of that name would answer it better than a personal account, so the question above comes first.
+
 ## Known gaps
 
 - **Test names.** Most of them join words after `Should` (`StartAtTheFirstBracket`); the rule asks for
