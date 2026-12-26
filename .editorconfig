@@ -720,34 +720,30 @@ dotnet_diagnostic.VSTHRD111.severity = none
 # =============================================================================
 # SECTION 16: ARBITRATION
 # =============================================================================
-# Each entry names the files, the reason and the contract that wins. The rule stays on everywhere else.
+# Placed after every global C# diagnostic section so a file-scoped glob never narrows a later section.
+# Each entry names the files, the reason and the contract that wins.
 
 # CA1716 flags Error as a Visual Basic keyword; Visual Basic callers write [Error], C# and F# callers are unaffected.
-# Winner: the name that the Result pattern is known by.
+# Winner: the name that the Result pattern is known by; CA1716 remains enabled for every other file.
 [src/Turkish.HRSolutions.SalaryCalculator/Common/Results/Error.cs]
 dotnet_diagnostic.CA1716.severity = none
 
 # Result<T>.Success(value) and Result<T>.Failure(error) name the value type on purpose, because a failure has no value to
 # infer it from (CA1000). GetValueOrThrow can throw, so it is not a property (CA1024). An Error[] converts implicitly so
-# that a method can return its error list; FromErrors is the named alternate (CA2225). Winner: the Result contract.
+# that a method can return its error list; FromErrors is the named alternate (CA2225). Winner: the Result contract;
+# the three rules remain enabled for every other file.
 [src/Turkish.HRSolutions.SalaryCalculator/Common/Results/Result.cs]
 dotnet_diagnostic.CA1000.severity = none
 dotnet_diagnostic.CA1024.severity = none
 dotnet_diagnostic.CA2225.severity = none
 
 # The service defaults extend the host builder, so they live in its namespace, as in every Aspire template.
-# Winner: no extra using for the application.
+# Winner: the namespace of the type it extends, so that an application needs no extra using; IDE0130 remains enabled for every
+# other file.
 [playground/Turkish.HRSolutions.ServiceDefaults/ServiceConfigurationExtensions.cs]
-dotnet_style_namespace_match_folder = false
 dotnet_diagnostic.IDE0130.severity = none
 
 # The SDK synthesizes the type Program in the file-based tool entry, and the file name is the tool's name (MA0048).
-# Winner: the entry contract.
+# Winner: the entry contract; the rule stays error for every other file.
 [tools/salary-tool.cs]
 dotnet_diagnostic.MA0048.severity = none
-
-# The playground and the sandbox show the library to readers; ConfigureAwait on every line would hide it.
-[{playground,sandbox}/**.cs]
-dotnet_diagnostic.CA2007.severity = none
-dotnet_diagnostic.MA0004.severity = none
-dotnet_diagnostic.VSTHRD111.severity = none

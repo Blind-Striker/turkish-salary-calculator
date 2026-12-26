@@ -16,7 +16,7 @@ public sealed class YearParameterProvider : IYearParameterProvider
 
     private YearParameterProvider(IParameterSource source)
     {
-        _file = new Lazy<Result<YearParameters>>(() => JsonLoader.Load(source, SalaryCalculatorJsonContext.Default.YearParameters));
+        _file = new Lazy<Result<YearParameters>>(() => new JsonLoader(source).Load(SalaryCalculatorJsonContext.Default.YearParameters));
         _years = new Lazy<FrozenDictionary<int, YearParameter>>(
             () => (_file.Value.GetValueOrDefault()?.Parameters ?? []).ToDictionary(static year => year.Year).ToFrozenDictionary());
         _availableYears = new Lazy<IReadOnlyList<int>>(() => [.. _years.Value.Keys.Order()]);

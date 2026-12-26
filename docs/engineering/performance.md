@@ -3,7 +3,7 @@
 Date: 2026-12-26
 
 What a calculation costs, before and after each change that was about speed or memory. How to measure is in
-[Quality gates](quality-gates.md#speed-and-memory); the bytes of today are in `allocation-baseline.tsv`.
+[Quality gates](quality-gates.md#performance); the bytes of today are in `allocation-baseline.tsv`.
 
 "Standard" is the simplest employee. "Researcher" is a disabled R&D employee of law 5746 with the employer discount, the one with
 the most rules.

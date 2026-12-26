@@ -21,7 +21,7 @@ public class YearBenchmarks
     [Params(CalculationMode.GrossToNet, CalculationMode.NetToGross, CalculationMode.TotalToGross)]
     public CalculationMode Mode { get; set; }
 
-    /// <summary>Makes the requests, which are not part of the measurement.</summary>
+    /// <summary>Makes the requests, which are not part of the measurement, and refuses one that gives no result.</summary>
     [GlobalSetup]
     public void CreateRequests()
     {
@@ -34,6 +34,10 @@ public class YearBenchmarks
             DisabilityDegreeId.Second,
             EmployerDiscount: EmployerSector.Other,
             RnD: RnDSettings.Doctorate());
+
+        // A refused request would be measured as a very fast calculation.
+        Standard().GetValueOrThrow();
+        Researcher().GetValueOrThrow();
     }
 
     /// <summary>A standard employee.</summary>

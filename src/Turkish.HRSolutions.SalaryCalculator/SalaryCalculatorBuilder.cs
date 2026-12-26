@@ -37,7 +37,7 @@ public static class SalaryCalculatorBuilder
     /// <summary>The one place that checks the providers and composes the service; dependency injection uses it too.</summary>
     internal static ISalaryCalculator Create(IYearParameterProvider yearProvider, ICalculationConstantsProvider constantsProvider)
     {
-        ProviderValidator.ThrowIfInvalid(yearProvider, constantsProvider);
+        new ProviderValidator(yearProvider, constantsProvider).ThrowIfInvalid();
 
         return new SalaryCalculatorService(yearProvider, constantsProvider);
     }

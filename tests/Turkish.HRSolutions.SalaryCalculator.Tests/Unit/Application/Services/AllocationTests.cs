@@ -6,7 +6,7 @@ using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Identifiers;
 namespace Turkish.HRSolutions.SalaryCalculator.Tests.Unit.Application.Services;
 
 /// <summary>
-/// Guards ADR-0008: a calculation allocates its result and little else, also when it searches the gross wage.
+/// A calculation allocates its result and little else, also when it searches the gross wage.
 /// </summary>
 public sealed class AllocationTests
 {

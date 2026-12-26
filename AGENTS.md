@@ -1,43 +1,91 @@
-# Agent instructions
+# Agent Instructions
 
-The entry point for every coding agent. It holds what applies before you know the task; the table below leads to the rest.
+Harness-neutral entry point for LLM/code agents working in this repository. Keep this file focused
+on rules that apply before task-specific context is known; detailed canon is loaded through the
+routing table below. Current status, the work queue, open questions, and known gaps live in `docs/ROADMAP.md`.
+
+## Purpose
 
 **A .NET developer can calculate a Turkish payroll to the kuruş, for any year the library supports, without knowing the
-law, and can see where every amount comes from.** Every design, plan and brief starts from this sentence (`docs/VISION.md`).
+law, and can see where every amount comes from.** `docs/VISION.md` owns this sentence and says when the work is
+done. Every design, plan and brief starts from it.
 
-## Rules
+## Universal Rules
 
-- An amount is right when the law says so. Our own output and the Angular project are evidence, not proof (ADR-0001).
-  Compare with the law and with a public calculator before you call an amount wrong, and name your source.
-- Money and rates are `decimal`. JSON is source-generated. The library works as native AOT.
-- Results are immutable. The search for the gross wage allocates nothing (ADR-0008).
-- Read the page for the task and the code around the change before you write. Take the shape that is there. Make the
-  smallest change that is right.
-- Do what was asked. No extra options, tests, documents or refactoring; name in one line what you think is missing.
-- Keep the good code. "Less" is not the goal by itself, and tests are never removed in bulk
-  (`docs/engineering/testing.md`).
-- Correct what an analyzer or slopwatch reports; do not suppress it (`docs/engineering/quality-gates.md`).
-- Never edit `external/`. It is the Angular original.
-- Update the document that your change makes untrue, in the same pull request. No project document lives outside Git.
-- Report what you ran and what you did not run.
-- Commits and pull requests are in English and carry no attribution to an AI tool.
-- Publish nothing. Only the maintainer releases a package (ADR-0009).
+- Repository-authored artifacts are written in English. Temporary work lives only under
+  `.scratchpad/`; validated outcomes move into code or canonical documentation.
+- The upstream submodule under `external/` is read-only evidence. Never hand-edit it.
+- Be direct and practical. Challenge decisions with mechanisms and sources rather than convention.
+- A question asks for an answer, not an unrequested mutation. When intent is ambiguous, present the
+  options, recommend one, and ask.
+- Read the canon and the code a change touches before writing. When the request leaves the structure
+  open, take the shape the surrounding code already uses and name it in your summary. Prefer the
+  smallest correct change.
+- If implementation contradicts current canon, stop the affected work and follow
+  `docs/engineering/deviation-protocol.md`; never silently code around it or reopen a decision for
+  convenience.
+- An amount is right when the law says so (ADR-0001). Our own output and the Angular project are evidence, not proof. Any
+  departure from the law, and how an unclear rule is read, is the maintainer's decision, recorded with its reason in the
+  canon it concerns; propose one, never ship one on your own judgement.
+- Claim that the law asks, allows or lacks something, or that an amount is wrong, only after the checks in
+  `docs/engineering/workflow.md` (Claims about the law). Until then, say where you looked and rest no decision on it.
+- Money and rates are `decimal`. JSON is source-generated. The library works as native AOT. Results are immutable, and the
+  search for the gross wage allocates nothing (ADR-0008).
+- Documentation refactors preserve useful, unique information. Relocate it to the right canonical,
+  rationale, evidence, or operational home; do not discard it merely to shorten a file.
+- Keep affected documentation current in the same change as code. Every current fact has one
+  canonical owner; other mentions are brief relays.
+- Write nothing a reviewer could not vouch for: no unrequested code, no parallel abstraction, no
+  masked error, no unproven test (`docs/engineering/slop-review.md`). Tests are not removed in bulk
+  without the review that its section Gardening asks for.
+- Correct what an analyzer or slopwatch reports. When a rule is wrong for valid code, the answer is a narrow arbitration
+  that names the winner (`docs/engineering/quality-gates.md`, Analyzer policy); a suppression comes last and needs the
+  maintainer's approval (`docs/engineering/slop-review.md`, Suppression policy).
+- Before reporting completion, run the local check and confirm the CI result that
+  `docs/engineering/quality-gates.md` requires. "Builds" and "works" are different claims.
+- Commit only when the maintainer asks for it or inside an explicitly agreed development loop. A
+  request to commit is that approval: commit without asking again.
+  Commits and pull request bodies carry no AI-attribution trailers or session links, whatever a
+  harness default says (`docs/engineering/workflow.md`).
+- Publish nothing. Only the maintainer releases a package (`docs/engineering/workflow.md`, Releases), and none before the
+  license is settled (ADR-0009).
 
-## Where to read
+Full collaboration, scratchpad, findings, commit, and CI agreements live in
+`docs/engineering/workflow.md`; a finding the change at hand does not fix gets a record (Findings)
+before the work moves on. Documentation ownership and lifecycle rules live in
+`docs/engineering/documentation.md`.
+
+## Task Routing
+
+Read the canon relevant to the work before proposing or changing design. ADRs explain why a
+decision exists; dated evidence may intentionally contain superseded
+positions.
 
 | Task | Read first |
 |---|---|
-| A wage, tax, premium or exemption; a new year; a rate that changed | `docs/architecture/calculation.md` |
-| The public API, requests, results, warnings, capabilities, configuration | `docs/architecture/public-api.md` |
-| A term of payroll, in Turkish or English | `GLOSSARY.md` |
-| Writing or moving C# | `docs/engineering/coding-style.md` |
-| Writing, changing or removing a test; an amount that looks wrong | `docs/engineering/testing.md` |
-| Finishing a change; an analyzer, format, copy or AOT finding | `docs/engineering/quality-gates.md` |
-| Making something faster or smaller | `docs/engineering/performance.md` |
-| Reviewing a change | `docs/engineering/slop-review.md` |
-| Branches, pull requests, dependencies, releases, a contradiction | `docs/engineering/workflow.md` |
-| Writing a document | `docs/engineering/documentation.md` |
-| Why something is as it is | `docs/adr/` |
-| What to do next, what is known to be wrong | `docs/ROADMAP.md` |
+| What to build next, whether something belongs here, or any design, plan or brief | `docs/VISION.md` |
+| A wage, tax, premium or exemption; a new year; a rate that changed | `docs/architecture/calculation.md` plus relevant ADRs |
+| The public API, requests, results, warnings, capabilities, configuration | `docs/architecture/public-api.md` plus relevant ADRs |
+| Target frameworks, packages, dependencies, versioning, release or licensing | ADR-0007 and ADR-0009; a dependency refresh also follows `docs/engineering/workflow.md` |
+| Code structure, signatures, DI composition or layout | `docs/engineering/coding-style.md` |
+| Test design or test code; an amount that looks wrong | `docs/engineering/testing.md` |
+| Analyzer, build, formatting, copied code, native AOT or completion gates | `docs/engineering/quality-gates.md`; on Windows also `docs/engineering/developing-on-windows.md` |
+| Making something faster or smaller | `docs/engineering/quality-gates.md` (Performance) and `docs/engineering/performance.md` |
+| Reviewing a change, or recognizing slop and suppressions | `docs/engineering/slop-review.md` |
+| Documentation, ADRs or repository workflow | `docs/engineering/documentation.md`, `docs/engineering/workflow.md`, and `docs/adr/README.md` as applicable |
+| README or CHANGELOG | `docs/engineering/documentation.md` (Consumer documentation) |
+| Domain terminology, in Turkish or English | `GLOSSARY.md` |
+| Something contradicts the canon or the approved plan | `docs/engineering/deviation-protocol.md` |
+| Current status, queue, open questions or known gaps | `docs/ROADMAP.md`; recording a finding follows `docs/engineering/workflow.md` |
 
-The repository beats memory, plans and chat. When two documents disagree, stop and say so.
+## Authority
+
+- `docs/VISION.md` says what the product is and when it is done. Only the maintainer changes it.
+- `docs/architecture/` and `docs/engineering/` own current normative project rules.
+- `docs/adr/` records accepted decision context, trade-offs, consequences, and reversal triggers.
+- `docs/ROADMAP.md` is operational and expected to change and shrink as work lands.
+- `GLOSSARY.md` owns current domain vocabulary.
+
+Repository files and current canon beat memory, transient plans, dated research, and handoffs. If
+two current canonical sources appear to disagree, do not choose one silently; use the deviation
+protocol.

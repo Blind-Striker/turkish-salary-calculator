@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.Diagnostics;
 using System.IO.Abstractions;
 using System.Text.Json;
@@ -36,7 +37,7 @@ public sealed class AngularCalculatorClient : IAsyncInitializer, IAsyncDisposabl
     }
 
     /// <summary>
-    /// Initializes the client by verifying prerequisites and installing Bun dependencies.
+    /// Initializes the client by verifying its prerequisites. A missing one is an error that names the command to run.
     /// </summary>
     public async Task InitializeAsync()
     {
@@ -51,13 +52,11 @@ public sealed class AngularCalculatorClient : IAsyncInitializer, IAsyncDisposabl
             var repoRoot = ResolveRepoRoot(_fileSystem);
             _cliDirectory = _fileSystem.Path.Combine(repoRoot, "tests", "tools", "angular-parity-fixtures");
 
-            // Verify Angular submodule exists
-            var externalDir = _fileSystem.Path.Combine(repoRoot, "external", "maas-hesaplama");
-            if (!_fileSystem.Directory.Exists(externalDir))
+            // A submodule that was never initialized leaves an empty folder, so a file inside it is checked.
+            if (!_fileSystem.File.Exists(_fileSystem.Path.Combine(repoRoot, "external", "maas-hesaplama", "package.json")))
             {
                 throw new InvalidOperationException(
-                    "Angular submodule not found at external/maas-hesaplama. " +
-                    "Run 'git submodule update --init --recursive' first.");
+                    "The Angular project is not checked out at external/maas-hesaplama. Run once: git submodule update --init");
             }
 
             // Verify CLI tool exists
@@ -68,8 +67,7 @@ public sealed class AngularCalculatorClient : IAsyncInitializer, IAsyncDisposabl
                     "Angular calculator CLI not found at " + calculateTsPath);
             }
 
-            // Ensure dependencies are installed via Bun
-            await EnsureDependenciesAsync();
+            await RequireBunAsync();
 
             _initialized = true;
         }
@@ -160,24 +158,16 @@ public sealed class AngularCalculatorClient : IAsyncInitializer, IAsyncDisposabl
         }
     }
 
-    private async Task EnsureDependenciesAsync()
+    /// <summary>Without this, every scenario fails on its own with a message about files and permissions.</summary>
+    private static async Task RequireBunAsync()
     {
-        var nodeModulesPath = _fileSystem.Path.Combine(_cliDirectory!, "node_modules");
-        if (_fileSystem.Directory.Exists(nodeModulesPath))
+        try
         {
-            return;
+            await Cli.Wrap("bun").WithArguments("--version").ExecuteBufferedAsync();
         }
-
-        // Run bun install (reads package.json, creates node_modules/)
-        var result = await Cli.Wrap("bun")
-            .WithArguments("install")
-            .WithWorkingDirectory(_cliDirectory!)
-            .ExecuteBufferedAsync();
-
-        if (result.ExitCode != 0)
+        catch (Win32Exception exception)
         {
-            throw new InvalidOperationException(
-                "bun install failed: " + result.StandardError);
+            throw new InvalidOperationException("Bun is not on the PATH. Install it from https://bun.sh and run the live comparison again.", exception);
         }
     }
 

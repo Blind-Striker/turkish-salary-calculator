@@ -1,5 +1,6 @@
 name: Wrong amount / Yanlış tutar
 description: The library returns an amount that you do not expect
+labels: ["wrong-amount", "needs-triage"]
 body:
   - type: textarea
     id: input
@@ -32,3 +33,13 @@ body:
       label: Package version or commit
     validations:
       required: true
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before you submit
+      options:
+        - label: I searched existing issues for a duplicate
+          required: true
+        - label: I checked the known gaps in the roadmap
+          required: true

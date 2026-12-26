@@ -7,12 +7,12 @@ namespace Turkish.HRSolutions.SalaryCalculator.Application.Providers;
 /// <summary>
 /// Refuses providers that a calculation cannot work with, before the first calculation.
 /// </summary>
-internal static class ProviderValidator
+internal sealed class ProviderValidator(IYearParameterProvider yearProvider, ICalculationConstantsProvider constantsProvider)
 {
     private const int KnownEmployeeTypeCount = 10;
 
     /// <exception cref="SalaryCalculatorConfigurationException">A provider has no usable data.</exception>
-    public static void ThrowIfInvalid(IYearParameterProvider yearProvider, ICalculationConstantsProvider constantsProvider)
+    public void ThrowIfInvalid()
     {
         // Providers without data have an error of their own only when loading did not already explain why.
         List<Error> errors = [.. yearProvider.LoadErrors, .. constantsProvider.LoadErrors];
