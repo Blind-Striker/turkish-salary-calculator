@@ -21,16 +21,52 @@ A fresh clone is prepared once with `dotnet tool restore` and
 
 "It builds" and "it works" are two claims. Say which one you checked, and report a check that failed or was not run.
 
-## Analyzers
+## Analyzer policy
 
-Every warning is an error, in every project. The rules are those of opencode-sdk-dotnet.
+This section is the text of
+[opencode-sdk-dotnet](https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/72178a459b0d0f749d11633bcba3330175e075e4/docs/engineering/quality-gates.md#analyzer-policy),
+without what has no counterpart here: net472 (not yet), SourceLink and web packing details, and records of its research.
 
-1. Correct the code.
-2. When a rule and a contract really conflict, add one entry to the arbitration section of `.editorconfig`. It names the
-   file, the reason and the contract that wins. The rule stays on everywhere else.
-3. A suppression of any kind follows the suppression policy in [slop-review.md](slop-review.md#suppression-policy).
+The analyzer wall is fail-closed and final. Build owns compiler, SDK CA, third-party analyzer,
+source-generator, and build-enforceable IDE diagnostics; the warning-level style formatter owns
+Roslyn rules classified `EnforceOnBuild.Never` plus deterministic import organization. Do not
+relitigate or broadly weaken either side to make a change pass. Redundant rules are deliberate where
+their coverage differs or supplies defense in depth. When a rule misfires on valid code, use a
+narrowly scoped per-rule arbitration comment that names the winning rule or contract; never roll
+back the policy globally. `.editorconfig` contains the established pattern. A suppression of any
+kind follows the suppression policy in [slop-review.md](slop-review.md#suppression-policy).
 
-Language and analysis versions are pinned to numbers. `latest` means something else on every machine.
+- A rule that cannot fire here but still costs build time is switched off compilation-wide in the
+  repository-root `.globalconfig`, with the same winner-naming reason and a removal trigger. A
+  file-scoped `.editorconfig` severity hides the diagnostic, but the analyzer still runs: Roslyn
+  skips an analyzer only when all its diagnostics are off for the whole compilation.
+- `LangVersion=15.0` and `AnalysisLevel=11.0` are deliberate numeric pins. Never replace either
+  with `latest`.
+- `GenerateDocumentationFile=true` is load-bearing because CLI builds do not report IDE0005
+  consistently without it. Keep the adjacent guard comment in `Directory.Build.props`.
+- Analyzer package currency is manual. Since SDK 9, the build does not warn reliably when the
+  pinned NetAnalyzers package falls behind the SDK; deliberate analyzer-package updates own that
+  comparison explicitly.
+- Repository-wide analyzer packages inherit into every project, and global warning escalation has
+  no `WarningsNotAsErrors` escape. MSBuild task warnings escalate too (`MSBuildTreatWarningsAsErrors`).
+- Product code uses `ConfigureAwait(false)`, triple-enforced by CA2007, MA0004 in `Always` mode,
+  and VSTHRD111. Tests are exempt from all three rules.
+- `CA1502` attributes local functions declared in top-level statements to the compiler-generated
+  `Main`, so a top-level `Program.cs` accumulates every mode's dispatch complexity onto one
+  method. Split the dispatch into a named class instead of arbitrating the rule.
+
+### The shape of an arbitration
+
+One entry in the last section of `.editorconfig`, for the narrowest set of files:
+
+```ini
+# CA1716 flags Error as a Visual Basic keyword; Visual Basic callers write [Error], C# and F# callers are unaffected.
+# Winner: the name that the Result pattern is known by; CA1716 remains enabled for every other file.
+[src/Turkish.HRSolutions.SalaryCalculator/Common/Results/Error.cs]
+dotnet_diagnostic.CA1716.severity = none
+```
+
+It says why the rule is wrong **for this code**, which contract wins, and that the rule stays on elsewhere.
 
 ## Copied code
 
