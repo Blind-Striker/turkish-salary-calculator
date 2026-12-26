@@ -25,7 +25,8 @@ the first calculation.
 1. **Gross.** The entered wage, but at least the minimum wage, then the share of the worked days (a month has 30).
 2. **SGK base.** The gross wage up to the SGK ceiling, for the worked days.
 3. **Employee's premiums.** 14 % SGK and 1 % unemployment insurance. A pensioner pays 7.5 % SGDP and nothing else.
-4. **Income tax base.** Gross minus these premiums minus the disability deduction.
+4. **Income tax base.** Gross minus these premiums minus the disability deduction, but not below zero. The deduction is
+   [not divided by worked days](#the-disability-deduction).
 5. **Income tax.** The brackets apply to the sum of the bases since January, so the month pays the part it adds.
 6. **Stamp tax.** 0.759 % of the gross wage.
 7. **Exemption.** Since 2022, the taxes on the minimum wage are given back. Before, AGI does something similar.
@@ -50,6 +51,11 @@ it is not in the tax base of later months either. Law 7263 (3 February 2021) tur
 depends on the education and was lower until February 2016, Law 6676), and half of the SGK premium that remains after the discount is paid by the state. Since 2022 the
 stamp tax exemption of these days counts in the net wage.
 
+**Who gets the stamp tax that is not charged, before 2022.** The library leaves it with the employer. For 17103 and 27103 the published
+support of the employer contains it. For 4691 and 5746 the law only says that no stamp tax is charged; SGK Circular 2020/20, section 9.1,
+takes it off between gross and net (8,000 net are 11,190.22 gross), for an agreed net wage. No text was found that decides it for an
+agreed gross wage, so there this is an interpretation.
+
 **The R&D wage cap.** For payments from 1 August 2025 the tax incentive covers a monthly wage of at most forty times the gross
 minimum wage: 1,040,220 TRY in 2025, 1,321,200 TRY in 2026 (Law 7555; Income Tax Communiqué 331 for 4691 and Communiqué 10 on
 5746, Official Gazette 33007, 4 September 2025).
@@ -64,6 +70,21 @@ minimum wage: 1,040,220 TRY in 2025, 1,321,200 TRY in 2026 (Law 7555; Income Tax
   the R&D part of the wage and not to the whole wage. They do not say how to divide brackets, premiums and the minimum wage
   exemption between the two kinds of work. focusarge.com and pdks.ai take the share of the capped tax of the whole wage, which gives
   a smaller incentive. Ask a tax adviser before you rely on such a month.
+
+## The disability deduction
+
+A monthly wage gets the whole monthly amount, also in a month with unpaid days. What was read, on 26 December 2026:
+
+1. Law: Income Tax Law, article 31, gives monthly amounts and says nothing about days.
+2. Communiqués: 203, section I, applies "the monthly amounts, even if it covers only a part of a period" to a wage that is paid by the
+   month, and daily amounts to a wage that is paid by the day. Nothing in 222 changes that.
+3. Ruling: Revenue Administration, 12 July 2011, GVK-31-2-509: a salary for 25 days gets the monthly amount. Read in a copy.
+4. Worked example of an official text: none found.
+5. Public calculators: hesaplama.net gives the whole amount.
+6. This library: it divided the amount until December 2026, as the Angular original does.
+
+The library knows monthly wages only. **An interpretation:** before 2022 the deduction also lowers the tax on the minimum wage that the
+state gives up for 17103 and 27103. Communiqué 304 has no example with a disability.
 
 ## The minimum wage exemption
 
@@ -127,6 +148,7 @@ The flags in `calculation-constants.json` decide which rules apply. `EmployeeTyp
 
 On purpose, and only here:
 
+- the whole disability deduction in a month with fewer than 30 worked days, where the original divides it;
 - employer rates and the discount by period; the original has one value for every year;
 - the exemption of disabled employees and pensioners since 2022;
 - the R&D wage cap since August 2025;

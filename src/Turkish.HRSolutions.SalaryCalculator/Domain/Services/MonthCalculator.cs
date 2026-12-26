@@ -56,8 +56,7 @@ internal readonly struct MonthCalculator
         _minGrossWage = minGrossWage;
         _employer = employer;
         _cumulativeIncomeTaxBase = previousMonths.IncomeTaxBase;
-        _disabledIncomeTaxBase = CalcDisabledIncomeTaxBaseAmount(
-            parameters.Year, parameters.DisabilityDegree, input.WorkedDays, parameters.Constants.MonthDayCount);
+        _disabledIncomeTaxBase = CalcDisabledIncomeTaxBaseAmount(parameters.Year, parameters.DisabilityDegree);
         _educationExemptionRate = parameters.EducationType?.RateIn(payrollMonth) ?? 0m;
         _taxIncentiveDays = input.ResearchAndDevelopmentDays;
 

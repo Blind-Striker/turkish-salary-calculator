@@ -27,7 +27,7 @@ public static class LawExamples
     }
 
     public static IEnumerable<Func<LawExample>> All()
-        => new[] { OfficialTables(), EmployerRates(), RnDWageCap(), AdditionalAgi(), AgiByFamily(), Teknokent(), EducationBeforeMarch2016(), Incentives() }
+        => new[] { OfficialTables(), EmployerRates(), RnDWageCap(), AdditionalAgi(), AgiByFamily(), Teknokent(), EducationBeforeMarch2016(), Incentives(), PartMonths() }
             .SelectMany(static rows => rows)
             .Select<LawExample, Func<LawExample>>(static row => () => row);
 
@@ -257,6 +257,15 @@ public static class LawExamples
         yield return IncomeTaxIncentive(law + ", master's in fundamental sciences", scienceMasters, 1, 1_020m);
         yield return IncomeTaxIncentive(law + ", other", other, 1, 1_020m);
 
+        // The stamp tax that is not charged stays with the employer: it is still between the net wage and the gross wage.
+        yield return new LawExample(
+            "SGK Circular 2020/20, section 9.1, example 1",
+            RnD(EmployeeTypeId.RnD5746, 2020, 8_000m, 30) with { Mode = CalculationMode.NetToGross },
+            1,
+            "gross",
+            static month => month.CalculatedGrossSalary,
+            11_190.22m);
+
         // February still has the old rates. It taxes 4,100 with 15 % and 4,400 with 20 %: 1,495.
         yield return IncomeTaxIncentive(law + ", doctorate", doctorate, 2, 1_345.50m);
         yield return IncomeTaxIncentive(law + ", master's in fundamental sciences", scienceMasters, 2, 1_196m);
@@ -305,13 +314,58 @@ public static class LawExamples
         yield return new LawExample("Law 5510, additional article 9, domestic work", domestic, 1, "total cost", static month => month.EmployerTotalCost, 49_500m);
     }
 
+    /// <summary>
+    /// Months with unpaid days. Written from the law on 26 December 2026 by somebody who had not seen this library.
+    /// </summary>
+    private static IEnumerable<LawExample> PartMonths()
+    {
+        const string disability = "Income Tax Communiqué 203, section I: a monthly wage gets the whole monthly deduction, for a part of a month too";
+        const string ceiling = "Law 5510, article 82, by days";
+        const string exemption = "Income Tax Communiqué 319, for a part month too";
+        const string law = "Law 4447, provisional articles 19 and 21, by days";
+        var single = AgiSettings.Unmarried();
+
+        // 3,000 for 15 of 30 days, minus 15 %, minus the whole 460 of the second degree. 4,800 for 12 days, minus the whole 1,500 of the first.
+        var second = OnlyIn(2016, 1, 6_000m, workedDays: 15) with { Disability = DisabilityDegreeId.Second, Agi = single };
+        var first = OnlyIn(2021, 1, 12_000m, workedDays: 12) with { Disability = DisabilityDegreeId.First, Agi = single };
+        yield return new LawExample(disability, second, 1, "tax base", static month => month.IncomeTaxBase, 2_090m);
+        yield return FinalNet(disability, second, 1, 2_337.26m);
+        yield return new LawExample(disability, first, 1, "tax base", static month => month.IncomeTaxBase, 2_580m);
+        yield return FinalNet(disability + "; hesaplama.net says the same", first, 1, 3_924.88m);
+
+        // 1,200 for three days: the deduction is higher than what is left after the premiums, so no tax and no AGI.
+        var threeDays = OnlyIn(2021, 1, 12_000m, workedDays: 3) with { Disability = DisabilityDegreeId.First, Agi = single };
+        yield return new LawExample(disability, threeDays, 1, "tax base", static month => month.IncomeTaxBase, 0m);
+        yield return FinalNet(disability, threeDays, 1, 1_010.89m);
+
+        // The ceiling of 15 days in 2016 is 5,352.75 and of 12 days in 2022 15,012. Below it and above it.
+        yield return FinalNet(ceiling, OnlyIn(2016, 1, 10_500m, workedDays: 15) with { Agi = single }, 1, 3_876.80m);
+        yield return FinalNet(ceiling, OnlyIn(2016, 1, 10_800m, workedDays: 15) with { Agi = single }, 1, 3_990.06m);
+        yield return FinalNet(ceiling, OnlyIn(2022, 1, 39_000m, workedDays: 12), 1, 11_903.56m);
+
+        // 3,600 for 12 days of 2022 is below the minimum wage of a full month, and the whole tax is exempt.
+        yield return FinalNet(exemption, OnlyIn(2022, 1, 9_000m, workedDays: 12), 1, 3_060m);
+
+        // 17103: at most the minimum wage of the days, 1,353 for 20 and 676.50 for 10; 37.5 % of a lower wage. 27103: 37.5 % of that minimum wage.
+        yield return SgkSupport(law + ", 17103", OnlyIn(2018, 1, 9_000m, workedDays: 20) with { EmployeeType = EmployeeTypeId.Personnel17103, Agi = single }, 1, 1_353m);
+        yield return SgkSupport(law + ", 17103", OnlyIn(2018, 1, 4_800m, workedDays: 10) with { EmployeeType = EmployeeTypeId.Personnel17103, Agi = single }, 1, 600m);
+        yield return SgkSupport(law + ", 27103", OnlyIn(2018, 1, 9_000m, workedDays: 20) with { EmployeeType = EmployeeTypeId.Personnel27103, Agi = single }, 1, 507.38m);
+        yield return IncomeTaxIncentive(law + ", 27103", OnlyIn(2018, 1, 9_000m, workedDays: 20) with { EmployeeType = EmployeeTypeId.Personnel27103, Agi = single }, 1, 20.30m);
+        yield return IncomeTaxIncentive(law + ", 27103", OnlyIn(2018, 1, 4_800m, workedDays: 10) with { EmployeeType = EmployeeTypeId.Personnel27103, Agi = single }, 1, 0m);
+
+        // All 15 worked days are R&D days, so the whole wage of 6,000 is free of tax for the employee.
+        var teknokent = OnlyIn(2021, 1, 12_000m, rndDays: 15, workedDays: 15) with { EmployeeType = EmployeeTypeId.Teknokent4691 };
+        yield return IncomeTax("Law 4691, provisional article 2, before Law 7263, by days", teknokent, 1, 0m);
+        yield return Net("Law 4691, provisional article 2, before Law 7263, by days", teknokent, 1, 5_100m);
+    }
+
     private static SalaryCalculationRequest Year(int year, decimal gross, AgiSettings? agi = null)
         => new(CalculationMode.GrossToNet, year, MonthlyInput.Uniform(gross), Agi: agi);
 
     /// <summary>Somebody who works in one month of the year only.</summary>
-    private static SalaryCalculationRequest OnlyIn(int year, int month, decimal gross, int rndDays = 0) => Year(year, 0m) with
+    private static SalaryCalculationRequest OnlyIn(int year, int month, decimal gross, int rndDays = 0, int workedDays = 30) => Year(year, 0m) with
     {
-        Months = [.. MonthsOfYear.AllMonths.Select(each => each.Number == month ? new MonthlyInput(each, gross, 30, rndDays) : new MonthlyInput(each, 0m, 0))],
+        Months = [.. MonthsOfYear.AllMonths.Select(each => each.Number == month ? new MonthlyInput(each, gross, workedDays, rndDays) : new MonthlyInput(each, 0m, 0))],
     };
 
     private static SalaryCalculationRequest RnD(EmployeeTypeId type, int year, decimal gross, int rndDays)
