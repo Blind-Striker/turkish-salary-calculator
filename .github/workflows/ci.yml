@@ -100,11 +100,31 @@ jobs:
           dotnet run --project tests/Turkish.HRSolutions.SalaryCalculator.Tests --configuration Release --framework net11.0
           -p:RunAnalyzers=false -- --treenode-filter "/*/*/AngularParityTests/Scenario*" --minimum-expected-tests 170
 
+  # A trim or AOT warning fails the publish; the program then uses every entry point and checks the memory of a year.
+  aot:
+    name: Native AOT
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Publish and run
+        run: |
+          for framework in net10.0 net11.0; do
+            dotnet publish tests/Turkish.HRSolutions.SalaryCalculator.AotConsumer --configuration Release --framework "$framework" \
+              --runtime linux-x64 --output "$RUNNER_TEMP/$framework" -p:RunAnalyzers=false
+            "$RUNNER_TEMP/$framework/Turkish.HRSolutions.SalaryCalculator.AotConsumer"
+          done
+
   # The one check that branch protection needs to name.
   result:
     name: CI result
     if: always()
-    needs: [lint, test, angular]
+    needs: [lint, test, angular, aot]
     runs-on: ubuntu-24.04
     permissions: {}
     steps:

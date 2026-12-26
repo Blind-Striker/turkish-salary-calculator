@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFrameworks>$(DefaultTargetFramework);$(LatestTargetFramework)</TargetFrameworks>
+    <PublishAot>true</PublishAot>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection"/>
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Turkish.HRSolutions.SalaryCalculator\Turkish.HRSolutions.SalaryCalculator.csproj"/>
+    <!-- Keep the whole library, so that the compiler reports a warning for code that this program does not call, too. -->
+    <TrimmerRootAssembly Include="Turkish.HRSolutions.SalaryCalculator"/>
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="..\..\assets\*.json" LinkBase="parameters" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"/>
+  </ItemGroup>
+
+</Project>

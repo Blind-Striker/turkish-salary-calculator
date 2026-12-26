@@ -40,7 +40,26 @@ come back.
 
 ## Native AOT
 
-A trim or AOT warning is an error and is never suppressed. Annotate the type or remove the reflection.
+A trim or AOT warning is an error and is never suppressed. Annotate the type or remove the reflection. CI publishes
+`tests/…AotConsumer` natively with the whole library in it and runs it: every way to create a calculator, in every mode.
+
+```bash
+dotnet publish tests/Turkish.HRSolutions.SalaryCalculator.AotConsumer -c Release -f net11.0 -r linux-x64 -o .scratchpad/aot
+.scratchpad/aot/Turkish.HRSolutions.SalaryCalculator.AotConsumer
+```
+
+## Speed and memory
+
+Memory is a gate: `AllocationTests` and the native program fail above 6,500 bytes for a year
+([ADR-0008](../adr/0008-allocate-only-the-result.md)). Raise the budget only when the result itself grows, and say so in the
+pull request.
+
+Speed is measured, not gated, because a shared build machine is too noisy. A pull request that is about speed shows the
+benchmark before and after, from the same quiet machine:
+
+```bash
+dotnet run --project tests/Turkish.HRSolutions.SalaryCalculator.Performance.Tests -c Release -f net11.0 -- --filter '*' --runtimes net10.0 net11.0
+```
 
 ## New gates
 
