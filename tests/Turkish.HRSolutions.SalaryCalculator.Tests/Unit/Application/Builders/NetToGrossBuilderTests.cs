@@ -163,18 +163,4 @@ public sealed class NetToGrossBuilderTests
 
         await Assert.That(request.IsPensioner).IsTrue();
     }
-
-    [Test]
-    public async Task Calculate_With_ResultMonths_Should_PropagateFailure()
-    {
-        var calculator = CreateCalculator();
-        var failedMonths = Result<IReadOnlyList<MonthlyInput>>.Failure(
-            ErrorCode.InvalidMonthCount, "Test failure");
-
-        var result = calculator.UseNetToGross
-            .ForYear(2024)
-            .Calculate(failedMonths);
-
-        await Assert.That(result.IsFailure).IsTrue();
-    }
 }

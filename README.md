@@ -68,7 +68,8 @@ var plan = MonthPlan.All(60_000m)
 var planned = calculator.UseGrossToNet.ForYear(2026).Calculate(plan);
 ```
 
-What you do not name keeps its value, and the order of the calls does not matter. A person hired in March starts with zero:
+What you do not name keeps its value. The order of the calls matters only when two of them set the same thing for the same month:
+the last one counts. A person hired in March starts with zero:
 `MonthPlan.All(0m).From(MonthsOfYear.March, 60_000m)`.
 
 `FillForward` does the same for a list of months and salaries. It holds a value until the next entry:

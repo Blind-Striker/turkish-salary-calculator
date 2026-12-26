@@ -104,7 +104,7 @@ public sealed record SalaryCalculationRequest(
     /// <summary>
     /// Copies the months unless nobody can change them. A null list stays null, so that the calculation can answer with an error.
     /// </summary>
-    private static IReadOnlyList<MonthlyInput> Freeze(IReadOnlyList<MonthlyInput> months) => months switch
+    internal static IReadOnlyList<MonthlyInput> Freeze(IReadOnlyList<MonthlyInput> months) => months switch
     {
         null => null!,
         ImmutableArray<MonthlyInput> { IsDefault: true } => (ImmutableArray<MonthlyInput>)[],

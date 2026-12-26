@@ -16,7 +16,8 @@ internal readonly record struct CalculationSettings(CalculationMode Mode, int Ye
 
     public bool IsPensioner { get; init; }
 
-    public bool ApplyMinWageExemption { get; init; } = true;
+    /// <summary>The opposite of the setting of the request, so that the zeros of a default value mean its default.</summary>
+    public bool IsMinWageExemptionOff { get; init; }
 
     public EmployerSector? EmployerDiscount { get; init; }
 
@@ -35,7 +36,7 @@ internal readonly record struct CalculationSettings(CalculationMode Mode, int Ye
         EmployeeType,
         Disability,
         IsPensioner,
-        ApplyMinWageExemption,
+        !IsMinWageExemptionOff,
         EmployerDiscount,
         Agi,
         Education is { } education ? new RnDSettings(education) : null,

@@ -43,7 +43,7 @@ public readonly record struct Calculation<TDirection>
     /// <summary>Sets whether the taxes on the minimum wage are exempt: for everybody from 2022 on, before that for the incentives 17103 and 27103. Default: yes.</summary>
     /// <param name="apply">Whether the exemption applies.</param>
     [Pure]
-    public Calculation<TDirection> WithMinWageExemption(bool apply = true) => this with { Settings = Settings with { ApplyMinWageExemption = apply } };
+    public Calculation<TDirection> WithMinWageExemption(bool apply = true) => this with { Settings = Settings with { IsMinWageExemptionOff = !apply } };
 
     /// <summary>
     /// Applies the employer discount on the SGK premium (Law 5510, article 81): 5, 4 or 2 points, as the sector and the month say.

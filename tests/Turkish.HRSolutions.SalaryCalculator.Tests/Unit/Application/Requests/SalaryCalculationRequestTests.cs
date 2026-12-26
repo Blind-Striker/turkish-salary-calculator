@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 namespace Turkish.HRSolutions.SalaryCalculator.Tests.Unit.Application.Requests;
 
 public sealed class SalaryCalculationRequestTests
@@ -439,6 +440,26 @@ public sealed class SalaryCalculationRequestTests
         await Assert.That(modified.Mode).IsEqualTo(CalculationMode.NetToGross);
         await Assert.That(modified.Year).IsEqualTo(original.Year);
         await Assert.That(modified.Months).IsEqualTo(original.Months);
+    }
+
+    [Test]
+    public async Task Builder_Should_Keep_Its_Own_Copy_Of_The_Months()
+    {
+        var months = MonthlyInput.Uniform(60_000m).ToArray();
+        var builder = SalaryCalculationRequest.For(2026, CalculationMode.GrossToNet).WithMonths(months);
+
+        months[0] = new MonthlyInput(MonthsOfYear.January, 120_000m);
+
+        await Assert.That(builder.Build().Months[0].Salary).IsEqualTo(60_000m);
+        await Assert.That(() => builder.WithMonths(default(ImmutableArray<MonthlyInput>)).Build()).Throws<InvalidOperationException>().WithMessageContaining("WithMonths", StringComparison.Ordinal);
+    }
+
+    [Test]
+    public async Task A_Default_Builder_Should_Have_The_Documented_Defaults()
+    {
+        var request = default(SalaryCalculationRequestBuilder).WithMonths(MonthlyInput.Uniform(60_000m)).Build();
+
+        await Assert.That(request.ApplyMinWageExemption).IsTrue();
     }
 
     [Test]

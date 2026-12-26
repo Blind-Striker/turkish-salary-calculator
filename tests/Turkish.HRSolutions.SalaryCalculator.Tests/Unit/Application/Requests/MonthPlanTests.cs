@@ -70,6 +70,14 @@ public sealed class MonthPlanTests
     }
 
     [Test]
+    public async Task RnD_Days_Should_Follow_The_Same_Rules()
+    {
+        var plan = MonthPlan.All(60_000m, rndDays: 1).Only(MonthsOfYear.March, rndDays: 3).From(MonthsOfYear.March, rndDays: 2);
+
+        await Assert.That(plan.ToMonths().Value.Skip(1).Take(3).Select(month => month.RnDDays)).IsEquivalentTo([1, 3, 2], CollectionOrdering.Matching);
+    }
+
+    [Test]
     public async Task Too_Many_RnD_Days_Should_Be_An_Error()
     {
         var plan = MonthPlan.All(60_000m, rndDays: 25).Only(MonthsOfYear.March, workedDays: 20);

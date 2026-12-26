@@ -11,8 +11,8 @@ namespace Turkish.HRSolutions.SalaryCalculator;
 /// year.
 /// </summary>
 /// <remarks>
-/// Every method returns a new plan and leaves this one as it is. The order of the calls does not matter: <see cref="Only"/> wins
-/// over <see cref="From"/>. When the same method names a month twice, the last call counts. The plan reduces nothing by itself:
+/// Every method returns a new plan and leaves this one as it is. <see cref="Only"/> wins over
+/// <see cref="From"/>, whichever comes first. When the same method names a month twice, the last call counts. The plan reduces nothing by itself:
 /// more R&amp;D days than worked days are an error of the calculation.
 /// </remarks>
 /// <example>

@@ -19,10 +19,10 @@ public readonly record struct SalaryCalculationRequestBuilder
     private IReadOnlyList<Error> MonthErrors { get; init; } = [];
 
     /// <summary>
-    /// Sets the monthly input data.
+    /// Sets the monthly input data. The builder keeps its own copy.
     /// </summary>
     [Pure]
-    public SalaryCalculationRequestBuilder WithMonths(IReadOnlyList<MonthlyInput> months) => this with { Months = months, MonthErrors = [] };
+    public SalaryCalculationRequestBuilder WithMonths(IReadOnlyList<MonthlyInput> months) => this with { Months = SalaryCalculationRequest.Freeze(months), MonthErrors = [] };
 
     /// <summary>
     /// Sets the months from a plan. The calculation, not <see cref="Build"/>, reports the errors of the plan.
@@ -58,7 +58,7 @@ public readonly record struct SalaryCalculationRequestBuilder
     /// Sets whether to apply minimum wage tax exemption (2022+).
     /// </summary>
     [Pure]
-    public SalaryCalculationRequestBuilder WithMinWageExemption(bool apply = true) => this with { Settings = Settings with { ApplyMinWageExemption = apply } };
+    public SalaryCalculationRequestBuilder WithMinWageExemption(bool apply = true) => this with { Settings = Settings with { IsMinWageExemptionOff = !apply } };
 
     /// <summary>
     /// Applies the employer discount on the SGK premium (Law 5510, article 81) for the sector of the workplace; null leaves it out.
@@ -67,16 +67,16 @@ public readonly record struct SalaryCalculationRequestBuilder
     public SalaryCalculationRequestBuilder WithEmployerDiscount(EmployerSector? sector) => this with { Settings = Settings with { EmployerDiscount = sector } };
 
     /// <summary>
-    /// Sets AGI settings for years before 2022.
+    /// Sets AGI settings for years before 2022; null leaves the allowance out.
     /// </summary>
     [Pure]
-    public SalaryCalculationRequestBuilder WithAgi(AgiSettings agi) => this with { Settings = Settings with { Agi = agi } };
+    public SalaryCalculationRequestBuilder WithAgi(AgiSettings? agi) => this with { Settings = Settings with { Agi = agi } };
 
     /// <summary>
-    /// Sets R&amp;D settings for 5746 employee types.
+    /// Sets R&amp;D settings for 5746 employee types; null means other personnel.
     /// </summary>
     [Pure]
-    public SalaryCalculationRequestBuilder WithRnD(RnDSettings rnd) => this with { Settings = Settings with { Education = rnd?.Education } };
+    public SalaryCalculationRequestBuilder WithRnD(RnDSettings? rnd) => this with { Settings = Settings with { Education = rnd?.Education } };
 
     /// <summary>
     /// Sets whether the desired net salary includes AGI amount.
