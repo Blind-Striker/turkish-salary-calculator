@@ -27,6 +27,17 @@ internal static class ParameterList
         }
     }
 
+    /// <exception cref="JsonException">The list is empty, or a later period stands behind an earlier one.</exception>
+    public static void CheckPeriods<T>(IReadOnlyCollection<T> periods, string name, Func<T, int> start)
+    {
+        CheckNotEmpty(periods, name);
+
+        if (!periods.Select(start).SequenceEqual(periods.Select(start).OrderDescending()))
+        {
+            throw new JsonException($"The list '{name}' must start with the latest period.");
+        }
+    }
+
     /// <exception cref="JsonException">The list is empty.</exception>
     public static void CheckNotEmpty<T>(IReadOnlyCollection<T> entries, string name)
     {

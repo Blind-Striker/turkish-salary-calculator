@@ -98,7 +98,7 @@ jobs:
       - name: Compare
         run: >
           dotnet run --project tests/Turkish.HRSolutions.SalaryCalculator.Tests --configuration Release --framework net11.0
-          -p:RunAnalyzers=false -- --treenode-filter "/*/*/AngularParityTests/Scenario*" --minimum-expected-tests 171
+          -p:RunAnalyzers=false -- --treenode-filter "/*/*/AngularParityTests/Scenario*" --minimum-expected-tests 170
 
   # The one check that branch protection needs to name.
   result:

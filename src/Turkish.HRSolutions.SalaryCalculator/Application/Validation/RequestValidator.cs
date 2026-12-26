@@ -108,7 +108,7 @@ internal sealed class RequestValidator(IYearParameterProvider yearProvider, ICal
             {
                 issues.Add(Error.Validation(
                     ErrorCode.InvalidMonthOrder,
-                    string.Create(CultureInfo.InvariantCulture, $"Month {i + 1}: The monthly inputs must be January to December in order, but this one is '{month.Month}'."),
+                    string.Create(CultureInfo.InvariantCulture, $"Month {i + 1}: The monthly inputs must be January to December in order, but this one is {(month.Month.IsDefault ? "not a month" : month.Month.Name)}."),
                     string.Create(CultureInfo.InvariantCulture, $"Months[{i}].Month"),
                     (int)month.Month.Number));
             }

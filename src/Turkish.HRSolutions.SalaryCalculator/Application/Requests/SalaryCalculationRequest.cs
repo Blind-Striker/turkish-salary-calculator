@@ -21,9 +21,10 @@ namespace Turkish.HRSolutions.SalaryCalculator.Application.Requests;
 ///     .Build();
 ///
 /// // Net to Gross with AGI included
-/// var request = SalaryCalculationRequest.For(2024)
+/// var request = SalaryCalculationRequest.For(2021)
 ///     .WithMode(CalculationMode.NetToGross)
-///     .WithMonths(MonthlyInput.Uniform(35000m))
+///     .WithMonths(MonthlyInput.Uniform(5000m))
+///     .WithAgi(AgiSettings.MarriedSpouseNotWorking(numberOfChildren: 2))
 ///     .WithAgiIncludedInNet()
 ///     .Build();
 /// </code>

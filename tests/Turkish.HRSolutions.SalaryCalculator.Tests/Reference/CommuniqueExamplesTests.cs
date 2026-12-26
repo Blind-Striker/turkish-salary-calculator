@@ -33,6 +33,18 @@ public sealed class CommuniqueExamplesTests
     }
 
     [Test]
+    [DisplayName("Article 6(2): the exemption is not divided by the worked days, for a pensioner either")]
+    public async Task Calculate_Should_GiveTheWholeExemption_When_APensionerWorksHalfAMonth()
+    {
+        var january = Calculator
+            .Calculate(new SalaryCalculationRequest(CalculationMode.GrossToNet, 2022, MonthlyInput.Uniform(20_000m, workedDays: 15), IsPensioner: true))
+            .Value
+            .MonthlyBreakdowns[0];
+
+        await Assert.That(january.EmployeeIncomeTaxExemptionAmount).IsEqualTo(638.01m).Within(Kurus);
+    }
+
+    [Test]
     [Arguments(1, 638.01)]
     [Arguments(8, 739.37)]
     [Arguments(12, 850.68)]
@@ -48,14 +60,20 @@ public sealed class CommuniqueExamplesTests
     }
 
     [Test]
-    [DisplayName("Example 7: the exemption of a person hired in September starts at the first bracket")]
+    [DisplayName("Example 7: a person hired on 16 September gets the exemption of a full month, from the first bracket on")]
     public async Task Calculate_Should_StartAtTheFirstBracket_When_ThePersonIsHiredDuringTheYear()
     {
-        var months = MonthsOfYear.AllMonths.Select(month => month < MonthsOfYear.September ? new MonthlyInput(month, 0m, 0) : new MonthlyInput(month, 10_000m)).ToList();
+        var months = MonthsOfYear.AllMonths.Select(month => month.Number switch
+        {
+            < 9 => new MonthlyInput(month, 0m, 0),
+            9 => new MonthlyInput(month, 10_000m, 15),
+            _ => new MonthlyInput(month, 10_000m),
+        }).ToList();
 
         var breakdowns = Calculator.Calculate(new SalaryCalculationRequest(CalculationMode.GrossToNet, 2022, months)).Value.MonthlyBreakdowns;
 
-        await Assert.That(breakdowns[8].EmployeeIncomeTaxExemptionAmount).IsEqualTo(638.01m).Within(Kurus);
+        await Assert.That(breakdowns[8].EmployeeIncomeTax).IsEqualTo(637.50m).Within(Kurus);
+        await Assert.That(breakdowns[8].EmployeeIncomeTaxExemptionAmount).IsEqualTo(637.50m).Within(Kurus);
         await Assert.That(breakdowns[9].EmployeeIncomeTaxExemptionAmount).IsEqualTo(638.01m).Within(Kurus);
     }
 

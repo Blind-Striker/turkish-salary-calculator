@@ -27,6 +27,11 @@ public sealed record EmployerConstant(
     [property: JsonPropertyName("SGK5746AdditionalDiscount")] decimal Sgk5746AdditionalDiscount)
 {
     /// <summary>
+    /// The first month as one number, for example 202409, so that periods can be compared.
+    /// </summary>
+    internal int FirstMonth => (StartYear * 100) + StartMonth;
+
+    /// <summary>
     /// The points that the employer discount takes off, or zero when the employer does not use it.
     /// </summary>
     internal decimal Discount(EmployerSector? sector) => sector switch

@@ -33,9 +33,6 @@ public enum ErrorCode
     /// <summary>R&amp;D days cannot exceed worked days.</summary>
     RnDDaysExceedWorkedDays = 1004,
 
-    /// <summary>R&amp;D days specified for non-R&amp;D employee type.</summary>
-    RnDDaysNotApplicable = 1005,
-
     /// <summary>Monthly inputs must cover exactly 12 months.</summary>
     InvalidMonthCount = 1007,
 
@@ -86,6 +83,9 @@ public enum ErrorCode
 
     /// <summary>Education exemption only applies to R&amp;D 5746 employee types.</summary>
     EducationExemptionNotApplicable = 3002,
+
+    /// <summary>R&amp;D days only apply to R&amp;D employee types.</summary>
+    RnDDaysNotApplicable = 3005,
 
     /// <summary>AGI is not applicable for this configuration.</summary>
     AgiNotApplicable = 3006,

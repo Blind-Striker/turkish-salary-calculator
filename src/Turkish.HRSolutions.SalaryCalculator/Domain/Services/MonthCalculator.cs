@@ -17,7 +17,7 @@ internal readonly struct MonthCalculator
     private const int MaxSearchSteps = 100;
     private const decimal SearchTolerance = 0.0001m;
 
-    /// <summary>The net salary is searched between a thirtieth and thirty times itself.</summary>
+    /// <summary>The gross salary is searched between a thirtieth and thirty times the net salary.</summary>
     private const decimal NetSearchFactor = 30m;
 
     private readonly EmployeeYearlyParameters _parameters;
@@ -185,7 +185,7 @@ internal readonly struct MonthCalculator
         // The entered net salary is for a full month; a partial month pays its share.
         var desiredNet = _input.Amount * (_input.WorkedDays / (decimal)_parameters.Constants.MonthDayCount);
         var left = desiredNet / NetSearchFactor;
-        var right = desiredNet * NetSearchFactor;
+        var right = _input.Amount * NetSearchFactor;
         var middle = (left + right) / 2m;
 
         for (var i = 0; i < MaxSearchSteps; i++)

@@ -23,7 +23,7 @@ public sealed record CalculationConstant(
     {
         foreach (var employer in Employer)
         {
-            if (year > employer.StartYear || (year == employer.StartYear && month >= employer.StartMonth))
+            if ((year * 100) + month >= employer.FirstMonth)
             {
                 return employer;
             }

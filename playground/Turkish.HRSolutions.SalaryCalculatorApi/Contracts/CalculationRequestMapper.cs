@@ -88,7 +88,7 @@ internal static class CalculationRequestMapper
     /// </summary>
     public static RnDSettings ToLibrarySettings(this RnDSettingsDto dto) => new(EducationTypeId.FromId(dto.EducationTypeId));
 
-    private static CalculationMode? ParseMode(string? mode) => mode?.ToLowerInvariant() switch
+    public static CalculationMode? ParseMode(string? mode) => mode?.ToLowerInvariant() switch
     {
         "gross-to-net" or "grosstonet" => CalculationMode.GrossToNet,
         "net-to-gross" or "nettogross" => CalculationMode.NetToGross,

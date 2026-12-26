@@ -124,6 +124,8 @@ internal static class ParityComparison
         YearlySalarySnapshot actual)
     {
         var results = new List<FieldComparisonResult>();
+        var addedNet = 0m;
+        var addedCost = 0m;
         var breakdownsByMonth = actual.MonthlyBreakdowns.ToDictionary(b => (int)b.Month.Number, b => b);
 
         foreach (var expectedMonth in expected.Months)
@@ -136,16 +138,17 @@ internal static class ParityComparison
                 continue;
             }
 
-            AddMonthComparisons(results, expectedMonth, actualMonth);
+            var correctedMonth = CorrectByTheLaw(input, expectedMonth, actualMonth);
+            addedNet += correctedMonth.NetSalary - expectedMonth.NetSalary;
+            addedCost += correctedMonth.EmployerTotalCost - expectedMonth.EmployerTotalCost;
+            AddMonthComparisons(results, correctedMonth, actualMonth);
         }
 
         AddComparison(results, "Totals.CalculatedGrossSalary", expected.Totals.CalculatedGrossSalary, actual.CalculatedGrossSalary);
-        AddComparison(results, "Totals.NetSalary", expected.Totals.NetSalary, actual.NetSalary);
-        AddComparison(results, "Totals.FinalNetSalary", expected.Totals.FinalNetSalary, actual.FinalNetSalary);
-        AddComparison(results, "Totals.EmployerTotalCost", expected.Totals.EmployerTotalCost, actual.EmployerTotalCost);
+        AddComparison(results, "Totals.NetSalary", expected.Totals.NetSalary + addedNet, actual.NetSalary);
+        AddComparison(results, "Totals.FinalNetSalary", expected.Totals.FinalNetSalary + addedNet, actual.FinalNetSalary);
+        AddComparison(results, "Totals.EmployerTotalCost", expected.Totals.EmployerTotalCost + addedCost, actual.EmployerTotalCost);
         AddComparison(results, "Totals.TotalSgkExemption", expected.Totals.TotalSgkExemption, actual.TotalSgkExemption);
-
-        results.RemoveAll(field => IsCorrectedByTheLaw(input, field.FieldName));
 
         return new TestComparisonResult
         {
@@ -159,24 +162,39 @@ internal static class ParityComparison
     /// <summary>
     /// The one rule where Angular is wrong and the library follows the law. Since 2022 the minimum wage exemption is the same
     /// for everybody, but Angular lowers it by the disability deduction and computes it with the pensioner's premium
-    /// (Income Tax Communiqué 319, articles 5 and 6). <c>CommuniqueExamplesTests</c> and the public calculators prove the amounts.
+    /// (Income Tax Communiqué 319, articles 5 and 6). The difference goes to the employee, except for the part of the tax that
+    /// the employer keeps for R&amp;D days. The comparison expects exactly that and nothing else;
+    /// <c>CommuniqueExamplesTests</c> and the public calculators prove the exemption itself.
     /// </summary>
-    private static bool IsCorrectedByTheLaw(TestInput input, string fieldName)
+    private static MonthOutput CorrectByTheLaw(TestInput input, MonthOutput angular, MonthlyBreakdown actual)
     {
         if (input.Year < 2022 || !input.ApplyMinWageTaxExemption || !(input.IsPensioner || input.DisabilityDegree > 0))
         {
-            return false;
+            return angular;
         }
 
-        return fieldName.Split('.')[^1] switch
-        {
-            "EmployeeIncomeTaxExemption" or "EmployeeMinWageTaxExemption" or "NetSalary" or "FinalNetSalary" or "EmployerFinalIncomeTax" => true,
+        var added = actual.EmployeeIncomeTaxExemptionAmount - angular.EmployeeIncomeTaxExemption;
+        var keptByEmployer = added * RnDShareOfTax(input);
 
-            // The state pays the rest of the income tax for R&D days, so the rest changes with the exemption.
-            "EmployerIncomeTaxExemption" or "EmployerTotalCost" => input.ResearchAndDevelopmentWorkedDays > 0,
-            _ => false,
+        return angular with
+        {
+            EmployeeIncomeTaxExemption = angular.EmployeeIncomeTaxExemption + added,
+            EmployeeMinWageTaxExemption = angular.EmployeeMinWageTaxExemption + added,
+            NetSalary = angular.NetSalary + added,
+            FinalNetSalary = angular.FinalNetSalary + added,
+            EmployerIncomeTaxExemption = angular.EmployerIncomeTaxExemption - keptByEmployer,
+            EmployerFinalIncomeTax = angular.EmployerFinalIncomeTax - added + keptByEmployer,
+            EmployerTotalCost = angular.EmployerTotalCost + keptByEmployer,
         };
     }
+
+    /// <summary>The share of the income tax that the employer keeps: all of it for 4691, a part by education for 5746.</summary>
+    private static decimal RnDShareOfTax(TestInput input) => input.EmployeeTypeId switch
+    {
+        2 or 8 => input.ResearchAndDevelopmentWorkedDays / input.WorkedDays,
+        3 or 9 => input.ResearchAndDevelopmentWorkedDays / input.WorkedDays * input.EducationExemptionRate,
+        _ => 0m,
+    };
 
     private static void AddMonthComparisons(
         List<FieldComparisonResult> results,
