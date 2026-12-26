@@ -10,7 +10,8 @@ What is next, what waits, and what is known to be wrong. Finished work leaves th
    The income tax brackets and the disability deductions are not published yet. The amounts for 2026 came out on
    31 December 2025, so expect them around New Year. Then follow
    [A new year](architecture/calculation.md#a-new-year). Until then the library refuses 2027 instead of guessing.
-3. **The package as a user meets it:** a locked public API, package validation, and a consumer built from the packed package.
+2. **The package as a user meets it:** a locked public API, package validation, and a consumer built from the packed package.
+3. **First release**, `0.1.0`, on nuget.org with Trusted Publishing.
 
 ## Known gaps
 
@@ -19,7 +20,6 @@ What is next, what waits, and what is known to be wrong. Finished work leaves th
 - **Inline JSON in tests.** Four test classes hold small JSON files as raw strings over several lines; the rule wants fixture files.
 - **Test folders.** Helpers and fixtures of the library's tests do not stand in `Support/` and `Fixtures/` yet, and the recorded
   results are files beside the test program instead of embedded resources.
-
 - **R&D months in which only some days are for R&D, above the wage cap.** The texts leave room, and two public calculators read them
   differently ([calculation](architecture/calculation.md), "The R&D wage cap"). A ruling of the Revenue Administration would settle it.
 - **Pensioners from March 2023 to August 2024.** Law 7438 gave the employers of some new pensioners 5 points off the SGDP
