@@ -167,9 +167,9 @@ Tests mirror the source structure:
 |------------|---------|
 | `BuilderConsistencyTests` | Verifies that mode-specific builders (`UseGrossToNet`, etc.) and request-based builders (`SalaryCalculationRequest.For()`) produce identical results |
 | `InputConstructionParityTests` | Ensures different `MonthlyInput` construction methods (Uniform, FillForward, FillBackward, manual) produce identical calculation outputs |
-| `GrossToNetBuilderTests` | Tests for the `IGrossToNetBuilder` fluent interface |
-| `NetToGrossBuilderTests` | Tests for the `INetToGrossBuilder` including `WithAgiIncludedInNet` |
-| `TotalToGrossBuilderTests` | Tests for the `ITotalToGrossBuilder` fluent interface |
+| `GrossToNetBuilderTests` | Tests for the `GrossToNetBuilder` entry point |
+| `NetToGrossBuilderTests` | Tests for the `NetToGrossBuilder` including `WithAgiIncludedInNet` |
+| `TotalToGrossBuilderTests` | Tests for the `TotalToGrossBuilder` entry point |
 
 ### Example Unit Test
 

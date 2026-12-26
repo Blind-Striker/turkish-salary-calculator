@@ -30,7 +30,7 @@ namespace Turkish.HRSolutions.SalaryCalculator.Application.Requests;
 /// </para>
 /// <para>
 /// <b>Alternative:</b> Use the mode-specific fluent builders
-/// (<see cref="Builders.IGrossToNetBuilder"/>, etc.) for a more guided API.
+/// (<see cref="Builders.GrossToNetBuilder"/>, etc.) for a more guided API.
 /// </para>
 /// </remarks>
 /// <param name="Mode">The calculation mode determining how the salary amount is interpreted.</param>
