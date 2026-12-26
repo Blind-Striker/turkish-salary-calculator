@@ -33,6 +33,7 @@
     <PackageVersion Include="Microsoft.SourceLink.GitHub" Version="11.0.101" />
     <PackageVersion Include="YamlDotNet" Version="18.1.2" />
     <!-- Test Dependencies -->
+    <PackageVersion Include="BenchmarkDotNet" Version="0.16.0-preview.2" />
     <PackageVersion Include="TUnit" Version="1.95.10" />
   </ItemGroup>
 </Project>
