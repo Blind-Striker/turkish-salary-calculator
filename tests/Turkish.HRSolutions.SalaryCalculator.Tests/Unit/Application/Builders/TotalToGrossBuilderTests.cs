@@ -118,14 +118,14 @@ public sealed class TotalToGrossBuilderTests
     }
 
     [Test]
-    public async Task WithRnDSettings_Should_SetRnDSettings()
+    public async Task WithEducation_Should_SetRnDSettings()
     {
         var calculator = CreateCalculator();
 
         var request = calculator.UseTotalToGross
             .ForYear(2024)
             .WithEmployeeType(EmployeeTypeId.RnD5746)
-            .WithRnDSettings(r => r.WithEducation(EducationTypeId.Doctorate))
+            .WithEducation(EducationTypeId.Doctorate)
             .Build(MonthlyInput.Uniform(100_000m));
 
         await Assert.That(request.RnD).IsNotNull();

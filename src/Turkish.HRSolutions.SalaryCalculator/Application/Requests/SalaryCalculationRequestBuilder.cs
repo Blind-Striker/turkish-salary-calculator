@@ -1,3 +1,5 @@
+using Turkish.HRSolutions.SalaryCalculator.Application.Builders;
+
 namespace Turkish.HRSolutions.SalaryCalculator;
 
 /// <summary>
@@ -5,26 +7,17 @@ namespace Turkish.HRSolutions.SalaryCalculator;
 /// </summary>
 public sealed class SalaryCalculationRequestBuilder
 {
-    private readonly int _year;
-    private CalculationMode _mode = CalculationMode.GrossToNet;
+    private CalculationSettings _settings;
     private IReadOnlyList<MonthlyInput>? _months;
-    private EmployeeTypeId _employeeType;
-    private DisabilityDegreeId _disability;
-    private bool _isPensioner;
-    private bool _applyMinWageExemption = true;
-    private EmployerSector? _employerDiscount;
-    private AgiSettings? _agi;
-    private RnDSettings? _rnd;
-    private bool _isAgiIncludedInNet;
 
-    internal SalaryCalculationRequestBuilder(int year) => _year = year;
+    internal SalaryCalculationRequestBuilder(int year) => _settings = new CalculationSettings(CalculationMode.GrossToNet, year);
 
     /// <summary>
     /// Sets the calculation mode.
     /// </summary>
     public SalaryCalculationRequestBuilder WithMode(CalculationMode mode)
     {
-        _mode = mode;
+        _settings = _settings with { Mode = mode };
         return this;
     }
 
@@ -42,7 +35,7 @@ public sealed class SalaryCalculationRequestBuilder
     /// </summary>
     public SalaryCalculationRequestBuilder WithEmployeeType(EmployeeTypeId employeeType)
     {
-        _employeeType = employeeType;
+        _settings = _settings with { EmployeeType = employeeType };
         return this;
     }
 
@@ -51,7 +44,7 @@ public sealed class SalaryCalculationRequestBuilder
     /// </summary>
     public SalaryCalculationRequestBuilder WithDisability(DisabilityDegreeId disability)
     {
-        _disability = disability;
+        _settings = _settings with { Disability = disability };
         return this;
     }
 
@@ -60,7 +53,7 @@ public sealed class SalaryCalculationRequestBuilder
     /// </summary>
     public SalaryCalculationRequestBuilder AsPensioner(bool isPensioner = true)
     {
-        _isPensioner = isPensioner;
+        _settings = _settings with { IsPensioner = isPensioner };
         return this;
     }
 
@@ -69,7 +62,7 @@ public sealed class SalaryCalculationRequestBuilder
     /// </summary>
     public SalaryCalculationRequestBuilder WithMinWageExemption(bool apply = true)
     {
-        _applyMinWageExemption = apply;
+        _settings = _settings with { ApplyMinWageExemption = apply };
         return this;
     }
 
@@ -78,7 +71,7 @@ public sealed class SalaryCalculationRequestBuilder
     /// </summary>
     public SalaryCalculationRequestBuilder WithEmployerDiscount(EmployerSector? sector)
     {
-        _employerDiscount = sector;
+        _settings = _settings with { EmployerDiscount = sector };
         return this;
     }
 
@@ -87,7 +80,7 @@ public sealed class SalaryCalculationRequestBuilder
     /// </summary>
     public SalaryCalculationRequestBuilder WithAgi(AgiSettings agi)
     {
-        _agi = agi;
+        _settings = _settings with { Agi = agi };
         return this;
     }
 
@@ -96,7 +89,7 @@ public sealed class SalaryCalculationRequestBuilder
     /// </summary>
     public SalaryCalculationRequestBuilder WithRnD(RnDSettings rnd)
     {
-        _rnd = rnd;
+        _settings = _settings with { Education = rnd?.Education };
         return this;
     }
 
@@ -106,7 +99,7 @@ public sealed class SalaryCalculationRequestBuilder
     /// </summary>
     public SalaryCalculationRequestBuilder WithAgiIncludedInNet(bool include = true)
     {
-        _isAgiIncludedInNet = include;
+        _settings = _settings with { IsAgiIncludedInNet = include };
         return this;
     }
 
@@ -121,17 +114,6 @@ public sealed class SalaryCalculationRequestBuilder
             throw new InvalidOperationException("Monthly input data is required. Use WithMonths() to specify.");
         }
 
-        return new SalaryCalculationRequest(
-            _mode,
-            _year,
-            _months,
-            _employeeType,
-            _disability,
-            _isPensioner,
-            _applyMinWageExemption,
-            _employerDiscount,
-            _agi,
-            _rnd,
-            _isAgiIncludedInNet);
+        return _settings.ToRequest(_months, []);
     }
 }

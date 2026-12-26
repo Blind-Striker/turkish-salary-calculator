@@ -34,7 +34,7 @@ public interface ISalaryCalculator
     /// <see cref="SalaryCalculationRequest.Mode"/> property.
     /// </para>
     /// <para>
-    /// Use the fluent builders (<see cref="GrossToNetBuilder"/>, etc.)
+    /// Use the fluent calls (<c>UseGrossToNet</c>, <c>UseNetToGross</c>, <c>UseTotalToGross</c>)
     /// for a more guided API experience, or construct <see cref="SalaryCalculationRequest"/>
     /// directly for full control.
     /// </para>

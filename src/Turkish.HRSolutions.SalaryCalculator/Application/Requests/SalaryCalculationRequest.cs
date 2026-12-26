@@ -29,8 +29,8 @@ namespace Turkish.HRSolutions.SalaryCalculator;
 /// </code>
 /// </para>
 /// <para>
-/// <b>Alternative:</b> Use the mode-specific fluent builders
-/// (<see cref="GrossToNetBuilder"/>, etc.) for a more guided API.
+/// <b>Alternative:</b> Use the fluent calls of a calculator (<c>UseGrossToNet</c>, <c>UseNetToGross</c>,
+/// <c>UseTotalToGross</c>) for a more guided API.
 /// </para>
 /// </remarks>
 /// <param name="Mode">The calculation mode determining how the salary amount is interpreted.</param>
@@ -66,7 +66,20 @@ public sealed record SalaryCalculationRequest(
     /// <summary>
     /// Gets the monthly inputs. The request keeps its own copy, so a later change to a list or an array does not reach it.
     /// </summary>
-    public IReadOnlyList<MonthlyInput> Months { get; init => field = Freeze(value); } = Freeze(Months);
+    public IReadOnlyList<MonthlyInput> Months
+    {
+        get;
+        init
+        {
+            field = Freeze(value);
+
+            // New months in a copy take the place of the ones that could not be made.
+            MonthErrors = [];
+        }
+    } = Freeze(Months);
+
+    /// <summary>The errors that kept the months from being made. The calculation reports them together with those of the other input.</summary>
+    internal IReadOnlyList<Error> MonthErrors { get; init; } = [];
 
     /// <summary>
     /// Gets the employee type, defaulting to Standard if not specified.

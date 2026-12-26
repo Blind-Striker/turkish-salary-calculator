@@ -100,7 +100,7 @@ public sealed class GrossToNetBuilderTests
 
         var request = calculator.UseGrossToNet
             .ForYear(2021)
-            .WithAgi(a => a.SpouseNotWorking().WithChildren(3))
+            .WithAgi(AgiSettings.MarriedSpouseNotWorking(3))
             .Build(MonthlyInput.Uniform(30_000m));
 
         await Assert.That(request.Agi).IsNotNull();
@@ -109,14 +109,14 @@ public sealed class GrossToNetBuilderTests
     }
 
     [Test]
-    public async Task WithRnDSettings_Should_SetRnDSettings()
+    public async Task WithEducation_Should_SetRnDSettings()
     {
         var calculator = CreateCalculator();
 
         var request = calculator.UseGrossToNet
             .ForYear(2024)
             .WithEmployeeType(EmployeeTypeId.RnD5746)
-            .WithRnDSettings(r => r.WithEducation(EducationTypeId.Doctorate))
+            .WithEducation(EducationTypeId.Doctorate)
             .Build(MonthlyInput.Uniform(80_000m));
 
         await Assert.That(request.RnD).IsNotNull();

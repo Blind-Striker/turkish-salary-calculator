@@ -26,18 +26,30 @@ public sealed class AllocationTests
             EmployerDiscount: EmployerSector.Other,
             RnD: RnDSettings.Doctorate());
 
-        await Assert.That(AllocatedBytes(standard)).IsLessThanOrEqualTo(BudgetInBytes);
-        await Assert.That(AllocatedBytes(researcher)).IsLessThanOrEqualTo(BudgetInBytes);
+        await Assert.That(AllocatedBytes(() => Calculator.Calculate(standard))).IsLessThanOrEqualTo(BudgetInBytes);
+        await Assert.That(AllocatedBytes(() => Calculator.Calculate(researcher))).IsLessThanOrEqualTo(BudgetInBytes);
+    }
+
+    [Test]
+    public async Task A_Chain_Should_Allocate_Nothing()
+    {
+        var bytes = AllocatedBytes(static () => Calculator.UseGrossToNet
+            .ForYear(2026)
+            .WithEmployeeType(EmployeeTypeId.RnD5746)
+            .WithEducation(EducationTypeId.Doctorate)
+            .WithEmployerDiscount(EmployerSector.Other));
+
+        await Assert.That(bytes).IsEqualTo(0);
     }
 
     /// <summary>
     /// The smallest of several measurements. A garbage collection in between, which another test can cause, counts memory that
     /// the thread had reserved and not used.
     /// </summary>
-    private static long AllocatedBytes(SalaryCalculationRequest request) => Enumerable.Range(0, 10).Min(_ =>
+    private static long AllocatedBytes<T>(Func<T> act) => Enumerable.Range(0, 10).Min(_ =>
     {
         var before = GC.GetAllocatedBytesForCurrentThread();
-        GC.KeepAlive(Calculator.Calculate(request));
+        act();
 
         return GC.GetAllocatedBytesForCurrentThread() - before;
     });

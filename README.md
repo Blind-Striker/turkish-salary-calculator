@@ -84,11 +84,14 @@ var withAbsence = calculator.UseGrossToNet.ForYear(2026).Calculate(months);
 
 ## The situation of the employee
 
+Every step returns a new calculation and leaves the one before as it is. So you can keep a calculation and use it for many
+salaries, and a step whose result you do not use has no effect.
+
 ```csharp
 var researcher = calculator.UseGrossToNet
     .ForYear(2026)
     .WithEmployeeType(EmployeeTypeId.RnD5746)
-    .WithRnDSettings(rnd => rnd.WithEducation(EducationTypeId.Doctorate))
+    .WithEducation(EducationTypeId.Doctorate)
     .WithEmployerDiscount(EmployerSector.Other)
     .Calculate(MonthlyInput.Uniform(150_000m, workedDays: 30, rndDays: 25));
 
@@ -97,7 +100,7 @@ var disabled = calculator.UseGrossToNet.ForYear(2026).WithDisability(DisabilityD
 
 var family2021 = calculator.UseGrossToNet
     .ForYear(2021)
-    .WithAgi(agi => agi.SpouseNotWorking().WithChildren(2))
+    .WithAgi(AgiSettings.MarriedSpouseNotWorking(2))
     .Calculate(10_000m);
 ```
 
@@ -108,8 +111,8 @@ var family2021 = calculator.UseGrossToNet
 | `WithDisability` | none | Deducts the amount of the degree from the income tax base |
 | `AsPensioner` | no | SGDP instead of the SGK premium, no unemployment insurance |
 | `WithMinWageExemption` | on | The exemption of 2022 and later. Switch it off for a second employer. Before 2022 it matters only for 17103 and 27103 |
-| `WithAgi` | none | The minimum living allowance, until 2021 |
-| `WithRnDSettings` | other personnel | The education that decides the income tax share of Law 5746 |
+| `WithAgi` | none | The minimum living allowance, until 2021: an `AgiSettings` with the spouse and the children |
+| `WithEducation` | other personnel | The education that decides the income tax share of Law 5746 |
 | `WithAgiIncludedInNet` | no | Net to gross only: the entered net wage contains AGI |
 
 | `EmployeeTypeId` | For |
@@ -122,7 +125,7 @@ var family2021 = calculator.UseGrossToNet
 
 ## Results, errors and warnings
 
-`Calculate` does not throw for wrong input. It returns every mistake at once:
+`Calculate` does not throw for wrong input. It returns every mistake at once, also those of `FillForward` and `FillBackward`:
 
 ```csharp
 var wrong = calculator.UseGrossToNet.ForYear(1999).Calculate(-1m);
@@ -135,7 +138,7 @@ var messages = wrong.IsFailure
 A setting that has no effect, such as AGI in 2026, does not stop the calculation. It adds a warning:
 
 ```csharp
-var ignored = calculator.UseGrossToNet.ForYear(2026).WithAgi(agi => agi.Unmarried()).Calculate(60_000m);
+var ignored = calculator.UseGrossToNet.ForYear(2026).WithAgi(AgiSettings.Unmarried()).Calculate(60_000m);
 
 var succeeded = ignored.IsSuccess;
 var warnings = ignored.Warnings.ToList();

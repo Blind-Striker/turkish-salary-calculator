@@ -45,6 +45,12 @@ foreach (var (name, calculator) in calculators)
     }
 }
 
+// The fluent calls are generic over the direction, and a native program holds only the directions that it uses.
+var fluentGross = calculators[0].Calculator.UseNetToGross.ForYear(2026).WithAgiIncludedInNet(false).Calculate(47_356.62m).Value.MonthlyBreakdowns[0].CalculatedGrossSalary;
+var isFluentRight = Math.Abs(fluentGross - 60_000m) <= 0.01m;
+faults += isFluentRight ? 0 : 1;
+Console.WriteLine(string.Create(CultureInfo.InvariantCulture, $"{(isFluentRight ? "ok   " : "FAULT")} fluent calls: gross {fluentGross:F2}"));
+
 // The version comes from an attribute and the hash from JSON that is written, which a trimmed program can lose.
 var embedded = SalaryParameters.Embedded.Revision;
 var custom = SalaryParameters.FromFiles(years, constants).Revision;

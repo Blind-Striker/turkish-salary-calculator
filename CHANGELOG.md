@@ -12,7 +12,9 @@ Nothing has been published yet. This is what the first release contains.
 - Ten employee types, disability degrees, pensioners, R&D days and education, the minimum living allowance (AGI) until 2021
   and the minimum wage exemption since 2022.
 - Employer premium rates by period, and the employer discount by sector (`WithEmployerDiscount`).
-- All input errors at once, and warnings for settings without effect.
+- Fluent calls that ask for the direction and then for the year. Every step is a value of its own, so a calculation can be kept and
+  used again.
+- All input errors at once, also those of the months, and warnings for settings without effect.
 - Metadata for forms: years, types, and which settings have an effect.
 - Embedded parameters, a year of your own on top of them, or your own files, texts or objects (`SalaryParameters`). A rate, wage or
   type that cannot be right is refused when the parameters are made, and the exception names every fault.

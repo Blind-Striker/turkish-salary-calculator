@@ -13,9 +13,14 @@ new SalaryCalculationRequest(…) ───────────────�
 ```
 
 The request record is the contract, builders only fill it ([ADR-0002](../adr/0002-the-request-is-the-contract.md)). A new
-setting is an optional `init` property of the record, a method on `SalaryCalculationBuilder<TBuilder>` and one on
-`SalaryCalculationRequestBuilder`. A setting for one mode belongs to the builder of that mode, as `WithAgiIncludedInNet`.
+setting is an optional `init` property of the record, a property of the internal `CalculationSettings`, a method on
+`Calculation<TDirection>` and one on `SalaryCalculationRequestBuilder`. A setting for one direction is an extension method for that
+direction, as `WithAgiIncludedInNet`.
 
+- **The direction comes first, then the year.** An entry point returns a `YearStep<TDirection>` that offers only `ForYear`, so the
+  compiler refuses a calculation without a year.
+- **A fluent step is a new value.** `Calculation<TDirection>` is an immutable struct and allocates nothing. Setting something twice
+  replaces it as a whole. Every step carries `[Pure]`, so that an analyzer can warn about a step whose result nobody uses.
 - **Requests are immutable and unchecked.** A request copies its months, so a later change to the array does not reach it ([ADR-0006](../adr/0006-requests-do-not-check-themselves.md)).
 - **A year always has twelve months, January to December in order.** A month without work has salary 0 or 0 days.
   `MonthlyInput.Uniform`, `FillForward` and `FillBackward` make them. `FillForward` insists on January, because a guess for
@@ -34,7 +39,8 @@ library. Internal types keep the namespace of their folder. `NamespacePolicyTest
 ## Errors and warnings
 
 `Calculate` returns all errors at once and never throws for input
-([ADR-0003](../adr/0003-results-instead-of-exceptions.md)). The rule for a new check: input that would give wrong amounts is
+([ADR-0003](../adr/0003-results-instead-of-exceptions.md)). Months that could not be made give their own errors in place of the check of
+the months. Only a `default` value of `Calculation<TDirection>`, which has no calculator, throws. The rule for a new check: input that would give wrong amounts is
 an error; a setting that has no effect is a warning.
 
 | Code | Meaning |

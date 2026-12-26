@@ -37,8 +37,8 @@ public sealed class BuilderConsistencyTests
             .AsPensioner()
             .WithMinWageExemption(false)
             .WithEmployerDiscount(EmployerSector.Manufacturing)
-            .WithAgi(a => a.SpouseNotWorking().WithChildren(2))
-            .WithRnDSettings(r => r.WithEducation(EducationTypeId.Doctorate))
+            .WithAgi(AgiSettings.MarriedSpouseNotWorking(2))
+            .WithEducation(EducationTypeId.Doctorate)
             .Build(months);
 
         var fromRequestBuilder = SalaryCalculationRequest.For(2021)
@@ -192,7 +192,7 @@ public sealed class BuilderConsistencyTests
             .WithEmployeeType(EmployeeTypeId.Teknokent4691)
             .WithDisability(DisabilityDegreeId.Second)
             .WithEmployerDiscount(EmployerSector.Manufacturing)
-            .WithRnDSettings(r => r.WithEducation(EducationTypeId.MastersOrFundamentalSciencesBachelors))
+            .WithEducation(EducationTypeId.MastersOrFundamentalSciencesBachelors)
             .Calculate(months);
 
         var request = SalaryCalculationRequest.For(2024)

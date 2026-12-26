@@ -86,13 +86,13 @@ public sealed class NetToGrossBuilderTests
 
         var withoutAgi = calculator.UseNetToGross
             .ForYear(2021)
-            .WithAgi(a => a.SpouseNotWorking().WithChildren(2))
+            .WithAgi(AgiSettings.MarriedSpouseNotWorking(2))
             .WithAgiIncludedInNet(false)
             .Calculate(25_000m);
 
         var withAgi = calculator.UseNetToGross
             .ForYear(2021)
-            .WithAgi(a => a.SpouseNotWorking().WithChildren(2))
+            .WithAgi(AgiSettings.MarriedSpouseNotWorking(2))
             .WithAgiIncludedInNet(true)
             .Calculate(25_000m);
 

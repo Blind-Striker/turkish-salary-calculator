@@ -144,7 +144,7 @@ public sealed partial class ReadmeExamplesTests
         var researcher = calculator.UseGrossToNet
             .ForYear(2026)
             .WithEmployeeType(EmployeeTypeId.RnD5746)
-            .WithRnDSettings(rnd => rnd.WithEducation(EducationTypeId.Doctorate))
+            .WithEducation(EducationTypeId.Doctorate)
             .WithEmployerDiscount(EmployerSector.Other)
             .Calculate(MonthlyInput.Uniform(150_000m, workedDays: 30, rndDays: 25));
 
@@ -153,7 +153,7 @@ public sealed partial class ReadmeExamplesTests
 
         var family2021 = calculator.UseGrossToNet
             .ForYear(2021)
-            .WithAgi(agi => agi.SpouseNotWorking().WithChildren(2))
+            .WithAgi(AgiSettings.MarriedSpouseNotWorking(2))
             .Calculate(10_000m);
         // end
 
@@ -186,7 +186,7 @@ public sealed partial class ReadmeExamplesTests
         var calculator = Calculator;
 
         // README
-        var ignored = calculator.UseGrossToNet.ForYear(2026).WithAgi(agi => agi.Unmarried()).Calculate(60_000m);
+        var ignored = calculator.UseGrossToNet.ForYear(2026).WithAgi(AgiSettings.Unmarried()).Calculate(60_000m);
 
         var succeeded = ignored.IsSuccess;
         var warnings = ignored.Warnings.ToList();
