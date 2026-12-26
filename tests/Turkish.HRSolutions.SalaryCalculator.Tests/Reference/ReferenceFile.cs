@@ -42,5 +42,6 @@ internal static class ReferenceFile
 
     public static int Integer(string value) => int.Parse(value, CultureInfo.InvariantCulture);
 
-    public static decimal Amount(string value) => decimal.Parse(value, CultureInfo.InvariantCulture);
+    /// <summary>Without group separators, because "4000,0" would be read as 40000.</summary>
+    public static decimal Amount(string value) => decimal.Parse(value, NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture);
 }
