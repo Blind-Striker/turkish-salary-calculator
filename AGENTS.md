@@ -36,8 +36,8 @@ done. Every design, plan and brief starts from it.
 - Keep affected documentation current in the same change as code. Every current fact has one
   canonical owner; other mentions are brief relays.
 - Write nothing a reviewer could not vouch for: no unrequested code, no parallel abstraction, no
-  masked error, no unproven test (`docs/engineering/slop-review.md`). Tests are never removed in bulk
-  (`docs/engineering/testing.md`).
+  masked error, no unproven test (`docs/engineering/slop-review.md`). Tests are not removed in bulk
+  without the review that its section Gardening asks for.
 - Correct what an analyzer or slopwatch reports. When a rule is wrong for valid code, the answer is a narrow arbitration
   that names the winner (`docs/engineering/quality-gates.md`, Analyzer policy); a suppression comes last and needs the
   maintainer's approval (`docs/engineering/slop-review.md`, Suppression policy).

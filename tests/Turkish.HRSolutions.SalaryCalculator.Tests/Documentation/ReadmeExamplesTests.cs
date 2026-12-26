@@ -272,10 +272,11 @@ public sealed partial class ReadmeExamplesTests
     private static string WithoutUsings(string code)
         => string.Join('\n', code.Split('\n').Where(line => line.Length > 0 && !line.StartsWith("using ", StringComparison.Ordinal)));
 
-    [GeneratedRegex("^```(csharp|cs|c#)\n(?<code>.*?)\n```$", RegexOptions.Multiline | RegexOptions.Singleline | RegexOptions.ExplicitCapture, matchTimeoutMilliseconds: Timeout.Infinite)]
+    // The two block patterns search the rest of the text again for every opening line without an end, so they keep a time limit.
+    [GeneratedRegex("^```(csharp|cs|c#)\n(?<code>.*?)\n```$", RegexOptions.Multiline | RegexOptions.Singleline | RegexOptions.ExplicitCapture, matchTimeoutMilliseconds: 10_000)]
     private static partial Regex ReadmeBlock();
 
-    [GeneratedRegex("^// README\n(?<code>.*?)\n// end$", RegexOptions.Multiline | RegexOptions.Singleline | RegexOptions.ExplicitCapture, matchTimeoutMilliseconds: Timeout.Infinite)]
+    [GeneratedRegex("^// README\n(?<code>.*?)\n// end$", RegexOptions.Multiline | RegexOptions.Singleline | RegexOptions.ExplicitCapture, matchTimeoutMilliseconds: 10_000)]
     private static partial Regex SourceBlock();
 
     [GeneratedRegex("^using (?<name>[A-Za-z.]+);$", RegexOptions.Multiline | RegexOptions.ExplicitCapture, matchTimeoutMilliseconds: Timeout.Infinite)]

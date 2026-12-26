@@ -7,6 +7,8 @@ namespace Turkish.HRSolutions.SalaryCalculator.Tests.Unit.Infrastructure;
 
 public sealed partial class JsonLoaderTests
 {
+    private const string ValidObject = """{ "Name": "Test", "Value": 123 }""";
+
     private sealed record TestObject(string Name, int Value);
 
     [JsonSourceGenerationOptions(WriteIndented = true)]
@@ -14,18 +16,10 @@ public sealed partial class JsonLoaderTests
     private sealed partial class TestJsonContext : JsonSerializerContext;
 
     [Test]
-    public async Task Load_Should_ReturnSuccess_When_JsonIsValid()
+    public async Task Load_Should_Return_Success_When_The_Json_Is_Valid()
     {
-        // Arrange
-        const string json = """
-                   {
-                     "Name": "Test",
-                     "Value": 123
-                   }
-                   """;
-
         // Act
-        var result = new JsonLoader(new TextSource(json)).Load(TestJsonContext.Default.TestObject);
+        var result = new JsonLoader(new TextSource(ValidObject)).Load(TestJsonContext.Default.TestObject);
 
         // Assert
         await Assert.That(result.IsSuccess).IsTrue();
@@ -37,7 +31,7 @@ public sealed partial class JsonLoaderTests
     [Test]
     [Arguments("{ Invalid Json }")]
     [Arguments("")]
-    public async Task Load_Should_ReturnFailure_When_JsonIsInvalid(string json)
+    public async Task Load_Should_Return_A_Failure_When_The_Json_Is_Invalid(string json)
     {
         // Act
         var result = new JsonLoader(new TextSource(json)).Load(TestJsonContext.Default.TestObject);

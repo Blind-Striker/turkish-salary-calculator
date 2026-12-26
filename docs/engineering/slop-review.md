@@ -85,7 +85,7 @@ is noise.
 | SLOP-T05 | Redundant tests and oversized test classes | M |
 | SLOP-T06 | Asserting implementation detail instead of the contract | L–M |
 | SLOP-T07 | A verdict decided by the clock | M–H |
-| SLOP-T08 | A test for a case the public contract or a parameter file cannot produce | L |
+| SLOP-T08 | A test for a case the public contract, a parameter file or the wire format cannot produce | L |
 | SLOP-T09 | Snapshot auto-accept | H |
 | SLOP-T10 | A test of a test helper that could not silently give a wrong result | M |
 
@@ -151,7 +151,7 @@ catches. Each item is pass, fail or not applicable, and a fail names its reason.
   evidence from the law that the old expectation was wrong.
 - **T6. Assert the contract,** not implementation detail.
 - **T7. The event decides, never the clock** (`testing.md` §6). A verdict never rests on a duration.
-- **T8. The case is reachable** through the public contract or a parameter file.
+- **T8. The case is reachable** through the public contract, a parameter file or the wire format.
 - **T9. Tests of string-shaping code cover the boundaries:** separators at both ends, and escape
   characters next to quotes.
 - **T10. It earns its place.** Deleting the test would let a named defect through unnoticed
@@ -176,9 +176,8 @@ A suppression silences a gate, so it is rare, visible and counted:
   - `#pragma warning disable`;
   - `[SuppressMessage]`;
   - `.editorconfig` severities, `.globalconfig` and `<NoWarn>`.
-- **It is counted.** Today no code file and no project file holds one, and slopwatch fails on the first, so its baseline
-  (`.slopwatch/baseline.json`) moves in the same pull request as the suppression. The arbitrations in `.editorconfig` and
-  `.globalconfig` are counted by the reviewer.
+- **It is counted.** The reviewer counts every channel above and names each change of the count in the review, because
+  slopwatch accepts a suppression that carries a reason. Today only `.editorconfig` and `.globalconfig` hold entries.
 - **A best-effort swallow** is a failure the caller cannot act on, such as cleanup after the
   outcome is already decided. It uses a reason-bearing `[SlopwatchSuppress("SW003", "...")]` that
   says where the failure is observed. A discarded `Try…` result is not a substitute.
@@ -233,6 +232,5 @@ stays.
 |---|---|
 | SLOP-G1 to G5, and generated output under "Not slop here" | Nothing is generated |
 | Claims about OpenCode (P3) | Claims about the law, with the same demand |
-| The wire format as a way to reach a case (T8, SLOP-T08) | Nothing goes over a wire; the parameter file stands in its place |
 | The suppression ledger, a test that fails on every added, removed or changed suppression | Not here yet: a reviewer has to see a changed arbitration until it is |
 | The research behind the catalog | It is a private document of that repository |

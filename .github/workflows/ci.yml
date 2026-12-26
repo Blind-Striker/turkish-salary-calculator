@@ -77,7 +77,7 @@ jobs:
       - name: Test
         run: dotnet test --configuration Release --no-build
 
-  # The recorded outputs run in every leg above. This job proves that the recording still matches the Angular project.
+  # The recorded outputs run in every leg above. This job compares the library with the Angular project itself.
   angular:
     name: Live Angular comparison
     runs-on: ubuntu-24.04
@@ -94,9 +94,6 @@ jobs:
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version: 1.5.0
-
-      - name: Install the packages of the Angular calculator CLI
-        run: cd tests/tools/angular-parity-fixtures && bun install --frozen-lockfile --ignore-scripts
 
       - name: Compare
         run: >

@@ -66,13 +66,6 @@ public sealed class AngularCalculatorClient : IAsyncInitializer, IAsyncDisposabl
                     "Angular calculator CLI not found at " + calculateTsPath);
             }
 
-            if (!_fileSystem.Directory.Exists(_fileSystem.Path.Combine(_cliDirectory, "node_modules")))
-            {
-                throw new InvalidOperationException(
-                    "The packages of the Angular calculator CLI are not installed. Run once: "
-                    + "cd tests/tools/angular-parity-fixtures && bun install --frozen-lockfile --ignore-scripts");
-            }
-
             _initialized = true;
         }
         finally

@@ -95,7 +95,11 @@ for a pile of static steps.
   they never reproduce the registration list in a parallel test-only root.
 - **Cross-cutting CLI options ride an interceptor** (logging verbosity, global options), never
   copy-pasted per command. The composition root registers one exception handler for refusal output
-  and exit mapping; commands do not catch refusals.
+  and exit mapping; commands do not catch refusals. The Tools library's interrupt type owns Ctrl+C
+  subscription, and SIGTERM subscription on Linux and macOS; the file-based entry reaches it through
+  `ToolApp.RunUntilInterruptedAsync`.
+- **Tool logging uses MEL end to end**: structured `ILogger<T>` consumption, a Spectre-backed console provider, and an
+  optional file provider configured by global log-level/log-file settings.
 - **Statics never perform outside-world operations.** The composition root may instantiate
   and register adapters; actual filesystem, console, time, environment, process, and network
   work occurs only through injected seams. The TestableIO analyzer enforces the filesystem
@@ -204,6 +208,5 @@ preferences.
 | Generated output and wire models (introduction, §3) | Nothing is generated |
 | Native interop holders as a static home (§2) | No native call |
 | The SDK takes no DI dependency (§2) | One package with interfaces only, so that `AddSalaryCalculator` does not need a second package. The roadmap holds the split |
-| Tool logging through Microsoft.Extensions.Logging with a console and a file provider, and one interrupt type that owns Ctrl+C, and SIGTERM on Linux and macOS (§2) | Not here yet. A command that logs, runs long or works on the network does not come without them, in that form |
 | The shipped library in vertical slices with flat namespaces, `Models/` and `Abstractions/` groups, a root `Internal/`, `Hosting/`, and the namespace-policy test (§4) | The maintainer chose layers in February 2026. A move now would change the namespace of every public type |
 | DI extension methods in the namespace of Microsoft.Extensions.DependencyInjection (§4) | `AddSalaryCalculator` lives in the library's own namespace, which the README names |

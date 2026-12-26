@@ -12,7 +12,7 @@ public sealed class AngularParityTests
 {
     /// <summary>
     /// Shared Angular calculator client (per test session).
-    /// Handles npm install and initialization once.
+    /// Checks the prerequisites once.
     /// </summary>
     [ClassDataSource<AngularCalculatorClient>(Shared = SharedType.PerTestSession)]
     public required AngularCalculatorClient AngularClient { get; init; }

@@ -10,7 +10,7 @@ namespace Turkish.HRSolutions.SalaryCalculator.Tests.Reference;
 /// A 2026 payroll of an R&amp;D employee from the calculator of focusarge.com, taken on 2026-12-26: laws 4691 and 5746, every
 /// education, full and partial R&amp;D months, and wages on both sides of the R&amp;D wage cap.
 /// Months with some R&amp;D days above the cap are left out: that calculator applies the cap to the whole wage, this library to
-/// the R&amp;D part, and the law leaves room for both.
+/// the R&amp;D part.
 /// </summary>
 public sealed record RnDReferenceScenario(string Name, SalaryCalculationRequest Request, IReadOnlyList<ReferenceMonth> Months) : IWitness
 {

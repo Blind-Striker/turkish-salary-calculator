@@ -132,7 +132,9 @@ never got a machine, or that was renamed or removed, is a failure and not a sile
 
 ## Clone gate
 
-The detector ignores using directives and one anchored argument-guard line, `ArgumentNullException.ThrowIfNull(name);`.
+The detector ignores using directives and three anchored argument-guard lines: the one-field
+constructor assignment `_name = name ?? throw new ArgumentNullException(nameof(name));`,
+`ArgumentNullException.ThrowIfNull(name);` and `ArgumentException.ThrowIfNullOrWhiteSpace(name);`.
 They carry no logic, so a guard prelude alone is never a clone, while a duplicated body around it
 still is.
 
@@ -159,7 +161,9 @@ enumeration. Do not speculate: performance claims are settled by benchmarks in
 
 Performance changes carry exact before/after evidence. Intentional contract costs, such as twelve immutable months in
 every result, are not disguised as optimization opportunities. A claim quotes the exact bytes of the full JSON report, not
-a rounded `KB`. Every `GlobalSetup` refuses a request that does not give the result it claims to measure.
+a rounded `KB`. Each benchmark class owns one operation family and decomposes it as a component ladder
+(complete operation, validation of the request, the search for the gross wage, the composition of the result), so
+a regression attributes to a component rather than merely registering end to end. Every `GlobalSetup` refuses a request that does not give the result it claims to measure.
 
 Benchmark cadence follows scope. An increment-level check is targeted and cheap: filter to what the change touches and run
 `--job short` (`--job Dry` first when requests or benchmark code changed); its exact allocation columns are the before/after comparison, and its
@@ -242,8 +246,8 @@ On Windows the publish needs the C++ linker: [developing-on-windows.md](developi
 | The passes for service elections and native AOT in the test suite; the measured number of test modules | No test here loads a machine for minutes. The native program is a CI job of its own |
 | Generator checks and formatting of generated output; the generated scope of the clone gate | Nothing is generated |
 | The leg against the distributed server build | No server |
-| Component ladders, wire columns and generator benchmarks | A calculation has no pipeline of components and no wire, and nothing is generated |
+| Wire columns, sizes of fixtures, and generator benchmarks | A calculation has no wire and one size, a year; nothing is generated |
 
 These could apply and are not here yet; `../ROADMAP.md` has the work: the suppression ledger, the guards over test code,
 `DOTNET_CLI_HOME` and comments, the test roster, hang dumps and time limits, the ceilings, time limit and saved reports of the
-clone gate, package validation, a consumer built from the packed package, and a cold-start benchmark.
+clone gate, package validation, a consumer built from the packed package, and benchmarks of the components and of a cold start.

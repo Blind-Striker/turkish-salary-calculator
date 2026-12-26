@@ -31,9 +31,10 @@ The last test for a distinct failure in one of these always stays, unless anothe
 the same failure:
 
 - a payroll amount, a rate, a limit or the date on which one changed;
-- the public API and the format of the parameter files;
+- the public API, the format of the parameter files, and the wire contract where there is one (the sample API, the answers
+  of the Angular project);
 - a refusal: an input, a year or a parameter file that must not give an amount;
-- process behaviour, cancellation and the release of resources, in the repository's tools;
+- process behaviour, cancellation and the release of resources, wherever a process is started;
 - rare data that a consumer can receive, such as an unknown employee type or a month without a wage.
 
 Keep a test that alone catches a product regression, whichever folder it lives in. Test a helper
@@ -81,7 +82,7 @@ sized to need:
   `Unit/`: `Application/Validation/CapabilityPolicy.cs` is tested in
   `Unit/Application/Validation/CapabilityPolicyTests.cs`. Test namespaces follow test folders, so a test folder named
   like a BCL type shadows it there.
-- A helper or fixture used by one slice lives in that slice's folder. Helpers and fixtures used by several slices stay in
+- A helper or fixture used by one slice lives in that slice's `Support/` or `Fixtures/`. Helpers and fixtures used by several slices stay in
   the test project's root `Support/` and `Fixtures/`. There is no separate test-support project.
 - Tests whose subject is the whole calculation do not mirror a file. They live in `Reference/` (section 9), `Parity/`
   (the Angular project) and `Documentation/` (the examples of the README).
@@ -94,7 +95,8 @@ sized to need:
 `System.IO.Abstractions.IFileSystem` contract (sealed decision; its analyzer enforces it wherever an abstractions assembly is
 referenced — even test code reaches `Path` through `IFileSystem.Path`):
 
-- Unit and contract tests: `MockFileSystem`.
+- Unit and contract tests: `MockFileSystem`, assembled
+  through the scenario builders.
 - Tests that run a real process, and full-artifact smoke tests: the real file system of the same library.
 - Raw `System.IO` never appears in test code, and no second filesystem fake is ever
   introduced — one canonical fake per repository. Fault injection decorates that fake: an
@@ -111,8 +113,8 @@ referenced — even test code reaches `Path` through `IFileSystem.Path`):
 **Raw JSON/XML/string-literal dumps pasted inline in test methods are forbidden.** A
 test body states *intent*; the data it runs on lives in one of three sanctioned homes:
 
-1. **Fixture files**, copied beside the test program — in the folder of the slice that uses them, or the test
-   project's root `Fixtures/` when several slices share them, loaded by name. The default for file-shaped data:
+1. **Embedded fixture files** — in the `Fixtures/` folder of the slice that uses them, or the test
+   project's root `Fixtures/` when several slices share them, loaded through a resource-loader helper by name. The default for file-shaped data:
    one small file per quirk, named for the construct it isolates, reviewable on its own.
 2. **Typed builders** — for variation families where files would multiply: red tests
    composing a valid base plus exactly one offending construct through the builder. The
@@ -183,7 +185,7 @@ The live comparison starts the Angular project under Bun. That process gets its 
 the pinned submodule. It inherits the environment of the test run, and nothing in it is read. No test, and no developer
 running `dotnet test`, exports anything to make that true.
 
-- **Fail fast, never skip.** A missing submodule or a missing install is an instructive error that names the command to
+- **Fail fast, never skip.** A missing submodule, a missing install or a missing Bun is an instructive error that names the command to
   run, not a skipped test.
 - **An owned process never outlives its fixture.** Teardown ends every process its test started and
   waits for each to be finished before it removes the folder the process used. Finished means the process has closed its
@@ -202,8 +204,8 @@ running `dotnet test`, exports anything to make that true.
 ## 7. Anti-patterns (never)
 
 - Inline data dumps (§3).
-- Real file I/O in a unit or contract test; raw `System.IO` anywhere in tests. Fixture files
-  beside the test program and a parameter file that the public door opens (§2) are the exceptions.
+- Real file I/O in a unit or contract test; raw `System.IO` anywhere in tests. A parameter file
+  that the public door opens (§2) is the exception, because the file itself is the subject.
 - Count assertions against the parameter files — a count describes one state of the law, and a
   count test turns every legitimate new year into noise.
 - `Skip`. This document sanctions no skip mechanism; a missing prerequisite is an instructive
@@ -245,7 +247,8 @@ anyone relies on them.
 
 ## 9. Only in this repository
 
-**An amount is right when the law or an independent calculator confirms it, not when it equals our own output.** Two
+**An amount is right when the law says so, not when it equals our own output** (ADR-0001). An independent calculator is a
+witness: it can support an amount, and it can be wrong too. Two
 implementations that agree can both be wrong, and here they were. An amount that is not what the law says is a wrong
 result in the sense of section 8.
 
@@ -256,10 +259,10 @@ result in the sense of section 8.
 | **Witnesses**: `Reference/` | Is the amount right? | always |
 | Every parameter has a witness | Would somebody notice a wrong number? | always |
 | Every combination | Does any mix of settings break what is true for every payroll? | always |
-| Live Angular comparison | Does the recording still match the Angular project? | CI, and by hand |
+| Live Angular comparison | Does the library still match the Angular project that is checked out? | CI, and by hand |
 
 **Existing tests are years of work.** Remove one only with the evidence that section 7 asks for, and name it in the pull
-request. Never remove tests in bulk.
+request. For more than a few at once, `slop-review.md` (Gardening) asks for two independent readers and a proof.
 
 A **witness** is a calculation whose answer comes from the law or from somebody else's calculator, never from this library.
 
@@ -293,9 +296,7 @@ dotnet test
 # One class, or one test
 dotnet run --project tests/Turkish.HRSolutions.SalaryCalculator.Tests -f net11.0 -- --treenode-filter "/*/*/RequestValidationTests/*"
 
-# The live comparison: needs Bun and, once, these two lines
-git submodule update --init
-(cd tests/tools/angular-parity-fixtures && bun install --frozen-lockfile --ignore-scripts)
+# The live comparison: needs Bun and the submodule (git submodule update --init)
 dotnet run --project tests/Turkish.HRSolutions.SalaryCalculator.Tests -f net11.0 -- --treenode-filter "/*/*/AngularParityTests/*"
 
 # Record the Angular outputs again: after an update of external/maas-hesaplama, or for a new scenario
@@ -312,10 +313,9 @@ that it does not have; use the witnesses for that.
 
 | Rule of opencode-sdk-dotnet | Why not here |
 |---|---|
-| §1: the wire contract, secrets and the generator in the list of last tests | There are none. The amounts, the parameter files and the refusals stand there instead |
+| §1: secrets and the generator in the list of last tests | There are none. The amounts, the parameter files and the refusals stand there instead |
 | §1: test files that several projects compile through links (`tests/Shared/`) | No file is shared yet |
-| §3: fixtures as embedded resources | They are copied beside the test program, because the parameter files that ship with the library are tested as files |
-| §3: generated record readers, bound-model corpus, transport and union tests | Nothing is generated, and nothing goes over a wire |
+| §3: generated record readers, bound-model corpus, transport and union tests | Nothing is generated, and the library has no transport |
 | §5: emitter snapshots, the launcher's exit watches, handle census and sampling-gap detector, shared SDK compilations | They test the launcher and the generator |
 | §6: isolation of the OpenCode server (environment map, scrubbed credentials, machine-wide configuration, run roots, model discovery, client locations, plugin tests, another build of the server) | No server. The rules that hold for any outside process stayed |
 | §6: cleanup steps with a budget of their own, each timed | The one outside process ends by itself after each answer |
