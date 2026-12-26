@@ -9,7 +9,7 @@ using Turkish.HRSolutions.SalaryCalculator.Infrastructure.DependencyInjection;
 
 // Uses the library as a native program does: calculators from every source, every mode, and the memory of one year.
 // The exit code is the number of faults.
-const long budgetInBytes = 6_500;
+const long budgetInBytes = 6_000;
 
 var years = Path.Combine(AppContext.BaseDirectory, "parameters", "year-constants.json");
 var constants = Path.Combine(AppContext.BaseDirectory, "parameters", "calculation-constants.json");

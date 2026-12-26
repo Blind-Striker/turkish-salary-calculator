@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Spectre.Console;
 using Spectre.Console.Cli;
 using Spectre.Console.Cli.Extensions.DependencyInjection;
+using Turkish.HRSolutions.Tools.Benchmarks;
 using Turkish.HRSolutions.Tools.Clones;
 using Turkish.HRSolutions.Tools.Commands;
 
@@ -38,6 +39,7 @@ public static class ToolApp
         services.AddSingleton<IFileSystem, FileSystem>();
         services.AddSingleton(AnsiConsole.Console);
         services.AddSingleton<CloneDetector>();
+        services.AddSingleton<BenchmarkRun>();
 
         return services;
     }
@@ -55,5 +57,11 @@ public static class ToolApp
         configurator
             .AddCommand<VerifyClonesCommand>("verify-clones")
             .WithDescription("Find copied C# code that the committed baselines do not hold.");
+        configurator
+            .AddCommand<CheckAllocationsCommand>("check-allocations")
+            .WithDescription("Compare the bytes of a benchmark run with the recorded ones.");
+        configurator
+            .AddCommand<CompareBenchmarksCommand>("compare-benchmarks")
+            .WithDescription("Print two benchmark runs side by side, for a pull request.");
     }
 }

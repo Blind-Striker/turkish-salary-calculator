@@ -11,7 +11,6 @@ namespace Turkish.HRSolutions.SalaryCalculator.Performance.Tests;
 /// <summary>
 /// One year in each mode, for the simplest employee and for the one with the most rules.
 /// </summary>
-[MemoryDiagnoser]
 public class YearBenchmarks
 {
     private readonly ISalaryCalculator _calculator = SalaryCalculatorBuilder.Create();

@@ -10,8 +10,8 @@ namespace Turkish.HRSolutions.SalaryCalculator.Tests.Unit.Application.Services;
 /// </summary>
 public sealed class AllocationTests
 {
-    /// <summary>The result of one year is about 6,200 bytes. One more object in the search would cost several times that.</summary>
-    private const long BudgetInBytes = 6_500;
+    /// <summary>The result of one year is about 5,800 bytes. One more object in the search would cost several times that.</summary>
+    private const long BudgetInBytes = 6_000;
 
     private static readonly ISalaryCalculator Calculator = SalaryCalculatorBuilder.Create();
 

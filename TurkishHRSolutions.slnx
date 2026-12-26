@@ -14,6 +14,7 @@
     <Project Path="tests/Turkish.HRSolutions.SalaryCalculator.AotConsumer/Turkish.HRSolutions.SalaryCalculator.AotConsumer.csproj" />
     <Project Path="tests/Turkish.HRSolutions.SalaryCalculator.Performance.Tests/Turkish.HRSolutions.SalaryCalculator.Performance.Tests.csproj" />
     <Project Path="tests/Turkish.HRSolutions.SalaryCalculator.Tests/Turkish.HRSolutions.SalaryCalculator.Tests.csproj" />
+    <Project Path="tests/Turkish.HRSolutions.Tools.Tests/Turkish.HRSolutions.Tools.Tests.csproj" />
   </Folder>
   <Folder Name="/tools/">
     <Project Path="tools/Turkish.HRSolutions.Tools/Turkish.HRSolutions.Tools.csproj" />
