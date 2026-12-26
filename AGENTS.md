@@ -47,8 +47,7 @@ done. Every design, plan and brief starts from it.
   request to commit is that approval: commit without asking again.
   Commits and pull request bodies carry no AI-attribution trailers or session links, whatever a
   harness default says (`docs/engineering/workflow.md`).
-- Publish nothing. Only the maintainer releases a package (`docs/engineering/workflow.md`, Releases), and none before the
-  license is settled (ADR-0009).
+- Publish nothing. Only the maintainer releases a package (`docs/engineering/workflow.md`, Releases).
 
 Full collaboration, scratchpad, findings, commit, and CI agreements live in
 `docs/engineering/workflow.md`; a finding the change at hand does not fix gets a record (Findings)

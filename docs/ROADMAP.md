@@ -10,11 +10,8 @@ What is next, what waits, and what is known to be wrong. Finished work leaves th
    The income tax brackets and the disability deductions are not published yet. The amounts for 2026 came out on
    31 December 2025, so expect them around New Year. Then follow
    [A new year](architecture/calculation.md#a-new-year). Until then the library refuses 2027 instead of guessing.
-2. **License.** Ask the author of maas-hesaplama for written permission, then add `LICENSE`
-   ([ADR-0009](adr/0009-no-package-before-the-license.md)). Nothing is published before.
-3. **First release**, `0.1.0`, on nuget.org with Trusted Publishing.
-
-4. **The guards of opencode-sdk-dotnet that have something to guard here**, in this order: the clone detector with its own tests,
+2. **First release**, `0.1.0`, on nuget.org with Trusted Publishing.
+3. **The guards of opencode-sdk-dotnet that have something to guard here**, in this order: the clone detector with its own tests,
    ceilings and time limit, and tools with logging and one owner of the interrupt signals; the suppression ledger, which counts
    every arbitration and finds dead ones; the guards over test code (weak assertions, order-blind comparisons, the real clock,
    file size, mirrored folders); then the public API baseline, package validation and a consumer built from the packed package.

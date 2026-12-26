@@ -18,7 +18,7 @@
     <RepositoryType>git</RepositoryType>
     <PackageProjectUrl>https://github.com/Blind-Striker/turkish-salary-calculator</PackageProjectUrl>
     <IsPackable>false</IsPackable>
-    <PackageLicenseFile Condition="Exists('$(MSBuildThisFileDirectory)LICENSE')">LICENSE</PackageLicenseFile>
+    <PackageLicenseFile>LICENSE</PackageLicenseFile>
     <CheckEolTargetFramework>true</CheckEolTargetFramework>
 
     <PublishRepositoryUrl>true</PublishRepositoryUrl>
@@ -83,8 +83,9 @@
     </PackageReference>
   </ItemGroup>
 
-  <ItemGroup Condition="'$(PackageLicenseFile)' != ''">
+  <ItemGroup>
     <None Include="$(MSBuildThisFileDirectory)LICENSE" Visible="false" Pack="true" PackagePath=""/>
+    <None Include="$(MSBuildThisFileDirectory)THIRD-PARTY-NOTICES.md" Visible="false" Pack="true" PackagePath=""/>
   </ItemGroup>
 
   <ItemGroup>
