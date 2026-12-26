@@ -1,3 +1,4 @@
+using Turkish.HRSolutions.SalaryCalculator.Common.Results;
 using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Identifiers;
 using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Parameters;
 
@@ -23,6 +24,12 @@ namespace Turkish.HRSolutions.SalaryCalculator.Application.Providers;
 /// </remarks>
 public interface ICalculationConstantsProvider
 {
+    /// <summary>
+    /// Why the parameters could not be loaded, or an empty list. A calculator is not made while there is an error,
+    /// and its exception names the errors.
+    /// </summary>
+    public IReadOnlyList<Error> LoadErrors => [];
+
     /// <summary>
     /// Gets the core calculation constants (rates, day counts, etc.).
     /// </summary>

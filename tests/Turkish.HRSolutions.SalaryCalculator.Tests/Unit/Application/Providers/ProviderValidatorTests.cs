@@ -40,6 +40,19 @@ public sealed class ProviderValidatorTests
         await Assert.That(() => provider.GetRequiredService<ISalaryCalculatorMetadata>()).ThrowsExactly<SalaryCalculatorConfigurationException>();
     }
 
+    [Test]
+    public async Task Create_Should_Throw_The_LoadErrors_When_FilesAreMissing()
+    {
+        var exception = await Assert.That(() => SalaryCalculatorBuilder.Create(config => config.UseFileSystem("no-years.json", "no-constants.json")))
+            .ThrowsExactly<SalaryCalculatorConfigurationException>();
+
+        await Assert.That(exception!.Message).Contains("no-years.json");
+        await Assert.That(exception.Message).Contains("no-constants.json");
+        await Assert.That(exception.Message).DoesNotContain(nameof(ErrorCode.InvalidYearParameterProvider));
+        await Assert.That(exception.Message).DoesNotContain(nameof(ErrorCode.MissingEmployeeTypeDefinition));
+        await Assert.That(exception.InnerException).IsTypeOf<FileNotFoundException>();
+    }
+
     private sealed class EmptyYearParameterProvider : IYearParameterProvider
     {
         public IReadOnlyList<int> AvailableYears => [];

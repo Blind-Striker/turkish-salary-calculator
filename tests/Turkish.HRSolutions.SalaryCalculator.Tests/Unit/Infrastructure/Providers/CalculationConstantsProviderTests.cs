@@ -1,0 +1,72 @@
+using Turkish.HRSolutions.SalaryCalculator.Common.Exceptions;
+using Turkish.HRSolutions.SalaryCalculator.Common.Results;
+using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Identifiers;
+using Turkish.HRSolutions.SalaryCalculator.Infrastructure.Providers;
+
+namespace Turkish.HRSolutions.SalaryCalculator.Tests.Unit.Infrastructure.Providers;
+
+public sealed class CalculationConstantsProviderTests
+{
+    private const string ValidJson = """
+                                     {
+                                       "CALCULATION_CONSTANTS": {
+                                         "monthDayCount": 30,
+                                         "stampTaxRate": 0.00759,
+                                         "employee": {
+                                           "SGKDeductionRate": 0.14,
+                                           "SGDPDeductionRate": 0.075,
+                                           "unemploymentInsuranceRate": 0.01,
+                                           "pensionerUnemploymentInsuranceRate": 0
+                                         },
+                                         "employer": {
+                                           "SGKDeductionRate": 0.205,
+                                           "SGDPDeductionRate": 0.245,
+                                           "employerDiscount5746": 0.05,
+                                           "unemploymentInsuranceRate": 0.02,
+                                           "pensionerUnemploymentInsuranceRate": 0,
+                                           "SGK5746AdditionalDiscount": 0.5
+                                         }
+                                       },
+                                       "EMPLOYEE_EDUCATION_TYPES": [],
+                                       "DISABILITY_OPTIONS": [],
+                                       "EMPLOYEE_TYPES": [],
+                                       "AGI_OPTIONS": []
+                                     }
+                                     """;
+
+    [Test]
+    public async Task Embedded_Should_Contain_The_Constants_And_Every_Type()
+    {
+        var provider = CalculationConstantsProvider.Embedded;
+
+        await Assert.That(provider.LoadErrors).IsEmpty();
+        await Assert.That(provider.Constants.MonthDayCount).IsEqualTo(30);
+        await Assert.That(provider.AllEmployeeTypes).IsNotEmpty();
+        await Assert.That(provider.AllEducationTypes).IsNotEmpty();
+        await Assert.That(provider.GetEmployeeType(EmployeeTypeId.Standard)!.Id).IsEqualTo(1);
+        await Assert.That(provider.GetDisability(DisabilityDegreeId.Second)!.Degree).IsEqualTo(2);
+        await Assert.That(provider.GetEducationType(EducationTypeId.Doctorate)!.ExemptionRate).IsEqualTo(0.95m);
+        await Assert.That(provider.GetAgi(provider.AllAgiOptions[0].Id)).IsEqualTo(provider.AllAgiOptions[0]);
+    }
+
+    [Test]
+    public async Task FromFile_Should_ReadTheFile_When_ItIsValid()
+    {
+        using var file = await TemporaryFile.CreateAsync(ValidJson);
+        var provider = CalculationConstantsProvider.FromFile(file.Path);
+
+        await Assert.That(provider.LoadErrors).IsEmpty();
+        await Assert.That(provider.Constants.Employer.SgkDeductionRate).IsEqualTo(0.205m);
+    }
+
+    [Test]
+    public async Task Constants_Should_Throw_The_LoadError_When_TheFileIsMissing()
+    {
+        var provider = CalculationConstantsProvider.FromFile("missing-constants.json");
+
+        await Assert.That(provider.LoadErrors[0].Code).IsEqualTo(ErrorCode.ConfigurationFileNotFound);
+        await Assert.That(provider.AllEmployeeTypes).IsEmpty();
+        var exception = await Assert.That(() => provider.Constants).ThrowsExactly<SalaryCalculatorConfigurationException>();
+        await Assert.That(exception!.Message).Contains("missing-constants.json");
+    }
+}

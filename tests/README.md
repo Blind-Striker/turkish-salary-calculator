@@ -58,7 +58,7 @@ tests/
     └── Parity/                                       # Angular parity tests
         ├── AngularParityTests.cs                     # Main parity test class
         ├── FieldComparer.cs                          # Tolerance-based comparison
-        ├── FixtureModels.cs                          # JSON models (per-month arrays)
+        ├── TestInput.cs, TestOutput.cs, ...          # Messages of the Angular calculator
         └── ParityScenarios.cs                        # Provider-driven test scenarios
 ```
 
@@ -239,7 +239,7 @@ The parity testing architecture uses C# as the single source of truth for test s
 | `AngularCalculatorClient.cs` | CLI wrapper (handles init, bun install) |
 | `calculate.ts` | Pure Angular CLI tool (stdin JSON → stdout JSON) |
 | `AngularParityTests.cs` | TUnit test class using `[MethodDataSource]` |
-| `FixtureModels.cs` | JSON models including per-month array support |
+| `TestInput.cs`, `MonthOutput.cs`, ... | JSON models including per-month array support |
 
 **Benefits:**
 

@@ -14,14 +14,15 @@ internal static class ProviderValidator
     /// <exception cref="SalaryCalculatorConfigurationException">A provider has no usable data.</exception>
     public static void ThrowIfInvalid(IYearParameterProvider yearProvider, ICalculationConstantsProvider constantsProvider)
     {
-        var errors = new List<Error>();
+        // Providers without data have an error of their own only when loading did not already explain why.
+        List<Error> errors = [.. yearProvider.LoadErrors, .. constantsProvider.LoadErrors];
 
-        if (yearProvider.AvailableYears.Count == 0)
+        if (yearProvider is { LoadErrors.Count: 0, AvailableYears.Count: 0 })
         {
             errors.Add(Error.Configuration(ErrorCode.InvalidYearParameterProvider, "Year parameter provider has no available years."));
         }
 
-        for (var id = 1; id <= KnownEmployeeTypeCount; id++)
+        for (var id = 1; id <= KnownEmployeeTypeCount && constantsProvider.LoadErrors.Count == 0; id++)
         {
             if (constantsProvider.GetEmployeeType(id) is null)
             {
@@ -34,7 +35,8 @@ internal static class ProviderValidator
         if (errors.Count > 0)
         {
             throw new SalaryCalculatorConfigurationException(
-                "Salary calculator providers are invalid: " + string.Join("; ", errors.Select(error => $"{error.Code}: {error.Message}")));
+                "Salary calculator providers are invalid: " + string.Join("; ", errors.Select(error => $"{error.Code}: {error.Message}")),
+                errors.Find(error => error.Exception is not null)?.Exception);
         }
     }
 }

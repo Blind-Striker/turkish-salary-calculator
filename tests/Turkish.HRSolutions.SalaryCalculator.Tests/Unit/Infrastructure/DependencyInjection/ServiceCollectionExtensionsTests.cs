@@ -24,8 +24,8 @@ public sealed class ServiceCollectionExtensionsTests
         var metadata = serviceProvider.GetService<ISalaryCalculatorMetadata>();
         var calculator = serviceProvider.GetService<ISalaryCalculator>();
 
-        await Assert.That(yearProvider).IsTypeOf<EmbeddedYearParameterProvider>();
-        await Assert.That(constantsProvider).IsTypeOf<EmbeddedCalculationConstantsProvider>();
+        await Assert.That(yearProvider).IsSameReferenceAs(YearParameterProvider.Embedded);
+        await Assert.That(constantsProvider).IsSameReferenceAs(CalculationConstantsProvider.Embedded);
         await Assert.That(metadata).IsNotNull();
         await Assert.That(calculator).IsNotNull();
     }
@@ -43,7 +43,7 @@ public sealed class ServiceCollectionExtensionsTests
         await using var serviceProvider = services.BuildServiceProvider();
         var yearProvider = serviceProvider.GetService<IYearParameterProvider>();
 
-        await Assert.That(yearProvider).IsTypeOf<FileSystemYearParameterProvider>();
+        await Assert.That(yearProvider!.LoadErrors[0].Message).Contains("y.json");
     }
 
     [Test]

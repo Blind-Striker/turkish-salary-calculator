@@ -23,8 +23,8 @@ public sealed class ServiceCollectionCalculatorConfiguratorTests
         var yearProvider = serviceProvider.GetService<IYearParameterProvider>();
         var constantsProvider = serviceProvider.GetService<ICalculationConstantsProvider>();
 
-        await Assert.That(yearProvider).IsTypeOf<EmbeddedYearParameterProvider>();
-        await Assert.That(constantsProvider).IsTypeOf<EmbeddedCalculationConstantsProvider>();
+        await Assert.That(yearProvider).IsSameReferenceAs(YearParameterProvider.Embedded);
+        await Assert.That(constantsProvider).IsSameReferenceAs(CalculationConstantsProvider.Embedded);
     }
 
     [Test]
@@ -42,8 +42,8 @@ public sealed class ServiceCollectionCalculatorConfiguratorTests
         var yearProvider = serviceProvider.GetService<IYearParameterProvider>();
         var constantsProvider = serviceProvider.GetService<ICalculationConstantsProvider>();
 
-        await Assert.That(yearProvider).IsTypeOf<FileSystemYearParameterProvider>();
-        await Assert.That(constantsProvider).IsTypeOf<FileSystemCalculationConstantsProvider>();
+        await Assert.That(yearProvider!.LoadErrors[0].Message).Contains("years.json");
+        await Assert.That(constantsProvider!.LoadErrors[0].Message).Contains("constants.json");
     }
 
     /// <summary>

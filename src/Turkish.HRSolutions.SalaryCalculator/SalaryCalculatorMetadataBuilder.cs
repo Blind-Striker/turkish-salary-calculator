@@ -58,11 +58,7 @@ public static class SalaryCalculatorMetadataBuilder
     /// <exception cref="SalaryCalculatorConfigurationException">Thrown if providers are invalid.</exception>
     public static ISalaryCalculatorMetadata Create(Action<IStandaloneCalculatorConfigurator>? configure = null)
     {
-        var configurator = new StandaloneCalculatorConfigurator();
-        configurator.UseEmbeddedResources();
-        configure?.Invoke(configurator);
-
-        var (yearProvider, constantsProvider) = configurator.Build();
+        var (yearProvider, constantsProvider) = StandaloneCalculatorConfigurator.Apply(configure);
 
         return Create(yearProvider, constantsProvider);
     }

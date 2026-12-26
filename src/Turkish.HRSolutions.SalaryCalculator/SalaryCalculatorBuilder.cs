@@ -29,11 +29,7 @@ public static class SalaryCalculatorBuilder
     /// <exception cref="SalaryCalculatorConfigurationException">Thrown if salary calculator providers are invalid.</exception>
     public static ISalaryCalculator Create(Action<IStandaloneCalculatorConfigurator>? configure = null)
     {
-        var configurator = new StandaloneCalculatorConfigurator();
-        configurator.UseEmbeddedResources();
-        configure?.Invoke(configurator);
-
-        var (yearProvider, constantsProvider) = configurator.Build();
+        var (yearProvider, constantsProvider) = StandaloneCalculatorConfigurator.Apply(configure);
 
         return Create(yearProvider, constantsProvider);
     }
