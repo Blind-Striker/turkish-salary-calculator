@@ -33,8 +33,10 @@ public sealed record ReferenceScenario(string Name, SalaryCalculationRequest Req
     private const int InputColumns = 9;
 
     /// <summary>
-    /// Reads the results that were taken from verginet.net and muhasebenews.com on 2026-12-26.
+    /// Reads the results that were taken from verginet.net, muhasebenews.com, hesaplama.net, brutmaas.net and agsoft.com.tr
+    /// on 2026-12-26.
     /// Verginet's 2017 results are left out, except at the minimum wage: they cap the SGK base there instead of at 7.5 times it.
+    /// brutmaas.net and agsoft.com.tr have rows only up to 2021: from 2022 on they show the taxes after the exemption and not before it.
     /// Left out too: months whose unrounded tax base ends exactly on a bracket limit, because it reports no income tax for them.
     /// </summary>
     public static IEnumerable<Func<ReferenceScenario>> All() => ReferenceFile
@@ -49,7 +51,7 @@ public sealed record ReferenceScenario(string Name, SalaryCalculationRequest Req
     public override string ToString() => Name;
 
     /// <summary>
-    /// The sites leave out the additional AGI. In these years it makes up the net wage of a full month to the net minimum
+    /// Verginet leaves out the additional AGI. In these years it makes up the net wage of a full month to the net minimum
     /// wage (Income Tax Communiqués 294, 299 and 303); <see cref="LawExamples"/> has the examples of the law.
     /// </summary>
     private ReferenceMonth WithAdditionalAgi(ReferenceMonth month)

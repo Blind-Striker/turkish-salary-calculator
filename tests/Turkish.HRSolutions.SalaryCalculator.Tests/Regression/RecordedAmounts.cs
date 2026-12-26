@@ -1,0 +1,33 @@
+using System.Globalization;
+using Testably.Abstractions;
+using Turkish.HRSolutions.SalaryCalculator.Tests.Parity;
+
+namespace Turkish.HRSolutions.SalaryCalculator.Tests.Regression;
+
+/// <summary>
+/// The file with one line for each <see cref="AmountGroup"/>.
+/// </summary>
+internal static class RecordedAmounts
+{
+    private const string FileName = "recorded-amounts.tsv";
+    private const string Header = "year\ttype\tmode\tpayrolls\tfinalNet\ttotalCost\tdigest";
+
+    private static readonly RealFileSystem FileSystem = new();
+
+    public static async Task<IReadOnlyList<AmountGroup>> ReadAsync()
+    {
+        var lines = await FileSystem.File.ReadAllLinesAsync(FileSystem.Path.Combine(AppContext.BaseDirectory, "Regression", FileName)).ConfigureAwait(false);
+
+        return [.. lines.Skip(1).Select(static line => line.Split('\t')).Select(static row => new AmountGroup(string.Join('\t', row[..3]), int.Parse(row[3], CultureInfo.InvariantCulture), row[4], row[5], row[6]))];
+    }
+
+    /// <summary>Writes the file beside this source, not the copy beside the test program.</summary>
+    public static Task WriteAsync(IEnumerable<AmountGroup> groups)
+    {
+        var lines = groups.Select(static group => string.Create(CultureInfo.InvariantCulture, $"{group.Key}\t{group.Payrolls}\t{group.FinalNet}\t{group.TotalCost}\t{group.Digest}"));
+
+        return FileSystem.File.WriteAllTextAsync(
+            FileSystem.Path.Combine(AngularCalculatorClient.ResolveRepoRoot(FileSystem), "tests", "Turkish.HRSolutions.SalaryCalculator.Tests", "Regression", FileName),
+            string.Join('\n', lines.Prepend(Header)) + "\n");
+    }
+}

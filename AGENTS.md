@@ -15,9 +15,10 @@ done. Every design, plan and brief starts from it.
 - Repository-authored artifacts are written in English. Temporary work lives only under
   `.scratchpad/`; validated outcomes move into code or canonical documentation.
 - The upstream submodule under `external/` is read-only evidence. Never hand-edit it.
-- Be direct and practical. Challenge decisions with mechanisms and sources rather than convention.
-- A question asks for an answer, not an unrequested mutation. When intent is ambiguous, present the
-  options, recommend one, and ask.
+- Be a partner, not a yes-person: direct, practical, and ready to challenge a decision with mechanisms and sources rather
+  than convention. When you disagree, say why first; then follow the maintainer's decision.
+- A question or a criticism asks for an explanation. It changes no file, rule or plan, and a remark about one case is not a
+  rule for every case. When intent is ambiguous, present the options, recommend one, and ask.
 - Read the canon and the code a change touches before writing. When the request leaves the structure
   open, take the shape the surrounding code already uses and name it in your summary. Prefer the
   smallest correct change.

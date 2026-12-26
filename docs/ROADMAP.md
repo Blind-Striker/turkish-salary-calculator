@@ -12,6 +12,16 @@ What is next, what waits, and what is known to be wrong. Finished work leaves th
    [A new year](architecture/calculation.md#a-new-year). Until then the library refuses 2027 instead of guessing.
 2. **The package as a user meets it:** a locked public API, package validation, and a consumer built from the packed package.
 3. **First release**, `0.1.0`, on nuget.org with Trusted Publishing.
+4. **What a real payroll also has**, decided by the maintainer on 26 December 2026. The first two come before the web interface,
+   the third with it. Each starts with the checks of [Claims about the law](engineering/workflow.md#claims-about-the-law); so far
+   only a web search was made.
+   - **The tax base of an earlier employer.** One input: the income tax base that an employee brings along after a change of job.
+     hesaplama.net asks for it, so it can be a witness.
+   - **Bonuses.** A payment that is not a wage, in the month in which it is paid. What lies above the SGK ceiling moves on to the
+     next two months (Law 5510, article 80). muhasebenews.com calculates it. Until then a bonus can be added to the gross wage of
+     its month, which is right as long as the month stays below the ceiling.
+   - **Meal and transport allowances and private insurance premiums**, each with its limits.
+5. **A web interface** that shows the API: the Angular original, or Blazor. After the first release.
 
 ## Known gaps
 
@@ -22,10 +32,12 @@ What is next, what waits, and what is known to be wrong. Finished work leaves th
   results are files beside the test program instead of embedded resources.
 - **R&D months in which only some days are for R&D, above the wage cap.** The texts leave room, and two public calculators read them
   differently ([calculation](architecture/calculation.md), "The R&D wage cap"). A ruling of the Revenue Administration would settle it.
+- **Technopark wages up to January 2021 in a month with fewer than 30 worked days.** No witness covers their income tax: only
+  the recorded amounts notice a change, and they cannot say what is right.
 - **Pensioners from March 2023 to August 2024.** Law 7438 gave the employers of some new pensioners 5 points off the SGDP
   premium. The library has no setting for it.
-- **Two employers in one year, carried-over premium bases (_devreden matrah_), bonuses and private insurance** are not
-  modelled.
+- **Bonuses, a tax base from an earlier employer, meal and transport allowances and private insurance** are not modelled; see
+  point 4 above. Two employers at the same time are not modelled either, and are not planned.
 - **A person hired during the year:** the exemption restarts at zero (Communiqué 319, example 15). A month without wage
   gives that result here; a move from one employer to another inside one month does not.
 
@@ -42,7 +54,6 @@ Nothing here has a date.
 - A separate package for the dependency injection extensions, if the dependency turns out to bother anybody.
 
 **Around the library**
-- A web interface that shows the API: the Angular original, or Blazor.
 - A command line tool, for example with RazorConsole.
 - A sandbox with more and better examples.
 - The unit tests as a native AOT program; TUnit supports it.
