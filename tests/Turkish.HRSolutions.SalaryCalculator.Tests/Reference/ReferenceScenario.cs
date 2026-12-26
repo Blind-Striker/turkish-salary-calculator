@@ -114,10 +114,19 @@ public sealed record ReferenceScenario(string Name, SalaryCalculationRequest Req
     /// </summary>
     private static IReadOnlyList<MonthlyInput> Wages(string value) => !value.Contains(':', StringComparison.Ordinal)
         ? MonthlyInput.Uniform(ReferenceFile.Amount(value))
-        : MonthlyInput.FillForward([.. value.Split(',').Select(static entry => entry.Split(':')).Select(static entry => FromMonth(entry[0], ReferenceFile.Amount(entry[1])))]).Value;
+        : MonthlyInput.FillForward([.. value.Split(',').Select(FromMonth)]).Value;
 
-    private static (MonthsOfYear Month, decimal Salary, int WorkedDays, int RnDDays) FromMonth(string month, decimal wage)
-        => (MonthsOfYear.AllMonths[ReferenceFile.Integer(month) - 1], wage, wage == 0m ? 0 : 30, 0);
+    private static (MonthsOfYear Month, decimal Salary, int WorkedDays, int RnDDays) FromMonth(string entry)
+    {
+        if (entry.Split(':') is not [var month, var amount])
+        {
+            throw new FormatException($"'{entry}' is not a month and a wage such as 7:75000.5.");
+        }
+
+        var wage = ReferenceFile.Amount(amount);
+
+        return (MonthsOfYear.AllMonths[ReferenceFile.Integer(month) - 1], wage, wage == 0m ? 0 : 30, 0);
+    }
 
     private static EmployerSector? Sector(string discount) => discount switch
     {

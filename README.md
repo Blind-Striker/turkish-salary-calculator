@@ -202,8 +202,8 @@ when you replace only one of the two. A file that is missing, broken or incomple
 
 ## What it does not do
 
-It is not legal or tax advice, and it does not file or store anything. The employment incentives are checked against the law
-alone, because no public calculator offers them. The
+It is not legal or tax advice, and it does not file or store anything. The employment incentives have examples checked
+against the law; the public calculators we compared with do not cover them. The
 [roadmap](https://github.com/Blind-Striker/turkish-salary-calculator/blob/master/docs/ROADMAP.md) lists every known gap.
 
 ## License, credits and more
