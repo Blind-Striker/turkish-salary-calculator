@@ -14,6 +14,11 @@ public sealed record RecordedScenario(string TestId, string Description, TestInp
 }
 
 /// <summary>
+/// A scenario as a line of the file: each month is the list of its amounts, in the order of the field names.
+/// </summary>
+internal sealed record RecordedLine(string Id, string Description, TestInput Input, decimal[][] Months);
+
+/// <summary>
 /// The recorded Angular outputs: a line with the field names, then one line for each scenario.
 /// Inputs are recorded too, because the scenario list depends on the newest year in the library.
 /// </summary>
@@ -35,11 +40,11 @@ internal static class AngularRecording
         {
             if (fields is null)
             {
-                fields = JsonSerializer.Deserialize<string[]>(line)!;
+                fields = JsonSerializer.Deserialize(line, ParityJsonContext.Default.StringArray)!;
                 continue;
             }
 
-            var scenario = Read(fields, JsonNode.Parse(line)!);
+            var scenario = Read(fields, JsonSerializer.Deserialize(line, ParityJsonContext.Default.RecordedLine)!);
             yield return () => scenario;
         }
     }
@@ -47,7 +52,7 @@ internal static class AngularRecording
     public static async Task WriteAsync(IReadOnlyList<RecordedScenario> scenarios)
     {
         var fields = ToObject(scenarios[0].Output.Months[0]).Select(field => field.Key).ToArray();
-        var lines = new List<string> { JsonSerializer.Serialize(fields) };
+        var lines = new List<string> { JsonSerializer.Serialize(fields, ParityJsonContext.Default.StringArray) };
         lines.AddRange(scenarios.Select(ToLine));
 
         var root = AngularCalculatorClient.ResolveRepoRoot(FileSystem);
@@ -59,17 +64,17 @@ internal static class AngularRecording
     {
         var months = scenario.Output.Months.Select(month => ToObject(month).Select(field => Round(field.Value!)).ToArray());
 
-        return JsonSerializer.Serialize(new { id = scenario.TestId, description = scenario.Description, input = scenario.Input, months });
+        return JsonSerializer.Serialize(new RecordedLine(scenario.TestId, scenario.Description, scenario.Input, [.. months]), ParityJsonContext.Default.RecordedLine);
     }
 
-    private static RecordedScenario Read(string[] fields, JsonNode line)
+    private static RecordedScenario Read(string[] fields, RecordedLine line)
     {
-        var months = line["months"]!.AsArray().Select(month => ReadMonth(fields, month!.AsArray())).ToList();
+        var months = line.Months.Select(amounts => ReadMonth(fields, amounts)).ToList();
 
         return new RecordedScenario(
-            line["id"]!.GetValue<string>(),
-            line["description"]!.GetValue<string>(),
-            line["input"].Deserialize<TestInput>()!,
+            line.Id,
+            line.Description,
+            line.Input,
             new TestOutput
             {
                 Months = months,
@@ -84,14 +89,14 @@ internal static class AngularRecording
             });
     }
 
-    private static MonthOutput ReadMonth(string[] fields, JsonArray values)
+    private static MonthOutput ReadMonth(string[] fields, decimal[] amounts)
     {
-        var month = new JsonObject(fields.Zip(values, (field, value) => KeyValuePair.Create(field, value?.DeepClone())));
+        var month = new JsonObject(fields.Zip(amounts, (field, amount) => KeyValuePair.Create(field, (JsonNode?)amount)));
 
-        return month.Deserialize<MonthOutput>()!;
+        return month.Deserialize(ParityJsonContext.Default.MonthOutput)!;
     }
 
-    private static JsonObject ToObject(MonthOutput month) => JsonSerializer.SerializeToNode(month)!.AsObject();
+    private static JsonObject ToObject(MonthOutput month) => JsonSerializer.SerializeToNode(month, ParityJsonContext.Default.MonthOutput)!.AsObject();
 
     private static decimal Round(JsonNode value) => decimal.Round(value.GetValue<decimal>(), Decimals) / 1.0000000000000000000000000000m;
 }
