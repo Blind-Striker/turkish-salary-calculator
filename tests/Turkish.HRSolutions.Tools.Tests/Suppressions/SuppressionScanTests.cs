@@ -141,6 +141,15 @@ public sealed class SuppressionScanTests
     }
 
     [Test]
+    public async Task Scan_Should_Refuse_A_Global_Alias_For_A_Suppression_Attribute()
+    {
+        var scenario = new SuppressionScenario()
+            .WithFile(Source, "global using Quiet = System.Diagnostics.CodeAnalysis.SuppressMessageAttribute;", Type);
+
+        await Assert.That(async () => await scenario.LedgerLinesAsync()).Throws<InvalidOperationException>();
+    }
+
+    [Test]
     public async Task Scan_Should_Know_The_Aliases_Of_The_File_In_An_Inactive_Region()
     {
         var lines = await new SuppressionScenario()
@@ -342,6 +351,13 @@ public sealed class SuppressionScanTests
     [Arguments("\"-p:Name=hello world;RunAnalyzers=false\"")]
     [Arguments("--property:RunAnalyzers=false")]
     [Arguments("'/p:RunAnalyzers=false'")]
+    [Arguments("/property:RunAnalyzers=false")]
+    [Arguments("-property:RunAnalyzers=false")]
+    [Arguments("--p:RunAnalyzers=false")]
+    [Arguments("-p RunAnalyzers=false")]
+    [Arguments("--property RunAnalyzers=false")]
+    [Arguments("--property=RunAnalyzers=false")]
+    [Arguments("-P:RunAnalyzers=false")]
     public async Task Scan_Should_Count_An_Analyzer_Switch_On_A_Workflow_Command_Line(string options)
     {
         var lines = await new SuppressionScenario()

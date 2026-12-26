@@ -69,8 +69,8 @@ internal static partial class ProjectSuppressionReader
     ];
 
     /// <summary>
-    /// The build-property assignments on a workflow or script's command lines (<c>-p:</c>,
-    /// <c>/p:</c> and <c>--property:</c>) that set a warning list or switch the analyzer wall. One option can hold several
+    /// The build-property assignments on a workflow or script's command lines (<c>-p</c>,
+    /// <c>/p</c>, <c>--property</c> and every other form that <c>dotnet</c> takes, with a colon, an equals sign or a space) that set a warning list or switch the analyzer wall. One option can hold several
     /// assignments, separated by a semicolon or a comma, and quotes can stand around the value, the assignments or the option.
     /// </summary>
     public static IReadOnlyList<Suppression> CommandLine(string origin, string text) =>
@@ -132,8 +132,8 @@ internal static partial class ProjectSuppressionReader
 
     // A quoted option is one unit, also with spaces in it; no match goes over the end of a line.
     [GeneratedRegex(
-        @"(?<=^|\s)(?:""(?:[-/]p|--?property):(?<assignments>[^""\r\n]*)""|'(?:[-/]p|--?property):(?<assignments>[^'\r\n]*)'|(?:[-/]p|--?property):(?<assignments>(?:""[^""\r\n]*""|'[^'\r\n]*'|[^\s""'])+))",
-        RegexOptions.Multiline | RegexOptions.ExplicitCapture, Timeout.Infinite)]
+        @"(?<=^|\s)(?:""(?:-{1,2}|/)p(?:roperty)?(?::|=|[ \t]+)(?<assignments>[^""\r\n]*)""|'(?:-{1,2}|/)p(?:roperty)?(?::|=|[ \t]+)(?<assignments>[^'\r\n]*)'|(?:-{1,2}|/)p(?:roperty)?(?::|=|[ \t]+)(?<assignments>(?:""[^""\r\n]*""|'[^'\r\n]*'|[^\s""'])+))",
+        RegexOptions.Multiline | RegexOptions.ExplicitCapture | RegexOptions.IgnoreCase, Timeout.Infinite)]
     private static partial Regex CommandLineProperties();
 
     [GeneratedRegex("[;,](?=[A-Za-z]+=)", RegexOptions.None, Timeout.Infinite)]
