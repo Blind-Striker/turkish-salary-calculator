@@ -109,10 +109,12 @@ repository-authored product surface. A failed, skipped, weakened, or unrun gate 
 honestly.
 
 Agent sessions also get Slopwatch's verdict while they edit. A Claude Code `PostToolUse` hook in
-`.claude/settings.json` and an opencode plugin in `.opencode/plugins/slopwatch-gate.ts` both run
+`.claude/settings.json`, a Codex one in `.codex/hooks.json` and an opencode plugin in
+`.opencode/plugins/slopwatch-gate.ts` all run
 the manifest's Slopwatch in `--hook` mode after every file edit, and hand its report to the model.
 That report covers every uncommitted change, so an earlier violation keeps reappearing until it is
-fixed. Neither one blocks the edit or replaces the gate above.
+fixed. None of them undoes the edit or replaces the gate above. Codex runs the hook only after you trusted the project and
+the hook, and in a linked worktree it reads the hook from the main checkout.
 
 The build is the semantic analyzer wall: compiler diagnostics, build-enforceable IDE rules, SDK CA
 rules, third-party analyzers, and source-generator diagnostics run there for every target
