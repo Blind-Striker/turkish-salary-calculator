@@ -155,4 +155,17 @@ public sealed class CalculationConstantsProviderTests
 
         await Assert.That(error.Message).Contains("teknokentWagesExemptUntil");
     }
+
+    [Test]
+    [Arguments("""{ "firstMonth": 201610, "lastMonth": 201709, "netWageFloor": 1 }, { "firstMonth": 201709, "lastMonth": 201712, "netWageFloor": 2 }""")]
+    [Arguments("""{ "firstMonth": 201612, "lastMonth": 201610, "netWageFloor": null }""")]
+    [Arguments("null")]
+    public async Task FromFile_Should_RefuseAdditionalAgi_When_ThePeriodsOverlapOrRunBackwards(string periods)
+    {
+        using var file = await TemporaryFile.CreateAsync(ValidJson.Replace("\"additionalAgi\": []", "\"additionalAgi\": [" + periods + "]", StringComparison.Ordinal));
+
+        var error = await Assert.That(CalculationConstantsProvider.FromFile(file.Path).LoadErrors).HasSingleItem();
+
+        await Assert.That(error.Message).Contains("without an overlap");
+    }
 }

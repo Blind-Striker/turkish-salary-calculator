@@ -48,6 +48,26 @@ internal static class ParameterList
         }
     }
 
+    /// <exception cref="JsonException">A period of the additional AGI is empty, ends before it starts, or starts before the one above it ends.</exception>
+    public static void CheckSpans(IEnumerable<AdditionalAgiPeriod?> periods)
+    {
+        const string name = "additionalAgi";
+        var previousLastMonth = 0;
+
+        foreach (var period in periods)
+        {
+            CheckMonth(period?.FirstMonth, name);
+            CheckMonth(period?.LastMonth, name);
+
+            if (period is null || period.FirstMonth <= previousLastMonth || period.LastMonth < period.FirstMonth)
+            {
+                throw new JsonException($"The list '{name}' must have its periods in order, without an overlap.");
+            }
+
+            previousLastMonth = period.LastMonth;
+        }
+    }
+
     /// <exception cref="JsonException">The brackets are not in ascending order, or not exactly the last one has no limit.</exception>
     public static void CheckBrackets(IReadOnlyList<TaxSlice> brackets, string name)
     {
