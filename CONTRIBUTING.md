@@ -131,8 +131,11 @@ When a rule fires:
    and is named in the pull request description. A test counts every suppression in the
    repository, so one that is not recorded fails that test.
 
-A failure that is not an analyzer:
+Two failures that are not analyzers:
 
+- **The public API test.** A reviewed snapshot holds the public API. A deliberate change updates
+  `tests/Turkish.HRSolutions.SalaryCalculator.Tests/Snapshots/PublicApi.verified.txt` in the same commit. An accidental change
+  fails the tests.
 - **A target that does not compile.** The package targets `netstandard2.0`, `net472`, `net10.0`
   and `net11.0`. Code must build on every one of them. The `net472` tests run only on Windows, so
   on Linux or macOS your pull request's CI is the first place that runs them.

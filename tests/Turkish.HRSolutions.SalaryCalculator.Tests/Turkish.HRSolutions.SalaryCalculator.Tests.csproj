@@ -16,13 +16,21 @@
   <ItemGroup>
     <PackageReference Include="CliWrap"/>
     <PackageReference Include="Microsoft.Extensions.DependencyInjection"/>
+    <PackageReference Include="PublicApiGenerator"/>
+    <PackageReference Include="System.Reflection.MetadataLoadContext"/>
     <PackageReference Include="TUnit"/>
     <PackageReference Include="Testably.Abstractions"/>
+    <PackageReference Include="Verify.TUnit"/>
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\Turkish.HRSolutions.SalaryCalculator\Turkish.HRSolutions.SalaryCalculator.csproj"/>
   </ItemGroup>
+
+  <PropertyGroup>
+    <ShippedAssetProject>..\..\src\Turkish.HRSolutions.SalaryCalculator\Turkish.HRSolutions.SalaryCalculator.csproj</ShippedAssetProject>
+  </PropertyGroup>
+  <Import Project="..\Shared\ShippedAssets.targets"/>
 
   <!-- The old targets of the library have their own string.Create, and the tests use it there too. -->
   <ItemGroup Condition="'$(TargetFramework)' == 'net472'">

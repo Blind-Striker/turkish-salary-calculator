@@ -30,7 +30,7 @@ Provide a clear and concise description of the changes.
 - [ ] No amount changes
 - [ ] An amount changes, and the law, communiqué or calculator behind it is named below and in a test
 - [ ] No change to the public API surface
-- [ ] Public API changed **deliberately**, and the README and `CHANGELOG.md` say so
+- [ ] Public API changed **deliberately**: `Snapshots/PublicApi.verified.txt` is updated in this PR, and the README and `CHANGELOG.md` say so
 - [ ] Nothing under `external/` was hand-edited
 
 ## 🧪 Testing
