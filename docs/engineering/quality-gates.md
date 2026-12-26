@@ -245,10 +245,24 @@ dotnet publish tests/Turkish.HRSolutions.SalaryCalculator.AotConsumer -c Release
 
 On Windows the publish needs the C++ linker: [developing-on-windows.md](developing-on-windows.md).
 
+### The package
+
+A project reference hides a file or a dependency that the package lacks, so the package itself is tried:
+
+- **The lint job packs it with package validation,** which compares the public API of its assets.
+- **`Packaging/` in the tests of the tools packs it** into a feed of its own, and builds and runs a program that knows only that feed.
+  The program restores offline, from the feed and from the packages that the build restored. The tests need the solution built
+  first in the Release configuration, as the local check does.
+- **Its README links the commit it was built from,** not `master`. `Directory.Build.targets` rewrites the packed copy only, and a pack
+  without a known commit fails.
+
 ## Left out, and why
 
 | Rule of opencode-sdk-dotnet | Why not here |
 |---|---|
+| The build warning for a runtime that the package does not support | Not now: the README names the supported versions |
+| Two more tests of the packed README: byte for byte, and with backslashes | The README has no backslash and no image, and the task that writes it is the original's |
+| The packed consumer as a native program | The native program is a CI job of its own, from the project |
 | A second validator for constraints that the server owns | No server |
 | Reuse of a tested tree in the merge queue | No merge queue, by decision of the maintainer |
 | The pinned server, its Bun and ripgrep, and the switch for another Bun | No server. Bun runs only the clone detector and the live comparison |
@@ -268,5 +282,3 @@ On Windows the publish needs the C++ linker: [developing-on-windows.md](developi
 | The benchmarks of single components and of a cold start | A regression that the benchmark of a whole year shows but does not explain |
 | The guards over `DOTNET_CLI_HOME`, the playground and merge markers | A test that sets the variable, more playground apps, a marker that reaches `master` |
 | The scan for comments that cite documents or plans | Tried: 870 lines, and it found nothing. The two cases before it were found in review |
-
-A validated package and a consumer built from it are the current work in `../ROADMAP.md`.

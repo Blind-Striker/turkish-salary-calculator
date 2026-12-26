@@ -89,6 +89,19 @@ jobs:
             unzip -l packages/*.nupkg | grep -q " $file$" || { echo "::error::The package has no $file."; exit 1; }
           done
 
+      # Nothing under another id or from another commit may leave this lane: both are read back from the nuspec before any push.
+      # Source Link stamps the built commit into its repository element.
+      - name: Check the id and the commit of the package
+        env:
+          COMMIT: ${{ inputs.commit }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          test "$(ls packages/*.nupkg | wc -l)" -eq 1 || { echo "::error::There is not exactly one package."; exit 1; }
+          nuspec="$(unzip -p "packages/Turkish.HRSolutions.SalaryCalculator.$VERSION.nupkg" '*.nuspec')"
+          grep -q "<id>Turkish.HRSolutions.SalaryCalculator</id>" <<< "$nuspec" || { echo "::error::The package has another id."; exit 1; }
+          grep -q "commit=\"$COMMIT\"" <<< "$nuspec" || { echo "::error::The package does not carry commit $COMMIT."; exit 1; }
+
       - name: Log in to nuget.org
         id: login
         if: inputs.target == 'nuget'

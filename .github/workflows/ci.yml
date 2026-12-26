@@ -55,6 +55,12 @@ jobs:
       - name: Build with analyzers
         run: dotnet build --configuration Release --no-restore
 
+      # The Release build above produces every shipped asset; validate the package before merge.
+      - name: Validate package
+        run: >
+          dotnet pack src/Turkish.HRSolutions.SalaryCalculator/Turkish.HRSolutions.SalaryCalculator.csproj --no-build --no-restore
+          --configuration Release --output "$RUNNER_TEMP/package-validation"
+
       - name: Copied code
         run: dotnet run --file tools/salary-tool.cs -- verify-clones
 

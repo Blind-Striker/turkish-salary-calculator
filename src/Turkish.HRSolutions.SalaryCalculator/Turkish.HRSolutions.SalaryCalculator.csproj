@@ -8,6 +8,7 @@
     <EnablePackageValidation>true</EnablePackageValidation>
     <!-- Keeps [Pure] in the compiled library, so that CA1806 can warn a caller who drops the result of a fluent step. -->
     <DefineConstants>$(DefineConstants);CONTRACTS_FULL</DefineConstants>
+    <!-- Directory.Build.targets adds the file, with links to the commit. -->
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <Description>Turkish payroll calculator: gross to net, net to gross and total cost to gross, with social security, income tax, stamp tax, minimum wage exemption, disability and R&amp;D incentives, for 2016 and later.</Description>
     <PackageTags>payroll;turkey;salary;tax;sgk;bordro;maas;brut;net</PackageTags>
@@ -32,9 +33,5 @@
   <ItemGroup>
     <EmbeddedResource Include="..\..\assets\year-constants.json" Link="Assets\year-constants.json" LogicalName="Turkish.HRSolutions.SalaryCalculator.Assets.year-constants.json" />
     <EmbeddedResource Include="..\..\assets\calculation-constants.json" Link="Assets\calculation-constants.json" LogicalName="Turkish.HRSolutions.SalaryCalculator.Assets.calculation-constants.json" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <None Include="..\..\README.md" Visible="false" Pack="true" PackagePath=""/>
   </ItemGroup>
 </Project>

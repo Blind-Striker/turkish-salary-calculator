@@ -6,8 +6,8 @@ Calculates a Turkish payroll (_bordro_) for a whole year: gross to net (_brütte
 total employer cost to gross. It covers 2016 to 2026 and knows premiums, income tax, stamp tax, the minimum wage exemption,
 the minimum living allowance (_AGI_), disability, pensioners and the R&D incentives.
 
-- **.NET 10, .NET 11 and .NET Framework 4.7.2** or later. On .NET 10 and 11 with native AOT and one dependency,
-  `Microsoft.Extensions.DependencyInjection.Abstractions`. [Older versions](#older-net-and-older-compilers) work too.
+- **.NET 10, .NET 11 and .NET Framework 4.7.2** or later, with native AOT on .NET 10 and 11. No dependency on .NET 11 and one on
+  .NET 10, `Microsoft.Extensions.DependencyInjection.Abstractions`. [Older versions](#older-net-and-older-compilers) work too.
 - **Checked** against the law, two public calculators and the project it was ported from.
 - **Small.** A year allocates about 6 KB, in every mode.
 
@@ -209,10 +209,10 @@ services.AddSalaryCalculator(parameters);
 ```
 
 - **The file holds only the years that you add or correct.** It has the structure of
-  [`year-constants.json`](https://github.com/Blind-Striker/turkish-salary-calculator/blob/v0.1.0/assets/year-constants.json) of
+  [`year-constants.json`](https://github.com/Blind-Striker/turkish-salary-calculator/blob/master/assets/year-constants.json) of
   the release that you use. The other years stay those of the library, so a correction in a later release reaches them.
 - **Rates that change** are in
-  [`calculation-constants.json`](https://github.com/Blind-Striker/turkish-salary-calculator/blob/v0.1.0/assets/calculation-constants.json).
+  [`calculation-constants.json`](https://github.com/Blind-Striker/turkish-salary-calculator/blob/master/assets/calculation-constants.json).
   `WithConstantsFromFile` replaces that file, and `WithConstants` takes the data itself, for example a copy of
   `parameters.Constants` with one more period.
 - **Another source:** `FromFiles` replaces both files, `FromJson` reads two texts, and `FromData` and `WithYears` take objects.
