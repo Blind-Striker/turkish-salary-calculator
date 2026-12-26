@@ -10,9 +10,7 @@ the minimum living allowance (_AGI_), disability, pensioners and the R&D incenti
 - **Checked** against the law, two public calculators and the project it was ported from.
 - **Small.** A year allocates about 6 KB, in every mode.
 
-> **Not on NuGet yet.** The license is not settled
-> ([why](https://github.com/Blind-Striker/turkish-salary-calculator/blob/master/docs/adr/0009-no-package-before-the-license.md)).
-> Until then, build it from source with the .NET 11 SDK:
+> **Not on NuGet yet.** The first release is in preparation. Until then, build it from source with the .NET 11 SDK:
 >
 > ```bash
 > git clone https://github.com/Blind-Striker/turkish-salary-calculator.git
@@ -209,10 +207,12 @@ employer rates and the R&D wage cap, the R&D types and the employment incentives
 calculator confirmed them. The
 [roadmap](https://github.com/Blind-Striker/turkish-salary-calculator/blob/master/docs/ROADMAP.md) lists every known gap.
 
-## Credits and more
+## License, credits and more
+
+MIT, see [LICENSE](https://github.com/Blind-Striker/turkish-salary-calculator/blob/master/LICENSE).
 
 The calculation was ported from the Angular project [maas-hesaplama](https://github.com/nuryagdym/maas-hesaplama) and then
-checked against the law.
+checked against the law ([notices](https://github.com/Blind-Striker/turkish-salary-calculator/blob/master/THIRD-PARTY-NOTICES.md)).
 
 - [Terms of Turkish payroll in English](https://github.com/Blind-Striker/turkish-salary-calculator/blob/master/GLOSSARY.md)
 - [How the calculation works, with sources](https://github.com/Blind-Striker/turkish-salary-calculator/blob/master/docs/architecture/calculation.md)

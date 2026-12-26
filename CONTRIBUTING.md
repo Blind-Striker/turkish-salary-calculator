@@ -175,8 +175,8 @@ policy.
 
 ## License and conduct
 
-The project has no license file yet ([why](docs/adr/0009-no-package-before-the-license.md)). By submitting a pull request,
-you agree that your contribution may be published under the MIT License. There is no separate CLA.
+By submitting a pull request, you agree to license your contribution under the
+[MIT License](LICENSE), the same terms as the rest of the project. There is no separate CLA.
 Everyone who takes part follows the [Code of Conduct](CODE_OF_CONDUCT.md).
 Contributors appear on the
 [Contributors](https://github.com/Blind-Striker/turkish-salary-calculator/graphs/contributors) page,

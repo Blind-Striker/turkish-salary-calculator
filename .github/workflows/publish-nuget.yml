@@ -1,8 +1,7 @@
 # The only way to a published package. A person starts it by hand, names the exact version and the exact commit, and the
 # lane checks both before it packs.
 #
-# It refuses to run while the repository has no LICENSE. The calculation is a port of nuryagdym/maas-hesaplama, which has
-# no license, so its owner has to agree before a package may be distributed.
+# It refuses to pack without the LICENSE, and it refuses a package that does not carry it.
 #
 # nuget.org uses Trusted Publishing: the policy on nuget.org names this repository and this file, and the repository
 # variable NUGET_TRUSTED_PUBLISHING_USER holds the nuget.org profile name. No API key is stored.
@@ -56,7 +55,7 @@ jobs:
           VERSION: ${{ inputs.version }}
         run: |
           set -euo pipefail
-          test -f LICENSE || { echo "::error::There is no LICENSE file. Settle the license before you publish."; exit 1; }
+          test -f LICENSE || { echo "::error::There is no LICENSE file."; exit 1; }
           test "$(git rev-parse HEAD)" = "$COMMIT" || { echo "::error::Give the full commit SHA."; exit 1; }
           git merge-base --is-ancestor "$COMMIT" origin/master || { echo "::error::master does not contain $COMMIT."; exit 1; }
           prefix="$(sed -n 's:.*<VersionPrefix>\(.*\)</VersionPrefix>.*:\1:p' Directory.Build.props)"
@@ -75,8 +74,11 @@ jobs:
           VERSION: ${{ inputs.version }}
         run: dotnet pack "$PROJECT" --configuration Release -p:Version="$VERSION" --output packages
 
-      - name: Check that the package carries its license
-        run: unzip -l packages/*.nupkg | grep -q " LICENSE$"
+      - name: Check that the package carries its license, notices and README
+        run: |
+          for file in LICENSE THIRD-PARTY-NOTICES.md README.md; do
+            unzip -l packages/*.nupkg | grep -q " $file$" || { echo "::error::The package has no $file."; exit 1; }
+          done
 
       - name: Log in to nuget.org
         id: login
