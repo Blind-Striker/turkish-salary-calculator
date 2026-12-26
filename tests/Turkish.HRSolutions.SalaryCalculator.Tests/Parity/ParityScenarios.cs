@@ -100,7 +100,8 @@ public static class ParityScenarios
             GetDisabilityScenarios(),
             GetHighSalaryScenarios(),
             GetRnDScenarios(),
-            GetMidYearWageChangeScenarios());
+            GetMidYearWageChangeScenarios(),
+            GetEveryYearScenarios());
     }
 
     private static IEnumerable<Func<ParityScenario>> GetAllScenariosFeatures()
@@ -283,6 +284,30 @@ public static class ParityScenarios
                     workedDays: 30,
                     rndDays: rndDays,
                     educationExemptionRate: (decimal)educationRate);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Every parameter of every year: a wage above the SGK ceiling that reaches the highest brackets, and each disability degree.
+    /// </summary>
+    private static IEnumerable<ParityScenario> GetEveryYearScenarios()
+    {
+        foreach (var year in AvailableYears)
+        {
+            var minimumWage = YearProvider.GetParameter(year)!.MinGrossWages.Max(wage => wage.Amount);
+
+            foreach (var (degree, multiple) in new[] { (0, 40), (1, 3), (2, 3), (3, 3) })
+            {
+                yield return CreateScenario(
+                    "every-year-" + year + "-" + multiple + "x-disability" + degree,
+                    "Year " + year + ", " + multiple + " times the minimum wage, disability degree " + degree,
+                    year,
+                    "GROSS_TO_NET",
+                    employeeTypeId: 1,
+                    salaryAmount: minimumWage * multiple,
+                    workedDays: 30,
+                    disabilityDegree: degree);
             }
         }
     }

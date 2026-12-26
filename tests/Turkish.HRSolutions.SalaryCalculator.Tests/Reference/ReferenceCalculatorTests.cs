@@ -55,15 +55,16 @@ public class ReferenceCalculatorTests
         ];
 
         return fields
-            .Zip(expected.Amounts, (field, amount) => (field.Name, field.Actual, Expected: amount))
+            .Select((field, column) => (field.Name, field.Actual, Expected: expected.Amounts[column]))
             .Where(field => Math.Abs(field.Actual - field.Expected) > (field.Name is "cumulative tax base" ? CumulativeTolerance : MonthlyTolerance)
                             && !IsKnownDifference(request, expected.Month, field.Name))
             .Select(field => $"month {expected.Month} {field.Name}: expected {field.Expected}, actual {field.Actual:F2}");
     }
 
     /// <summary>
-    /// Two faults of the library that are found and not corrected yet:
+    /// Three faults of the library that are found and not corrected yet:
     /// the employer SGK rate has one value for every year, but it rose in September 2024 and January 2026;
+    /// the employer discount is always 5 points, but outside manufacturing it is 4 from February 2025 and 2 from January 2026;
     /// and the minimum wage exemption is reduced by the disability deduction and by the pensioner's premium.
     /// </summary>
     private static bool IsKnownDifference(SalaryCalculationRequest request, int month, string field) => field switch
