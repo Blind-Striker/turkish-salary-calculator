@@ -12,7 +12,12 @@ the minimum living allowance (_AGI_), disability, pensioners and the R&D incenti
 
 > **Not on NuGet yet.** The license is not settled
 > ([why](https://github.com/Blind-Striker/turkish-salary-calculator/blob/master/docs/adr/0009-no-package-before-the-license.md)).
-> Until then, build it from source.
+> Until then, build it from source with the .NET 11 SDK:
+>
+> ```bash
+> git clone https://github.com/Blind-Striker/turkish-salary-calculator.git
+> dotnet add YourProject.csproj reference turkish-salary-calculator/src/Turkish.HRSolutions.SalaryCalculator/Turkish.HRSolutions.SalaryCalculator.csproj
+> ```
 
 ## First calculation
 
@@ -38,6 +43,18 @@ The same gross wage gives another net wage later in the year, because the income
 | **Net wage** | **47,356.62** | **42,640.40** |
 
 Create the calculator once and share it. It is thread-safe and keeps no state between calculations.
+
+The examples below continue with this `calculator` and use these namespaces:
+
+```csharp
+using Turkish.HRSolutions.SalaryCalculator;
+using Turkish.HRSolutions.SalaryCalculator.Application.Extensions;
+using Turkish.HRSolutions.SalaryCalculator.Application.Requests;
+using Turkish.HRSolutions.SalaryCalculator.Application.Validation;
+using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Enums;
+using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Identifiers;
+using Turkish.HRSolutions.SalaryCalculator.Infrastructure.DependencyInjection;
+```
 
 ## The other two directions
 
@@ -103,7 +120,7 @@ var family2021 = calculator.UseGrossToNet
 | `WithEmployerDiscount` | none | The employer discount of Law 5510: 5 points in manufacturing; in other sectors 5 until January 2025, 4 until December 2025, then 2 |
 | `WithDisability` | none | Deducts the amount of the degree from the income tax base |
 | `AsPensioner` | no | SGDP instead of the SGK premium, no unemployment insurance |
-| `WithMinWageExemption` | on | The exemption of 2022 and later. Switch it off for a second employer |
+| `WithMinWageExemption` | on | The exemption of 2022 and later. Switch it off for a second employer. Before 2022 it matters only for 17103 and 27103 |
 | `WithAgi` | none | The minimum living allowance, until 2021 |
 | `WithRnDSettings` | other personnel | The education that decides the income tax share of Law 5746 |
 | `WithAgiIncludedInNet` | no | Net to gross only: the entered net wage contains AGI |
@@ -114,7 +131,7 @@ var family2021 = calculator.UseGrossToNet
 | `Teknokent4691`, `RnD5746` | R&D personnel in a technology development zone, or in an R&D or design centre |
 | `Employer`, `EmployerTeknokent4691`, `EmployerRnD5746` | An owner's own wage, without premiums |
 | `Law6111`, `Personnel17103`, `Personnel27103` | Employment incentives, named as in the premium declaration |
-| `DomesticServices` | Household staff, more than 10 days a month |
+| `DomesticServices` | Household staff, 10 days a month or more |
 
 ## Results, errors and warnings
 
@@ -141,7 +158,7 @@ Amounts are not rounded. Round them where you show them.
 
 ## Without the fluent calls
 
-Everything goes through one record, which you can build, store and send yourself:
+Everything goes through one record, which you can also build yourself, for example from a form:
 
 ```csharp
 var request = new SalaryCalculationRequest(
@@ -154,6 +171,8 @@ var fromRequest = calculator.Calculate(request);
 ```
 
 ## Dependency injection
+
+With an `IServiceCollection services`:
 
 ```csharp
 services.AddSalaryCalculator();
@@ -179,13 +198,15 @@ var custom = SalaryCalculatorBuilder.Create(config => config.UseFileSystem(years
 ```
 
 A database or another source works too: implement `IYearParameterProvider` or `ICalculationConstantsProvider` and pass it with
-`WithCustomYearProvider` or `WithCustomConstantsProvider`. A calculator with unusable parameters throws
-`SalaryCalculatorConfigurationException` when it is created, not later.
+`WithCustomYearProvider` or `WithCustomConstantsProvider`. With dependency injection, call `UseEmbeddedResources()` before it
+when you replace only one of the two. A file that is missing, broken or incomplete throws
+`SalaryCalculatorConfigurationException` when the calculator is created.
 
 ## What it does not do
 
-It is not legal or tax advice, and it does not file or store anything. The R&D types and the employment incentives equal
-the original project but were not confirmed by a second calculator. The
+It is not legal or tax advice, and it does not file or store anything. Apart from the
+employer rates, the R&D types and the employment incentives follow the original project, and no second calculator confirmed
+them. The
 [roadmap](https://github.com/Blind-Striker/turkish-salary-calculator/blob/master/docs/ROADMAP.md) lists every known gap.
 
 ## Credits and more

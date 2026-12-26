@@ -17,7 +17,7 @@ dotnet run --file tools/salary-tool.cs -- verify-clones
 ```
 
 A fresh clone is prepared once with `dotnet tool restore` and
-`cd tools/jscpd && bun install --frozen-lockfile --ignore-scripts`.
+`(cd tools/jscpd && bun install --frozen-lockfile --ignore-scripts)`.
 
 "It builds" and "it works" are two claims. Say which one you checked, and report a check that failed or was not run.
 

@@ -18,11 +18,13 @@ setting is an optional property at the end of the record, a method on `SalaryCal
 
 - **Requests are immutable and unchecked** ([ADR-0006](../adr/0006-requests-do-not-check-themselves.md)).
 - **A year always has twelve months, January to December in order.** A month without work has salary 0 or 0 days.
-  `MonthlyInput.Uniform`, `FillForward` and `FillBackward` make them.
+  `MonthlyInput.Uniform`, `FillForward` and `FillBackward` make them. `FillForward` insists on January, because a guess for
+  the months before would change the cumulative tax base: a person hired in March starts with zero, not with the minimum wage.
 - **Identifiers are open values** ([ADR-0004](../adr/0004-identifiers-are-open-values.md)): `EmployeeTypeId.FromId(42)` is
   valid when the caller's own parameters define type 42.
 - **The snapshot is immutable and not rounded.** Totals are stored. Averages and sums within a month are computed when read, so
-  each has one definition. An average divides by the months with a salary.
+  each has one definition. An average divides by the months with a salary. The half-year totals and averages are there for the
+  half-yearly cost reports of TÜBİTAK projects.
 
 ## Errors and warnings
 
@@ -35,7 +37,8 @@ an error; a setting that has no effect is a warning.
 | 1000 to 2999 | Wrong input |
 | 3000 to 3999 | Warnings: a setting has no effect |
 | 4000 to 4999 | The calculation found no answer |
-| 5000 and up | Parameters are missing or unreadable |
+| 5000 to 6005 | Parameters are missing or unreadable |
+| 6999 | An unexpected fault, for example an amount that is too large for a `decimal` |
 
 Numbers are stable: a code is never used again for something else. The sample API maps them to HTTP 400, 422 and 500.
 
@@ -50,18 +53,20 @@ Numbers are stable: a code is never used again for something else. The sample AP
 ## Capabilities
 
 A form should not offer a setting that has no effect. `ISalaryCalculatorMetadata.GetCapabilities(year, type, pensioner, mode)`
-answers from the same `CapabilityPolicy` that produces the warnings, so a form and a calculation cannot disagree. Switching
-off the minimum wage exemption before 2022 is the one unavailable setting without a warning: the exemption is on by default,
-so every old request would carry one.
+answers from the same `CapabilityPolicy` that produces the warnings, so a form and a calculation cannot disagree. One
+exception: the switch for the minimum wage exemption is "unavailable" before 2022, as in the original form, but it still
+decides the tax incentive of 17103 and 27103 in those years. There is no warning about it.
 
 ## Parameters
 
 `IYearParameterProvider` and `ICalculationConstantsProvider` answer lookups. The library has one class for each, embedded
 or from a file; the embedded ones are shared and parsed once per process.
 
-- Providers are checked when the calculator is created. Unusable parameters throw `SalaryCalculatorConfigurationException`
-  with every reason. A missing value in a file, a repeated entry and periods that do not start with the latest are errors.
-- `UseFileSystem` replaces both files. A custom provider replaces one side.
+- Providers are checked when the calculator is created. A file that cannot be used, a provider without years or without one of
+  the ten employee types throws `SalaryCalculatorConfigurationException` with every reason. In a file, a missing value, a
+  repeated entry and periods that do not start with the latest are errors.
+- `UseFileSystem` replaces both files. A custom provider replaces one side. With dependency injection, name the other side
+  first: `UseEmbeddedResources()`, then the custom provider.
 - With dependency injection the calculator gets the shorter lifetime of its two providers, so a scoped provider is never
   held by a singleton.
 - A file is read once. A changed file needs a new calculator.

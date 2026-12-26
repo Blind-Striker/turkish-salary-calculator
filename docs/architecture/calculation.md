@@ -100,7 +100,7 @@ On purpose, and only here:
 
 - employer rates and the discount by period; the original has one value for every year;
 - the exemption of disabled employees and pensioners since 2022;
-- net to gross for a month with one worked day, where the search of the original ends too early.
+- a search in a month with few worked days, where the original ends too early.
 
 The comparison tests give the library Angular's employer rates and expect the exact effect of the other exemption. Every field
 must then match to one kuruş.

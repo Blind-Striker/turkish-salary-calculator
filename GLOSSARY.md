@@ -45,6 +45,7 @@ A separate premium on the same base, with a share for the employee and one for t
 
 **SGK base** (_prime esas kazanç_):
 The part of the wage on which premiums are computed: the calculated gross wage, but not more than the SGK ceiling.
+For a month with fewer than 30 days the ceiling is divided in the same way.
 
 **SGK ceiling** (_SGK tavanı_):
 The upper limit of the SGK base, a multiple of the minimum wage: 6.5 in 2016, 7.5 from 2017, 9 from 2026.
@@ -110,7 +111,7 @@ pay premiums and taxes up to a limit that derives from the minimum wage.
 An owner who draws a wage from the own company and pays no premiums on it.
 
 **Domestic worker** (_ev hizmetleri_):
-Works in a private household for more than ten days a month. The wage is free of income tax and stamp tax.
+Works in a private household for ten days a month or more. The wage is free of income tax and stamp tax.
 
 ### Calculation
 

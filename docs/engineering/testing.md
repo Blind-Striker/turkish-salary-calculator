@@ -48,7 +48,7 @@ independent calculator confirms it, not when it equals our own output.
 dotnet test
 
 # One class, or one test
-dotnet run --project tests/Turkish.HRSolutions.SalaryCalculator.Tests -f net11.0 -- --treenode-filter "/*/*/ValidationEngineTests/*"
+dotnet run --project tests/Turkish.HRSolutions.SalaryCalculator.Tests -f net11.0 -- --treenode-filter "/*/*/RequestValidationTests/*"
 
 # The live comparison: needs Bun and the submodule (git submodule update --init)
 dotnet run --project tests/Turkish.HRSolutions.SalaryCalculator.Tests -f net11.0 -- --treenode-filter "/*/*/AngularParityTests/*"
@@ -59,6 +59,6 @@ dotnet run --project tests/Turkish.HRSolutions.SalaryCalculator.Tests -f net11.0
 
 ## A new Angular scenario
 
-Add it to `Parity/ParityScenarios.cs`: `CreateScenario` for twelve equal months, `CreateMonthlyInputScenario` for months
+Add it to `Parity/ParityScenarios.cs`: `CreateScenario` for twelve equal months, `CreateScenarioWithMonthlyArrays` for months
 that differ. Then record. The Angular project knows only the years and rates it ships, so a scenario cannot test a rule
 that it does not have; use the reference data for that.

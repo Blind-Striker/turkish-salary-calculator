@@ -16,10 +16,18 @@ What is next, what waits, and what is known to be wrong. Finished work leaves th
 
 ## Known gaps
 
+- **The wage cap for R&D since August 2025.** Law 7555 limits the tax incentive of 4691 and 5746 to forty times the gross
+  minimum wage (Official Gazette 33007, 4 September 2025). The library does not apply the cap, so an R&D wage above
+  1,321,200 TRY in 2026 shows too little tax.
 - **R&D, 6111, 17103 and 27103 have one witness only.** No public calculator was found that covers these employee types, so
-  their amounts equal the Angular project and are not confirmed by a second source.
+  apart from the employer rates their amounts follow the Angular project and are not confirmed by a second source.
 - **17103 and 27103** applied to people hired until the end of 2022, for 12 or 18 months. The library still offers them for
   later years. There they follow the current premium rates, which no declaration confirms.
+- **Pensioners from March 2023 to August 2024.** Law 7438 gave the employers of some new pensioners 5 points off the SGDP
+  premium. The library has no setting for it.
+- **Custom providers are checked only roughly.** A year without a wage or a month without rates is found by the calculation
+  (`CalculationFailed`), not when the calculator is created. A check of plausible ranges, for example a rate above 100 %, does
+  not exist.
 - **Two employers in one year, carried-over premium bases (_devreden matrah_), bonuses and private insurance** are not
   modelled.
 - **A person hired during the year:** the exemption restarts at zero (Communiqué 319, example 15). A month without wage
@@ -33,13 +41,17 @@ Nothing here has a date.
 - Names and descriptions in English beside Turkish, outside the parameter files.
 - An employee type without a default, for customers with their own parameter files.
 - Own values for one year on top of the embedded ones, without a full file.
-- Older frameworks (.NET 8, .NET Standard, .NET Framework), when somebody needs them.
+- Older frameworks after the first release: .NET 8, .NET Standard 2.0 and .NET Framework.
+- `Validate(request)`: the errors and warnings of a request without a calculation.
+- Requests and results that go through `System.Text.Json` and back.
 - A separate package for the dependency injection extensions, if the dependency turns out to bother anybody.
 
 **Around the library**
 - A web interface that shows the API: the Angular original, or Blazor.
-- A command line tool.
-- A container image of the sample API and a way to deploy it.
+- A command line tool, for example with RazorConsole.
+- A sandbox with more and better examples.
+- The unit tests as a native AOT program; TUnit supports it.
+- A container image of the sample API and a way to deploy it, for example AWS CDK.
 
 **Ideas that need a reason first**
 - Logging and tracing inside the library. A calculation takes microseconds and has no outside call to trace.

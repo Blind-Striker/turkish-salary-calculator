@@ -15,7 +15,7 @@ law, a communiqué, a circular or another calculator.
 
    ```bash
    dotnet tool restore
-   cd tools/jscpd && bun install --frozen-lockfile --ignore-scripts
+   (cd tools/jscpd && bun install --frozen-lockfile --ignore-scripts)
    ```
 
 3. Change one thing, and prove it ([testing](docs/engineering/testing.md)).

@@ -14,7 +14,7 @@ research and development centres that report personnel cost.
 
 - A calculation gives the amounts that the law gives. Where the law and another calculator disagree, the law wins, and
   the difference is written down with its source ([ADR-0001](adr/0001-the-law-decides.md)).
-- Every rule that changes with time is data with a start date. A new year needs no new code.
+- Every number that changes with time is data with a start date. A new year needs no new code.
 - The library is small and fast: it runs on every supported .NET, as native AOT too, and allocates little more than the
   result it returns ([ADR-0008](adr/0008-allocate-only-the-result.md)).
 - The simple case is one line. The special cases are there when they are needed.

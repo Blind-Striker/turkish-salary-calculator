@@ -18,7 +18,7 @@ law, and can see where every amount comes from.** Every design, plan and brief s
   (`docs/engineering/testing.md`).
 - Correct what an analyzer or slopwatch reports; do not suppress it (`docs/engineering/quality-gates.md`).
 - Never edit `external/`. It is the Angular original.
-- Update the document that your change makes untrue, in the same pull request. No document lives outside Git.
+- Update the document that your change makes untrue, in the same pull request. No project document lives outside Git.
 - Report what you ran and what you did not run.
 - Commits and pull requests are in English and carry no attribution to an AI tool.
 - Publish nothing. Only the maintainer releases a package (ADR-0009).
