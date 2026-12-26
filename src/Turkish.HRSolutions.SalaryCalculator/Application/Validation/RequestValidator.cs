@@ -14,6 +14,8 @@ internal sealed class RequestValidator(IYearParameterProvider yearProvider, ICal
 {
     private const int MonthsInYear = 12;
 
+    private static readonly Result Valid = Result.Success();
+
     /// <summary>
     /// Returns a failure with every input error, or a success with the warnings.
     /// </summary>
@@ -45,7 +47,7 @@ internal sealed class RequestValidator(IYearParameterProvider yearProvider, ICal
 
         CheckUnusedSettings(request, CapabilityPolicy.Resolve(employeeType, year, request.IsPensioner, request.Mode), issues);
 
-        return issues.Count > 0 ? Result.Success(issues) : Result.Success();
+        return issues.Count > 0 ? Result.Success(issues) : Valid;
     }
 
     private void CheckYear(int year, YearParameter? parameter, List<Error> issues)

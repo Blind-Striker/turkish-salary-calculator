@@ -11,7 +11,7 @@ public sealed record CapabilityInfo(Capability DisabledCapabilities)
     /// </summary>
     /// <param name="capability">The capability to check.</param>
     /// <returns>True if the capability is available; false if disabled.</returns>
-    public bool IsAvailable(Capability capability) => !DisabledCapabilities.HasFlag(capability);
+    public bool IsAvailable(Capability capability) => (DisabledCapabilities & capability) != capability;
 
     /// <summary>
     /// Gets a value indicating whether all capabilities are available.

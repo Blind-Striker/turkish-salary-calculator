@@ -20,6 +20,11 @@ internal readonly struct MonthCalculator
     /// <summary>The gross salary is searched between a thirtieth and thirty times the net salary.</summary>
     private const decimal NetSearchFactor = 30m;
 
+    private const int MaxEstimates = 5;
+
+    /// <summary>Above this the products in an estimate could overflow; the plain search is enough there.</summary>
+    private const decimal LargestEstimatedSalary = 1_000_000_000_000m;
+
     private readonly EmployeeYearlyParameters _parameters;
     private readonly MonthlySalary _input;
     private readonly MinGrossWage _minGrossWage;
@@ -278,46 +283,118 @@ internal readonly struct MonthCalculator
         var desiredNet = _input.Amount * (_input.WorkedDays / (decimal)_parameters.Constants.MonthDayCount);
         var left = desiredNet / NetSearchFactor;
         var right = _input.Amount * NetSearchFactor;
-        var middle = (left + right) / 2m;
 
-        for (var i = 0; i < MaxSearchSteps; i++)
-        {
-            var employee = CalculateEmployee(middle);
-            var net = _parameters.IsAgiIncludedInNet ? employee.NetSalary + employee.AgiAmount : employee.NetSalary;
-            if (Math.Abs(net - desiredNet) < SearchTolerance)
-            {
-                return middle;
-            }
-
-            middle = Halve(net > desiredNet, middle, ref left, ref right);
-        }
-
-        // The net salary jumps over the entered amount, so the closest gross salary is the answer.
-        return middle;
+        // The net salary can jump over the entered amount. Then the closest gross salary is the answer.
+        return Search(desiredNet, left, right, isTotalCost: false, out _);
     }
 
     private decimal? FindGrossFromTotalCost()
     {
-        var desiredTotalCost = _input.Amount;
-        var left = 0m;
-
         // The cost belongs to the worked days, but the gross salary to a full month.
-        var right = desiredTotalCost * 2 * _parameters.Constants.MonthDayCount / _input.WorkedDays;
+        var right = _input.Amount * 2 * _parameters.Constants.MonthDayCount / _input.WorkedDays;
+        var gross = Search(_input.Amount, left: 0m, right, isTotalCost: true, out var isFound);
+
+        return isFound ? gross : null;
+    }
+
+    /// <summary>The net salary or the total cost that a gross salary for a full month gives.</summary>
+    private decimal AmountAt(decimal grossSalary, bool isTotalCost)
+    {
+        var employee = CalculateEmployee(grossSalary);
+        if (isTotalCost)
+        {
+            return CalculateEmployer(employee).TotalCost(employee);
+        }
+
+        return _parameters.IsAgiIncludedInNet ? employee.NetSalary + employee.AgiAmount : employee.NetSalary;
+    }
+
+    /// <summary>
+    /// Halves the range until the middle gives the desired amount. <see cref="SkipAhead"/> takes most of the steps without a
+    /// calculation, and never another path.
+    /// </summary>
+    private decimal Search(decimal desired, decimal left, decimal right, bool isTotalCost, out bool isFound)
+    {
+        var firstStep = SkipAhead(desired, isTotalCost, ref left, ref right);
         var middle = (left + right) / 2m;
 
-        for (var i = 0; i < MaxSearchSteps; i++)
+        for (var step = firstStep; step < MaxSearchSteps; step++)
         {
-            var employee = CalculateEmployee(middle);
-            var totalCost = CalculateEmployer(employee).TotalCost(employee);
-            if (Math.Abs(totalCost - desiredTotalCost) < SearchTolerance)
+            var amount = AmountAt(middle, isTotalCost);
+            if (Math.Abs(amount - desired) < SearchTolerance)
             {
+                isFound = true;
                 return middle;
             }
 
-            middle = Halve(totalCost > desiredTotalCost, middle, ref left, ref right);
+            middle = Halve(amount > desired, middle, ref left, ref right);
         }
 
-        return null;
+        isFound = false;
+        return middle;
+    }
+
+    /// <summary>
+    /// Estimates the answer, walks the halving steps towards it and returns how many it took. The estimate only says where each
+    /// step turns. A higher gross salary never pays or costs less, so when both ends of the last range lie on their side of
+    /// the desired amount, every step before turned right. Otherwise the range stays as it was.
+    /// </summary>
+    private int SkipAhead(decimal desired, bool isTotalCost, ref decimal left, ref decimal right)
+    {
+        if (right > LargestEstimatedSalary)
+        {
+            return 0;
+        }
+
+        var estimate = Estimate(desired, start: isTotalCost ? right / 2m : _input.Amount, isTotalCost);
+
+        // Near the estimate a step could turn either way, or be the answer. The search takes over there.
+        var margin = 4m * SearchTolerance * _parameters.Constants.MonthDayCount / _input.WorkedDays;
+        var lower = left;
+        var upper = right;
+        var middle = (lower + upper) / 2m;
+        var steps = 0;
+
+        while (steps < MaxSearchSteps && Math.Abs(middle - estimate) > margin)
+        {
+            middle = Halve(middle > estimate, middle, ref lower, ref upper);
+            steps++;
+        }
+
+        if (AmountAt(lower, isTotalCost) >= desired - SearchTolerance || AmountAt(upper, isTotalCost) <= desired + SearchTolerance)
+        {
+            return 0;
+        }
+
+        left = lower;
+        right = upper;
+        return steps;
+    }
+
+    /// <summary>
+    /// Follows the line through the last two points. The amounts are straight lines between the brackets, so few steps are enough.
+    /// </summary>
+    private decimal Estimate(decimal desired, decimal start, bool isTotalCost)
+    {
+        var previous = 0m;
+        var previousAmount = AmountAt(previous, isTotalCost);
+        var estimate = start;
+
+        for (var i = 0; i < MaxEstimates; i++)
+        {
+            var amount = AmountAt(estimate, isTotalCost);
+            if (Math.Abs(amount - desired) < SearchTolerance || Math.Abs(amount - previousAmount) < SearchTolerance)
+            {
+                break;
+            }
+
+            var next = Math.Max(estimate + ((desired - amount) * (estimate - previous) / (amount - previousAmount)), 0m);
+            previous = estimate;
+            previousAmount = amount;
+            estimate = next;
+        }
+
+        return estimate;
     }
 
     private static decimal Halve(bool isTooHigh, decimal middle, ref decimal left, ref decimal right)

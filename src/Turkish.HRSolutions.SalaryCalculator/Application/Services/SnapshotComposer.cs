@@ -1,4 +1,3 @@
-using System.Collections.Immutable;
 using System.Runtime.InteropServices;
 using Turkish.HRSolutions.SalaryCalculator.Application.Responses;
 using Turkish.HRSolutions.SalaryCalculator.Domain.Models;
@@ -21,7 +20,7 @@ internal static class SnapshotComposer
         in EmployeeFigures employee,
         in EmployerFigures employer,
         in RunningTotals totals,
-        ImmutableArray<TaxSlice> taxSlices) => new()
+        IReadOnlyList<TaxSlice> appliedTaxSlices) => new()
         {
             Month = month,
             WorkedDays = input.WorkedDays,
@@ -48,7 +47,7 @@ internal static class SnapshotComposer
             EmployerUnemploymentInsuranceDeduction = employer.UnemploymentInsuranceDeduction,
             EmployerUnemploymentInsuranceExemption = employer.UnemploymentInsuranceExemption,
             EmployerIncomeTaxExemptionAmount = employer.IncomeTaxExemption,
-            AppliedTaxSlices = ImmutableArray.Create(taxSlices, employee.IncomeTax.FirstSlice, employee.IncomeTax.SliceCount),
+            AppliedTaxSlices = appliedTaxSlices,
         };
 
     /// <summary>
@@ -56,8 +55,25 @@ internal static class SnapshotComposer
     /// </summary>
     public static YearlySalarySnapshot ComposeYear(int year, MonthlyBreakdown[] months, int monthDayCount)
     {
-        var firstHalf = months.AsSpan(..MonthsInHalfYear);
-        var secondHalf = months.AsSpan(MonthsInHalfYear..);
+        var firstDays = CountWorkedDays(months.AsSpan(..MonthsInHalfYear));
+        var secondDays = CountWorkedDays(months.AsSpan(MonthsInHalfYear..));
+        var total = 0m;
+        var firstCost = 0m;
+        var secondCost = 0m;
+        for (var i = 0; i < months.Length; i++)
+        {
+            var cost = months[i].EmployerTotalCost;
+            // Keep the annual sum in month order, even when adding two halves would round differently.
+            total += cost;
+            if (i < MonthsInHalfYear)
+            {
+                firstCost += cost;
+            }
+            else
+            {
+                secondCost += cost;
+            }
+        }
 
         return new YearlySalarySnapshot
         {
@@ -88,26 +104,24 @@ internal static class SnapshotComposer
             EmployerFinalIncomeTax = Sum(months, static month => month.EmployerFinalIncomeTax),
             EmployerIncomeTaxExemptionAmount = Sum(months, static month => month.EmployerIncomeTaxExemptionAmount),
             TotalSgkExemption = Sum(months, static month => month.TotalSgkExemption),
-            EmployerTotalCost = Sum(months, static month => month.EmployerTotalCost),
-            FirstHalfWorkedDays = CountWorkedDays(firstHalf),
-            FirstHalfEmployerTotalCost = Sum(firstHalf, static month => month.EmployerTotalCost),
-            FirstHalfTubitakAvgCost = CalcTubitakAvgCost(firstHalf, monthDayCount),
-            SecondHalfWorkedDays = CountWorkedDays(secondHalf),
-            SecondHalfEmployerTotalCost = Sum(secondHalf, static month => month.EmployerTotalCost),
-            SecondHalfTubitakAvgCost = CalcTubitakAvgCost(secondHalf, monthDayCount),
+            EmployerTotalCost = total,
+            FirstHalfWorkedDays = firstDays,
+            FirstHalfEmployerTotalCost = firstCost,
+            FirstHalfTubitakAvgCost = CalcTubitakAvgCost(firstCost, firstDays, monthDayCount),
+            SecondHalfWorkedDays = secondDays,
+            SecondHalfEmployerTotalCost = secondCost,
+            SecondHalfTubitakAvgCost = CalcTubitakAvgCost(secondCost, secondDays, monthDayCount),
         };
     }
 
     /// <summary>
     /// The average monthly cost, scaled up to a half year without absence.
     /// </summary>
-    private static decimal CalcTubitakAvgCost(ReadOnlySpan<MonthlyBreakdown> halfYear, int monthDayCount)
+    private static decimal CalcTubitakAvgCost(decimal cost, int workedDays, int monthDayCount)
     {
-        var workedDays = CountWorkedDays(halfYear);
-
         return workedDays == 0
             ? 0m
-            : Sum(halfYear, static month => month.EmployerTotalCost) / halfYear.Length * (monthDayCount * (decimal)MonthsInHalfYear / workedDays);
+            : cost / MonthsInHalfYear * (monthDayCount * (decimal)MonthsInHalfYear / workedDays);
     }
 
     private static int CountWorkedDays(ReadOnlySpan<MonthlyBreakdown> months)
