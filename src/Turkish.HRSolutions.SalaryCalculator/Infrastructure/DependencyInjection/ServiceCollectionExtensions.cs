@@ -12,12 +12,10 @@ namespace Turkish.HRSolutions.SalaryCalculator.Infrastructure.DependencyInjectio
 /// </summary>
 public static class ServiceCollectionExtensions
 {
-#pragma warning disable CA1034 // False positive https://github.com/dotnet/sdk/issues/51681
     /// <summary>
     /// Configures Turkish salary calculator services.
     /// </summary>
     extension(IServiceCollection services)
-#pragma warning restore CA1034
     {
         /// <summary>
         /// Adds Turkish Salary Calculator services to the service collection using the Configurator pattern.

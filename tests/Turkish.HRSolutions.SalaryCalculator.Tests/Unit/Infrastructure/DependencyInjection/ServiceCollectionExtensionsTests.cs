@@ -1,5 +1,3 @@
-#pragma warning disable CA1707
-
 using Microsoft.Extensions.DependencyInjection;
 using Turkish.HRSolutions.SalaryCalculator.Application.Providers;
 using Turkish.HRSolutions.SalaryCalculator.Application.Services;
@@ -9,7 +7,7 @@ using Turkish.HRSolutions.SalaryCalculator.Infrastructure.Providers;
 
 namespace Turkish.HRSolutions.SalaryCalculator.Tests.Unit.Infrastructure.DependencyInjection;
 
-public class ServiceCollectionExtensionsTests
+public sealed class ServiceCollectionExtensionsTests
 {
     [Test]
     public async Task AddSalaryCalculator_Should_RegisterDefaults_When_NoActionProvided()

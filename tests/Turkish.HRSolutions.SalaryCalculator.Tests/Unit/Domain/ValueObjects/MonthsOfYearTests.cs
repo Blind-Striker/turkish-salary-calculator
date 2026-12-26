@@ -1,10 +1,8 @@
-#pragma warning disable CA1707
-
 using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Enums;
 
 namespace Turkish.HRSolutions.SalaryCalculator.Tests.Unit.Domain.ValueObjects;
 
-public class MonthsOfYearTests
+public sealed class MonthsOfYearTests
 {
     // ═══════════════════════════════════════════════════════════════
     // Static Members Tests

@@ -1,16 +1,10 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <TargetFrameworks>$(DefaultTargetFramework);$(LatestTargetFramework)</TargetFrameworks>
     <!-- JSON goes through source generation everywhere; a reflection-based call fails instead of working by accident. -->
     <JsonSerializerIsReflectionEnabledByDefault>false</JsonSerializerIsReflectionEnabledByDefault>
-    <NoWarn>
-      $(NoWarn);CA1707
-    </NoWarn>
-    <NoError>
-      $(NoError);CA1707
-    </NoError>
   </PropertyGroup>
 
   <ItemGroup>

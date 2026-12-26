@@ -1,0 +1,8 @@
+{
+  "name": "turkish-salary-calculator-clone-detector",
+  "private": true,
+  "description": "The pinned jscpd that `salary-tool verify-clones` runs; installed with Bun from bun.lock.",
+  "dependencies": {
+    "jscpd": "5.4.1"
+  }
+}

@@ -1,32 +1,9 @@
+using System.Globalization;
 using Turkish.HRSolutions.SalaryCalculator.Application.Providers;
 using Turkish.HRSolutions.SalaryCalculator.Application.Services;
 using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Parameters;
 
 namespace Turkish.HRSolutions.SalaryCalculator.Tests.Parity;
-
-/// <summary>
-/// Represents a parity test scenario with input parameters.
-/// </summary>
-public sealed record ParityScenario
-{
-    /// <summary>
-    /// Gets the unique test identifier.
-    /// </summary>
-    public required string TestId { get; init; }
-
-    /// <summary>
-    /// Gets the human-readable test description.
-    /// </summary>
-    public required string Description { get; init; }
-
-    /// <summary>
-    /// Gets the calculation input parameters.
-    /// </summary>
-    public required TestInput Input { get; init; }
-
-    /// <inheritdoc />
-    public override string ToString() => TestId;
-}
 
 /// <summary>
 /// Static data source for parity test scenarios.
@@ -136,8 +113,8 @@ public static class ParityScenarios
         foreach (var year in RecentYears)
         {
             yield return CreateScenario(
-                year + "-" + standardType.Text.ToLowerInvariant() + "-grosstonet-50000-30days",
-                "Year " + year + ", " + standardType.Text + ", GrossToNet, 50000 TRY, 30 days",
+                string.Create(CultureInfo.InvariantCulture, $"{year}-{standardType.Text.ToLowerInvariant()}-grosstonet-50000-30days"),
+                string.Create(CultureInfo.InvariantCulture, $"Year {year}, {standardType.Text}, GrossToNet, 50000 TRY, 30 days"),
                 year,
                 "GROSS_TO_NET",
                 employeeTypeId: standardType.Id,
@@ -154,8 +131,8 @@ public static class ParityScenarios
         foreach (var empType in AllEmployeeTypes)
         {
             yield return CreateScenario(
-                year + "-" + empType.Text.ToLowerInvariant() + "-grosstonet-" + salary + "-30days",
-                "Year " + year + ", " + empType.Text + ", GrossToNet, " + salary + " TRY, 30 days",
+                string.Create(CultureInfo.InvariantCulture, $"{year}-{empType.Text.ToLowerInvariant()}-grosstonet-{salary}-30days"),
+                string.Create(CultureInfo.InvariantCulture, $"Year {year}, {empType.Text}, GrossToNet, {salary} TRY, 30 days"),
                 year,
                 "GROSS_TO_NET",
                 empType.Id,
@@ -180,8 +157,8 @@ public static class ParityScenarios
             foreach (var empType in CoreEmployeeTypes)
             {
                 yield return CreateScenario(
-                    year + "-" + empType.Text.ToLowerInvariant() + "-" + modeName + "-" + salary + "-30days",
-                    "Year " + year + ", " + empType.Text + ", " + mode + ", " + salary + " TRY, 30 days",
+                    string.Create(CultureInfo.InvariantCulture, $"{year}-{empType.Text.ToLowerInvariant()}-{modeName}-{salary}-30days"),
+                    string.Create(CultureInfo.InvariantCulture, $"Year {year}, {empType.Text}, {mode}, {salary} TRY, 30 days"),
                     year,
                     mode,
                     empType.Id,
@@ -199,8 +176,8 @@ public static class ParityScenarios
         foreach (var days in new[] { 1, 15, 20 })
         {
             yield return CreateScenario(
-                year + "-" + standardType.Text.ToLowerInvariant() + "-grosstonet-50000-" + days + "days",
-                "Year " + year + ", " + standardType.Text + ", GrossToNet, 50000 TRY, " + days + " days",
+                string.Create(CultureInfo.InvariantCulture, $"{year}-{standardType.Text.ToLowerInvariant()}-grosstonet-50000-{days}days"),
+                string.Create(CultureInfo.InvariantCulture, $"Year {year}, {standardType.Text}, GrossToNet, 50000 TRY, {days} days"),
                 year,
                 "GROSS_TO_NET",
                 employeeTypeId: standardType.Id,
@@ -208,8 +185,8 @@ public static class ParityScenarios
                 workedDays: days);
 
             yield return CreateScenario(
-                year + "-" + standardType.Text.ToLowerInvariant() + "-nettogross-35000-" + days + "days",
-                "Year " + year + ", " + standardType.Text + ", NetToGross, 35000 TRY, " + days + " days",
+                string.Create(CultureInfo.InvariantCulture, $"{year}-{standardType.Text.ToLowerInvariant()}-nettogross-35000-{days}days"),
+                string.Create(CultureInfo.InvariantCulture, $"Year {year}, {standardType.Text}, NetToGross, 35000 TRY, {days} days"),
                 year,
                 "NET_TO_GROSS",
                 employeeTypeId: standardType.Id,
@@ -233,8 +210,8 @@ public static class ParityScenarios
             }
 
             yield return CreateScenario(
-                year + "-" + standardType.Text.ToLowerInvariant() + "-grosstonet-50000-disability" + degree,
-                "Year " + year + ", " + standardType.Text + ", GrossToNet, 50000 TRY, Disability degree " + degree,
+                string.Create(CultureInfo.InvariantCulture, $"{year}-{standardType.Text.ToLowerInvariant()}-grosstonet-50000-disability{degree}"),
+                string.Create(CultureInfo.InvariantCulture, $"Year {year}, {standardType.Text}, GrossToNet, 50000 TRY, Disability degree {degree}"),
                 year,
                 "GROSS_TO_NET",
                 employeeTypeId: standardType.Id,
@@ -252,8 +229,8 @@ public static class ParityScenarios
         foreach (var salary in new[] { 100000m, 200000m, 500000m })
         {
             yield return CreateScenario(
-                year + "-" + standardType.Text.ToLowerInvariant() + "-grosstonet-" + salary + "-highsalary",
-                "Year " + year + ", " + standardType.Text + ", GrossToNet, " + salary + " TRY (high salary)",
+                string.Create(CultureInfo.InvariantCulture, $"{year}-{standardType.Text.ToLowerInvariant()}-grosstonet-{salary}-highsalary"),
+                string.Create(CultureInfo.InvariantCulture, $"Year {year}, {standardType.Text}, GrossToNet, {salary} TRY (high salary)"),
                 year,
                 "GROSS_TO_NET",
                 employeeTypeId: standardType.Id,
@@ -275,8 +252,8 @@ public static class ParityScenarios
             foreach (var empType in RnDEmployeeTypes.Take(2)) // Teknokent and ARGE
             {
                 yield return CreateScenario(
-                    year + "-" + empType.Text.ToLowerInvariant() + "-grosstonet-50000-rnd" + rndDays,
-                    "Year " + year + ", " + empType.Text + ", GrossToNet, 50000 TRY, " + rndDays + " R&D days",
+                    string.Create(CultureInfo.InvariantCulture, $"{year}-{empType.Text.ToLowerInvariant()}-grosstonet-50000-rnd{rndDays}"),
+                    string.Create(CultureInfo.InvariantCulture, $"Year {year}, {empType.Text}, GrossToNet, 50000 TRY, {rndDays} R&D days"),
                     year,
                     "GROSS_TO_NET",
                     employeeTypeId: empType.Id,
@@ -319,8 +296,8 @@ public static class ParityScenarios
             foreach (var empType in CoreEmployeeTypes)
             {
                 yield return CreateScenario(
-                    year + "-" + empType.Text.ToLowerInvariant() + "-grosstonet-50000-midyear",
-                    "Year " + year + " (mid-year change), " + empType.Text + ", GrossToNet, 50000 TRY",
+                    string.Create(CultureInfo.InvariantCulture, $"{year}-{empType.Text.ToLowerInvariant()}-grosstonet-50000-midyear"),
+                    string.Create(CultureInfo.InvariantCulture, $"Year {year} (mid-year change), {empType.Text}, GrossToNet, 50000 TRY"),
                     year,
                     "GROSS_TO_NET",
                     empType.Id,
@@ -331,8 +308,8 @@ public static class ParityScenarios
                 if (empType.Id is 5 or 8 or 9)
                 {
                     yield return CreateScenario(
-                        year + "-" + empType.Text.ToLowerInvariant() + "-nettogross-35000-midyear",
-                        "Year " + year + " (mid-year change), " + empType.Text + ", NetToGross, 35000 TRY",
+                        string.Create(CultureInfo.InvariantCulture, $"{year}-{empType.Text.ToLowerInvariant()}-nettogross-35000-midyear"),
+                        string.Create(CultureInfo.InvariantCulture, $"Year {year} (mid-year change), {empType.Text}, NetToGross, 35000 TRY"),
                         year,
                         "NET_TO_GROSS",
                         empType.Id,
@@ -340,8 +317,8 @@ public static class ParityScenarios
                         workedDays: 30);
 
                     yield return CreateScenario(
-                        year + "-" + empType.Text.ToLowerInvariant() + "-totaltogross-80000-midyear",
-                        "Year " + year + " (mid-year change), " + empType.Text + ", TotalToGross, 80000 TRY",
+                        string.Create(CultureInfo.InvariantCulture, $"{year}-{empType.Text.ToLowerInvariant()}-totaltogross-80000-midyear"),
+                        string.Create(CultureInfo.InvariantCulture, $"Year {year} (mid-year change), {empType.Text}, TotalToGross, 80000 TRY"),
                         year,
                         "TOTAL_TO_GROSS",
                         empType.Id,
@@ -360,8 +337,8 @@ public static class ParityScenarios
         foreach (var empType in CoreEmployeeTypes)
         {
             yield return CreateScenario(
-                year + "-" + empType.Text.ToLowerInvariant() + "-grosstonet-50000-pensioner",
-                "Year " + year + ", " + empType.Text + ", GrossToNet, 50000 TRY, Pensioner",
+                string.Create(CultureInfo.InvariantCulture, $"{year}-{empType.Text.ToLowerInvariant()}-grosstonet-50000-pensioner"),
+                string.Create(CultureInfo.InvariantCulture, $"Year {year}, {empType.Text}, GrossToNet, 50000 TRY, Pensioner"),
                 year,
                 "GROSS_TO_NET",
                 empType.Id,
@@ -379,8 +356,8 @@ public static class ParityScenarios
         foreach (var empType in Types5746Applicable.Take(3))
         {
             yield return CreateScenario(
-                year + "-" + empType.Text.ToLowerInvariant() + "-grosstonet-50000-5746discount",
-                "Year " + year + ", " + empType.Text + ", GrossToNet, 50000 TRY, 5746 Discount",
+                string.Create(CultureInfo.InvariantCulture, $"{year}-{empType.Text.ToLowerInvariant()}-grosstonet-50000-5746discount"),
+                string.Create(CultureInfo.InvariantCulture, $"Year {year}, {empType.Text}, GrossToNet, 50000 TRY, 5746 Discount"),
                 year,
                 "GROSS_TO_NET",
                 empType.Id,
@@ -402,8 +379,8 @@ public static class ParityScenarios
             {
                 var standardType = GetEmployeeType(1);
                 yield return CreateScenario(
-                    year + "-" + standardType.Text.ToLowerInvariant() + "-grosstonet-50000-agi" + agi.Id,
-                    "Year " + year + ", " + standardType.Text + ", GrossToNet, 50000 TRY, AGI " + agi.Text,
+                    string.Create(CultureInfo.InvariantCulture, $"{year}-{standardType.Text.ToLowerInvariant()}-grosstonet-50000-agi{agi.Id}"),
+                    string.Create(CultureInfo.InvariantCulture, $"Year {year}, {standardType.Text}, GrossToNet, 50000 TRY, AGI {agi.Text}"),
                     year,
                     "GROSS_TO_NET",
                     standardType.Id,
@@ -429,8 +406,8 @@ public static class ParityScenarios
         foreach (var eduType in AllEducationTypes)
         {
             yield return CreateScenario(
-                year + "-" + rndType.Text.ToLowerInvariant() + "-grosstonet-50000-edu" + eduType.Id,
-                "Year " + year + ", " + rndType.Text + ", GrossToNet, 50000 TRY, Education: " + eduType.Text,
+                string.Create(CultureInfo.InvariantCulture, $"{year}-{rndType.Text.ToLowerInvariant()}-grosstonet-50000-edu{eduType.Id}"),
+                string.Create(CultureInfo.InvariantCulture, $"Year {year}, {rndType.Text}, GrossToNet, 50000 TRY, Education: {eduType.Text}"),
                 year,
                 "GROSS_TO_NET",
                 rndType.Id,
@@ -463,8 +440,8 @@ public static class ParityScenarios
             foreach (var empType in nonCoreTypes)
             {
                 yield return CreateScenario(
-                    year + "-" + empType.Text.ToLowerInvariant() + "-" + modeName + "-" + salary + "-allmodes",
-                    "Year " + year + ", " + empType.Text + ", " + mode + ", " + salary + " TRY (all modes coverage)",
+                    string.Create(CultureInfo.InvariantCulture, $"{year}-{empType.Text.ToLowerInvariant()}-{modeName}-{salary}-allmodes"),
+                    string.Create(CultureInfo.InvariantCulture, $"Year {year}, {empType.Text}, {mode}, {salary} TRY (all modes coverage)"),
                     year,
                     mode,
                     empType.Id,
@@ -503,8 +480,8 @@ public static class ParityScenarios
         foreach (var (workedDays, rndDays) in daysCombinations)
         {
             yield return CreateScenario(
-                year + "-" + rndType.Text.ToLowerInvariant() + "-grosstonet-50000-" + workedDays + "w" + rndDays + "r",
-                "Year " + year + ", " + rndType.Text + ", GrossToNet, " + workedDays + " worked, " + rndDays + " RnD days",
+                string.Create(CultureInfo.InvariantCulture, $"{year}-{rndType.Text.ToLowerInvariant()}-grosstonet-50000-{workedDays}w{rndDays}r"),
+                string.Create(CultureInfo.InvariantCulture, $"Year {year}, {rndType.Text}, GrossToNet, {workedDays} worked, {rndDays} RnD days"),
                 year,
                 "GROSS_TO_NET",
                 rndType.Id,
@@ -515,8 +492,8 @@ public static class ParityScenarios
 
             // Also test NetToGross with mixed days
             yield return CreateScenario(
-                year + "-" + rndType.Text.ToLowerInvariant() + "-nettogross-35000-" + workedDays + "w" + rndDays + "r",
-                "Year " + year + ", " + rndType.Text + ", NetToGross, " + workedDays + " worked, " + rndDays + " RnD days",
+                string.Create(CultureInfo.InvariantCulture, $"{year}-{rndType.Text.ToLowerInvariant()}-nettogross-35000-{workedDays}w{rndDays}r"),
+                string.Create(CultureInfo.InvariantCulture, $"Year {year}, {rndType.Text}, NetToGross, {workedDays} worked, {rndDays} RnD days"),
                 year,
                 "NET_TO_GROSS",
                 rndType.Id,
@@ -537,8 +514,8 @@ public static class ParityScenarios
         foreach (var empType in CoreEmployeeTypes.Take(2))
         {
             yield return CreateScenario(
-                year + "-" + empType.Text.ToLowerInvariant() + "-grosstonet-50000-nominwageexemption",
-                "Year " + year + ", " + empType.Text + ", GrossToNet, 50000 TRY, No MinWage Exemption",
+                string.Create(CultureInfo.InvariantCulture, $"{year}-{empType.Text.ToLowerInvariant()}-grosstonet-50000-nominwageexemption"),
+                string.Create(CultureInfo.InvariantCulture, $"Year {year}, {empType.Text}, GrossToNet, 50000 TRY, No MinWage Exemption"),
                 year,
                 "GROSS_TO_NET",
                 empType.Id,
@@ -547,8 +524,8 @@ public static class ParityScenarios
                 applyMinWageTaxExemption: false);
 
             yield return CreateScenario(
-                year + "-" + empType.Text.ToLowerInvariant() + "-nettogross-35000-nominwageexemption",
-                "Year " + year + ", " + empType.Text + ", NetToGross, 35000 TRY, No MinWage Exemption",
+                string.Create(CultureInfo.InvariantCulture, $"{year}-{empType.Text.ToLowerInvariant()}-nettogross-35000-nominwageexemption"),
+                string.Create(CultureInfo.InvariantCulture, $"Year {year}, {empType.Text}, NetToGross, 35000 TRY, No MinWage Exemption"),
                 year,
                 "NET_TO_GROSS",
                 empType.Id,
@@ -570,8 +547,8 @@ public static class ParityScenarios
         foreach (var degree in new[] { 1, 2 })
         {
             yield return CreateScenario(
-                year + "-" + standardType.Text.ToLowerInvariant() + "-grosstonet-50000-disability" + degree + "-pensioner",
-                "Year " + year + ", " + standardType.Text + ", Disability " + degree + " + Pensioner",
+                string.Create(CultureInfo.InvariantCulture, $"{year}-{standardType.Text.ToLowerInvariant()}-grosstonet-50000-disability{degree}-pensioner"),
+                string.Create(CultureInfo.InvariantCulture, $"Year {year}, {standardType.Text}, Disability {degree} + Pensioner"),
                 year,
                 "GROSS_TO_NET",
                 standardType.Id,
@@ -589,8 +566,8 @@ public static class ParityScenarios
             var educationRate = mastersDegree?.ExemptionRate ?? 0.23m;
 
             yield return CreateScenario(
-                year + "-" + rndType.Text.ToLowerInvariant() + "-grosstonet-50000-rnd20-disability1",
-                "Year " + year + ", " + rndType.Text + ", RnD 20 days + Disability 1",
+                string.Create(CultureInfo.InvariantCulture, $"{year}-{rndType.Text.ToLowerInvariant()}-grosstonet-50000-rnd20-disability1"),
+                string.Create(CultureInfo.InvariantCulture, $"Year {year}, {rndType.Text}, RnD 20 days + Disability 1"),
                 year,
                 "GROSS_TO_NET",
                 rndType.Id,
@@ -606,8 +583,8 @@ public static class ParityScenarios
         if (type5746 is not null)
         {
             yield return CreateScenario(
-                year + "-" + type5746.Text.ToLowerInvariant() + "-grosstonet-50000-pensioner-5746",
-                "Year " + year + ", " + type5746.Text + ", Pensioner + 5746 Discount",
+                string.Create(CultureInfo.InvariantCulture, $"{year}-{type5746.Text.ToLowerInvariant()}-grosstonet-50000-pensioner-5746"),
+                string.Create(CultureInfo.InvariantCulture, $"Year {year}, {type5746.Text}, Pensioner + 5746 Discount"),
                 year,
                 "GROSS_TO_NET",
                 type5746.Id,
@@ -619,8 +596,8 @@ public static class ParityScenarios
 
         // Partial days + Pensioner
         yield return CreateScenario(
-            year + "-" + standardType.Text.ToLowerInvariant() + "-grosstonet-50000-15days-pensioner",
-            "Year " + year + ", " + standardType.Text + ", 15 days + Pensioner",
+            string.Create(CultureInfo.InvariantCulture, $"{year}-{standardType.Text.ToLowerInvariant()}-grosstonet-50000-15days-pensioner"),
+            string.Create(CultureInfo.InvariantCulture, $"Year {year}, {standardType.Text}, 15 days + Pensioner"),
             year,
             "GROSS_TO_NET",
             standardType.Id,
@@ -630,8 +607,8 @@ public static class ParityScenarios
 
         // Disability + No MinWage Exemption
         yield return CreateScenario(
-            year + "-" + standardType.Text.ToLowerInvariant() + "-grosstonet-50000-disability2-nominwage",
-            "Year " + year + ", " + standardType.Text + ", Disability 2 + No MinWage Exemption",
+            string.Create(CultureInfo.InvariantCulture, $"{year}-{standardType.Text.ToLowerInvariant()}-grosstonet-50000-disability2-nominwage"),
+            string.Create(CultureInfo.InvariantCulture, $"Year {year}, {standardType.Text}, Disability 2 + No MinWage Exemption"),
             year,
             "GROSS_TO_NET",
             standardType.Id,
@@ -671,8 +648,8 @@ public static class ParityScenarios
                 };
 
                 yield return CreateScenario(
-                    year + "-" + standardType.Text.ToLowerInvariant() + "-" + modeName + "-" + salary + "-stress",
-                    "Year " + year + ", " + standardType.Text + ", " + mode + ", " + salary + " TRY (stress test)",
+                    string.Create(CultureInfo.InvariantCulture, $"{year}-{standardType.Text.ToLowerInvariant()}-{modeName}-{salary}-stress"),
+                    string.Create(CultureInfo.InvariantCulture, $"Year {year}, {standardType.Text}, {mode}, {salary} TRY (stress test)"),
                     year,
                     mode,
                     standardType.Id,
@@ -683,8 +660,8 @@ public static class ParityScenarios
 
         // Also test with partial days at extreme salaries
         yield return CreateScenario(
-            year + "-" + standardType.Text.ToLowerInvariant() + "-grosstonet-500000-15days-stress",
-            "Year " + year + ", " + standardType.Text + ", GrossToNet, 500K TRY, 15 days (stress)",
+            string.Create(CultureInfo.InvariantCulture, $"{year}-{standardType.Text.ToLowerInvariant()}-grosstonet-500000-15days-stress"),
+            string.Create(CultureInfo.InvariantCulture, $"Year {year}, {standardType.Text}, GrossToNet, 500K TRY, 15 days (stress)"),
             year,
             "GROSS_TO_NET",
             standardType.Id,
@@ -693,8 +670,8 @@ public static class ParityScenarios
 
         // Extreme with disability
         yield return CreateScenario(
-            year + "-" + standardType.Text.ToLowerInvariant() + "-grosstonet-300000-disability1-stress",
-            "Year " + year + ", " + standardType.Text + ", GrossToNet, 300K TRY, Disability 1 (stress)",
+            string.Create(CultureInfo.InvariantCulture, $"{year}-{standardType.Text.ToLowerInvariant()}-grosstonet-300000-disability1-stress"),
+            string.Create(CultureInfo.InvariantCulture, $"Year {year}, {standardType.Text}, GrossToNet, 300K TRY, Disability 1 (stress)"),
             year,
             "GROSS_TO_NET",
             standardType.Id,
@@ -784,8 +761,8 @@ public static class ParityScenarios
 
         // New hire with partial first month
         yield return CreateScenarioWithMonthlyArrays(
-            year + "-newhire-march-partial",
-            "Year " + year + ", New hire starting mid-March (15 days), 50000 TRY",
+            string.Create(CultureInfo.InvariantCulture, $"{year}-newhire-march-partial"),
+            string.Create(CultureInfo.InvariantCulture, $"Year {year}, New hire starting mid-March (15 days), 50000 TRY"),
             year, "GROSS_TO_NET", standardType.Id,
             [0, 0, 50_000, 50_000, 50_000, 50_000, 50_000, 50_000, 50_000, 50_000, 50_000, 50_000],
             [0, 0, 15, 30, 30, 30, 30, 30, 30, 30, 30, 30],
@@ -793,8 +770,8 @@ public static class ParityScenarios
 
         // New hire with mid-year salary raise
         yield return CreateScenarioWithMonthlyArrays(
-            year + "-newhire-raise",
-            "Year " + year + ", New hire April with raise in September, 40K→60K TRY",
+            string.Create(CultureInfo.InvariantCulture, $"{year}-newhire-raise"),
+            string.Create(CultureInfo.InvariantCulture, $"Year {year}, New hire April with raise in September, 40K→60K TRY"),
             year, "GROSS_TO_NET", standardType.Id,
             [0, 0, 0, 40_000, 40_000, 40_000, 40_000, 40_000, 60_000, 60_000, 60_000, 60_000],
             [0, 0, 0, 30, 30, 30, 30, 30, 30, 30, 30, 30],
@@ -802,8 +779,8 @@ public static class ParityScenarios
 
         // Teknokent new hire with R&D days
         yield return CreateScenarioWithMonthlyArrays(
-            year + "-newhire-teknokent-may",
-            "Year " + year + ", Teknokent new hire starting May, 80000 TRY, 20 R&D days",
+            string.Create(CultureInfo.InvariantCulture, $"{year}-newhire-teknokent-may"),
+            string.Create(CultureInfo.InvariantCulture, $"Year {year}, Teknokent new hire starting May, 80000 TRY, 20 R&D days"),
             year, "GROSS_TO_NET", teknokentType.Id,
             [0, 0, 0, 0, 80_000, 80_000, 80_000, 80_000, 80_000, 80_000, 80_000, 80_000],
             [0, 0, 0, 0, 30, 30, 30, 30, 30, 30, 30, 30],
@@ -834,8 +811,8 @@ public static class ParityScenarios
         var rndDays = Enumerable.Repeat(0, 12).ToList();
 
         return CreateScenarioWithMonthlyArrays(
-            year + "-newhire-" + testIdSuffix,
-            "Year " + year + ", " + description,
+            string.Create(CultureInfo.InvariantCulture, $"{year}-newhire-{testIdSuffix}"),
+            string.Create(CultureInfo.InvariantCulture, $"Year {year}, {description}"),
             year, mode, employeeTypeId, salaries, workedDays, rndDays);
     }
 
@@ -895,5 +872,5 @@ public static class ParityScenarios
     }
 
     private static EmployeeTypeConstant GetEmployeeType(int id) =>
-        ConstantsProvider.GetEmployeeType(id) ?? throw new InvalidOperationException("Employee type " + id + " not found");
+        ConstantsProvider.GetEmployeeType(id) ?? throw new InvalidOperationException(string.Create(CultureInfo.InvariantCulture, $"Employee type {id} not found"));
 }

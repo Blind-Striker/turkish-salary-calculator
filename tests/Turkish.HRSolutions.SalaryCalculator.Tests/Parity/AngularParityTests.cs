@@ -1,11 +1,3 @@
-#pragma warning disable CA1707
-
-using Microsoft.Extensions.DependencyInjection;
-using TUnit.Core.Interfaces;
-using Turkish.HRSolutions.SalaryCalculator.Application.Providers;
-using Turkish.HRSolutions.SalaryCalculator.Application.Services;
-using Turkish.HRSolutions.SalaryCalculator.Infrastructure.DependencyInjection;
-
 namespace Turkish.HRSolutions.SalaryCalculator.Tests.Parity;
 
 /// <summary>
@@ -16,7 +8,7 @@ namespace Turkish.HRSolutions.SalaryCalculator.Tests.Parity;
 [Category("Parity")]
 [Category("Angular")]
 [ParallelLimiter<AngularParityParallelLimit>]
-public class AngularParityTests
+public sealed class AngularParityTests
 {
     /// <summary>
     /// Shared Angular calculator client (per test session).
@@ -37,6 +29,8 @@ public class AngularParityTests
     [Property("TestId", "$scenario.TestId")]
     public async Task Scenario_Should_Match_Angular(ParityScenario scenario)
     {
+        ArgumentNullException.ThrowIfNull(scenario);
+
         // 1. Call Angular CLI
         var angularResponse = await AngularClient.CalculateAsync(scenario.Input).ConfigureAwait(false);
 
@@ -65,61 +59,5 @@ public class AngularParityTests
         await Assert.That(comparison.Passed)
             .IsTrue()
             .Because(ParityComparison.FormatFailure(comparison));
-    }
-}
-
-/// <summary>
-/// Parallel limiter for Angular parity tests.
-/// Limits concurrent CLI calls to avoid overwhelming the system.
-/// </summary>
-public sealed record AngularParityParallelLimit : IParallelLimit
-{
-    /// <summary>
-    /// Gets the maximum number of concurrent tests.
-    /// </summary>
-    public int Limit => 8;
-}
-
-/// <summary>
-/// Context for .NET calculator services (shared per test session).
-/// </summary>
-public sealed class DotNetCalculatorContext : IAsyncInitializer, IAsyncDisposable
-{
-    private ServiceProvider? _serviceProvider;
-
-    /// <summary>
-    /// Gets the salary calculator instance.
-    /// </summary>
-    public ISalaryCalculator Calculator { get; private set; } = null!;
-
-    /// <summary>
-    /// Gets the calculation constants provider instance.
-    /// </summary>
-    public ICalculationConstantsProvider ConstantsProvider { get; private set; } = null!;
-
-    /// <summary>
-    /// Initializes the DI container and resolves services.
-    /// </summary>
-    public Task InitializeAsync()
-    {
-        var services = new ServiceCollection();
-        services.AddSalaryCalculator();
-
-        _serviceProvider = services.BuildServiceProvider();
-        Calculator = _serviceProvider.GetRequiredService<ISalaryCalculator>();
-        ConstantsProvider = _serviceProvider.GetRequiredService<ICalculationConstantsProvider>();
-
-        return Task.CompletedTask;
-    }
-
-    /// <summary>
-    /// Disposes the DI container.
-    /// </summary>
-    public async ValueTask DisposeAsync()
-    {
-        if (_serviceProvider is not null)
-        {
-            await _serviceProvider.DisposeAsync();
-        }
     }
 }

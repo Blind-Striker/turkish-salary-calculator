@@ -1,10 +1,8 @@
-#pragma warning disable CA1707
-
 using Turkish.HRSolutions.SalaryCalculator.Infrastructure.Providers;
 
 namespace Turkish.HRSolutions.SalaryCalculator.Tests.Unit.Infrastructure.Providers;
 
-public class EmbeddedYearParameterProviderTests
+public sealed class EmbeddedYearParameterProviderTests
 {
     [Test]
     public async Task Constructor_Should_InitializeLazily()

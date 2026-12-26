@@ -1,14 +1,14 @@
 using Turkish.HRSolutions.SalaryCalculator.Application.Responses;
+using Turkish.HRSolutions.SalaryCalculator.Application.Validation;
 using Turkish.HRSolutions.SalaryCalculator.Common.Results;
 using Turkish.HRSolutions.SalaryCalculatorApi.Contracts;
-using Turkish.HRSolutions.SalaryCalculator.Application.Validation;
 
 namespace Turkish.HRSolutions.SalaryCalculatorApi.Extensions;
 
 /// <summary>
 /// Extension methods for mapping Result&lt;T&gt; to HTTP responses.
 /// </summary>
-public static class ResultExtensions
+internal static class ResultExtensions
 {
     /// <summary>
     /// Maps a Result&lt;YearlySalarySnapshot&gt; to an IResult.

@@ -1,3 +1,4 @@
+using System.Globalization;
 using Turkish.HRSolutions.SalaryCalculator.Application.Requests;
 using Turkish.HRSolutions.SalaryCalculator.Application.Responses;
 using Turkish.HRSolutions.SalaryCalculator.Common.Results;
@@ -128,7 +129,7 @@ internal static class ParityComparison
             if (!breakdownsByMonth.TryGetValue(expectedMonth.MonthNumber, out var actualMonth))
             {
                 results.Add(new FieldComparisonResult(
-                    $"Month {expectedMonth.MonthNumber:00} missing",
+                    string.Create(CultureInfo.InvariantCulture, $"Month {expectedMonth.MonthNumber:00} missing"),
                     0m, 0m, 0m, false));
                 continue;
             }
@@ -156,7 +157,7 @@ internal static class ParityComparison
         MonthOutput expected,
         MonthlyBreakdown actual)
     {
-        var prefix = $"Month {expected.MonthNumber:00}";
+        var prefix = string.Create(CultureInfo.InvariantCulture, $"Month {expected.MonthNumber:00}");
 
         AddComparison(results, $"{prefix}.CalculatedGrossSalary", expected.CalculatedGrossSalary, actual.CalculatedGrossSalary);
         AddComparison(results, $"{prefix}.SgkBase", expected.SgkBase, actual.SgkBase);
@@ -205,11 +206,11 @@ internal static class ParityComparison
     {
         var failedFields = result.FailedFields
             .Take(10)
-            .Select(field => $"  {field.FieldName}: expected {field.Expected:F4}, actual {field.Actual:F4}, diff {field.Difference:F4}")
+            .Select(field => string.Create(CultureInfo.InvariantCulture, $"  {field.FieldName}: expected {field.Expected:F4}, actual {field.Actual:F4}, diff {field.Difference:F4}"))
             .ToList();
 
         var suffix = result.FailedFields.Count() > 10
-            ? Environment.NewLine + "  ...and " + (result.FailedFields.Count() - 10) + " more"
+            ? Environment.NewLine + string.Create(CultureInfo.InvariantCulture, $"  ...and {result.FailedFields.Count() - 10} more")
             : string.Empty;
 
         return "[" + result.TestId + "] " + result.Description + Environment.NewLine +

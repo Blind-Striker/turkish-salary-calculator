@@ -1,0 +1,10 @@
+{
+  "format": ["csharp"],
+  "minTokens": 50,
+  "reporters": ["json"],
+  "ignore": ["**/bin/**", "**/obj/**", "**/node_modules/**"],
+  "ignorePattern": [
+    "(?m)^[ \\t]*(global[ \\t]+)?using[ \\t]+(static[ \\t]+)?[A-Za-z_][A-Za-z0-9_.]*[ \\t]*;",
+    "(?m)^[ \\t]*ArgumentNullException\\.ThrowIfNull\\([A-Za-z_][A-Za-z0-9_]*\\);[ \\t]*$"
+  ]
+}

@@ -5,8 +5,6 @@ using Turkish.HRSolutions.SalaryCalculator.Application.Extensions;
 using Turkish.HRSolutions.SalaryCalculator.Application.Requests;
 using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Identifiers;
 
-#pragma warning disable S1075,S1481,S125, IDE0059
-
 var turkishCulture = CultureInfo.CreateSpecificCulture("tr-TR");
 
 const decimal salary = 27_000m;

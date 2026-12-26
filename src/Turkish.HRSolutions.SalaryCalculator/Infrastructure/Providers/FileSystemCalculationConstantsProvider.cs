@@ -86,7 +86,7 @@ public sealed class FileSystemCalculationConstantsProvider : ICalculationConstan
     /// <inheritdoc />
     public IReadOnlyList<EmployeeEducationTypeConstant> AllEducationTypes =>
         _lazyParameters.Value.IsSuccess
-            ? _lazyParameters.Value.Value.EmployeeEducationContants
+            ? _lazyParameters.Value.Value.EmployeeEducationConstants
             : [];
 
     /// <inheritdoc />
@@ -174,12 +174,12 @@ public sealed class FileSystemCalculationConstantsProvider : ICalculationConstan
     {
         var result = _lazyParameters.Value;
 
-        if (result.IsFailure || result.Value?.EmployeeEducationContants is null)
+        if (result.IsFailure || result.Value?.EmployeeEducationConstants is null)
         {
             return ImmutableDictionary.Create<int, EmployeeEducationTypeConstant>();
         }
 
-        return result.Value.EmployeeEducationContants.ToImmutableDictionary(e => e.Id);
+        return result.Value.EmployeeEducationConstants.ToImmutableDictionary(e => e.Id);
     }
 
     private ImmutableDictionary<int, AgiConstant> BuildAgiLookup()

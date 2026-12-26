@@ -1,13 +1,11 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <IsAotCompatible>true</IsAotCompatible>
     <TargetFrameworks>$(DefaultTargetFramework);$(LatestTargetFramework)</TargetFrameworks>
-    <NoWarn>
-      $(NoWarn);
-    </NoWarn>
-    <NoError>
-      $(NoError);
-    </NoError>
+    <IsAotCompatible>true</IsAotCompatible>
+    <IsPackable>true</IsPackable>
+    <EnablePackageValidation>true</EnablePackageValidation>
+    <Description>Turkish payroll calculator: gross to net, net to gross and total cost to gross, with social security, income tax, stamp tax, minimum wage exemption, disability and R&amp;D incentives, for 2016 and later.</Description>
+    <PackageTags>payroll;turkey;salary;tax;sgk;bordro;maas;brut;net</PackageTags>
   </PropertyGroup>
 
   <ItemGroup>
@@ -17,7 +15,6 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions"/>
     <PackageReference Include="TestableIO.System.IO.Abstractions.Wrappers"/>
-    <PackageReference Include="TestableIO.System.IO.Abstractions.Extensions"/>
   </ItemGroup>
 
   <ItemGroup>

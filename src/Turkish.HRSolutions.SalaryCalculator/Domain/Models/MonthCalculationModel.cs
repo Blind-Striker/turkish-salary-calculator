@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using System.Globalization;
 using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Enums;
 using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Models;
 using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Parameters;
@@ -296,7 +297,7 @@ internal sealed class MonthCalculationModel
             }
         }
 
-        throw new InvalidOperationException($"Month number '{month}' is not valid for year '{year}'");
+        throw new InvalidOperationException(string.Create(CultureInfo.InvariantCulture, $"Month number '{month}' is not valid for year '{year}'"));
     }
 
     private void ResetFields()

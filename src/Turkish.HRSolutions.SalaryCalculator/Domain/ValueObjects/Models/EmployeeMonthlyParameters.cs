@@ -2,7 +2,7 @@ using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Parameters;
 
 namespace Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Models;
 
-internal record EmployeeMonthlyParameters(
+internal sealed record EmployeeMonthlyParameters(
     YearParameter YearParameter,
     MonthlySalary MonthlySalary,
     EmployeeTypeConstant EmployeeTypeConstant,
