@@ -155,6 +155,9 @@ var warnings = ignored.Warnings.ToList();
 
 Amounts are not rounded. Round them where you show them.
 
+`result.Value.ParameterRevision` names the wages and rates behind a result: the version of the library, or a hash of
+[your own](#your-own-rates). Keep it with a payroll that you store.
+
 ## Without the fluent calls
 
 Everything goes through one record, which you can also build yourself, for example from a form:

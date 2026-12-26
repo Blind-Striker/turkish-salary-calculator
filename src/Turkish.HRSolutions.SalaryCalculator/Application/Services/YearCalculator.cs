@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using System.Globalization;
+using Turkish.HRSolutions.SalaryCalculator.Application.Parameters;
 using Turkish.HRSolutions.SalaryCalculator.Application.Requests;
 using Turkish.HRSolutions.SalaryCalculator.Application.Responses;
 using Turkish.HRSolutions.SalaryCalculator.Common.Results;
@@ -17,7 +18,8 @@ namespace Turkish.HRSolutions.SalaryCalculator.Application.Services;
 /// </summary>
 internal static class YearCalculator
 {
-    public static Result<YearlySalarySnapshot> Calculate(in EmployeeYearlyParameters parameters, CalculationMode mode, IReadOnlyList<MonthlyInput> inputs)
+    public static Result<YearlySalarySnapshot> Calculate(
+        SalaryParameters source, in EmployeeYearlyParameters parameters, CalculationMode mode, IReadOnlyList<MonthlyInput> inputs)
     {
         var months = new MonthlyBreakdown[inputs.Count];
         var totals = default(RunningTotals);
@@ -64,7 +66,7 @@ internal static class YearCalculator
             months[i] = SnapshotComposer.ComposeMonth(inputs[i].Month, input, employee, employerFigures, totals, appliedSlices);
         }
 
-        return Result<YearlySalarySnapshot>.Success(SnapshotComposer.ComposeYear(parameters.Year.Year, months, parameters.Constants.MonthDayCount));
+        return Result<YearlySalarySnapshot>.Success(SnapshotComposer.ComposeYear(source, parameters.Year.Year, months));
     }
 
     /// <summary>

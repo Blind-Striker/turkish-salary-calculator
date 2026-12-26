@@ -1,6 +1,7 @@
 using System.Globalization;
 using TUnit.Assertions.Enums;
 using Turkish.HRSolutions.SalaryCalculator.Application.Extensions;
+using Turkish.HRSolutions.SalaryCalculator.Application.Parameters;
 using Turkish.HRSolutions.SalaryCalculator.Application.Requests;
 using Turkish.HRSolutions.SalaryCalculator.Application.Responses;
 using Turkish.HRSolutions.SalaryCalculator.Application.Services;
@@ -152,6 +153,19 @@ public sealed class YearlySalarySnapshotTests
     {
         await Assert.That(((IList<MonthlyBreakdown>)PartialYear.MonthlyBreakdowns).IsReadOnly).IsTrue();
         await Assert.That(PartialYear.MonthlyBreakdowns).IsNotAssignableTo<MonthlyBreakdown[]>();
+    }
+
+    [Test]
+    public async Task Calculate_Should_Name_The_Parameters_It_Used()
+    {
+        var parameters = SalaryParameters.Embedded.WithYears([SalaryParameters.Embedded.Years[^1] with { Year = 2027 }]);
+
+        var custom = SalaryCalculatorBuilder.Create(parameters).UseGrossToNet.ForYear(2027).Calculate(60_000m).Value;
+
+        await Assert.That(PartialYear.ParameterRevision).IsEqualTo(SalaryParameters.Embedded.Revision);
+        await Assert.That(custom.ParameterRevision).StartsWith("custom ");
+        await Assert.That(custom.ParameterRevision).IsSameReferenceAs(parameters.Revision);
+        await Assert.That((custom with { ParameterRevision = "archived" }).ParameterRevision).IsEqualTo("archived");
     }
 
     private static string Rates(YearlySalarySnapshot year, int month)

@@ -16,6 +16,7 @@ Nothing has been published yet. This is what the first release contains.
 - Metadata for forms: years, types, and which settings have an effect.
 - Embedded parameters, a year of your own on top of them, or your own files, texts or objects (`SalaryParameters`). A rate, wage or
   type that cannot be right is refused when the parameters are made, and the exception names every fault.
+- Each result names the wages and rates behind it (`ParameterRevision`).
 - Parameter files name their format version. Another version, an unknown name and a name that stands twice are refused.
 - Registration for dependency injection, also with parameters from a scoped service.
 - .NET 10 and .NET 11, native AOT.

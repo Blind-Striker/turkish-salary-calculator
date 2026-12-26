@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices;
+using Turkish.HRSolutions.SalaryCalculator.Application.Parameters;
 using Turkish.HRSolutions.SalaryCalculator.Application.Responses;
 using Turkish.HRSolutions.SalaryCalculator.Domain.Models;
 using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Enums;
@@ -53,8 +54,9 @@ internal static class SnapshotComposer
     /// <summary>
     /// Adds up the months. The caller hands the array over and does not change it afterwards.
     /// </summary>
-    public static YearlySalarySnapshot ComposeYear(int year, MonthlyBreakdown[] months, int monthDayCount)
+    public static YearlySalarySnapshot ComposeYear(SalaryParameters parameters, int year, MonthlyBreakdown[] months)
     {
+        var monthDayCount = parameters.Constants.CalculationConstants.MonthDayCount;
         var firstDays = CountWorkedDays(months.AsSpan(..MonthsInHalfYear));
         var secondDays = CountWorkedDays(months.AsSpan(MonthsInHalfYear..));
         var total = 0m;
@@ -78,6 +80,7 @@ internal static class SnapshotComposer
         return new YearlySalarySnapshot
         {
             Year = year,
+            Parameters = parameters,
             MonthlyBreakdowns = ImmutableCollectionsMarshal.AsImmutableArray(months),
             TotalWorkDays = Sum(months, static month => month.WorkedDays),
             TotalResearchAndDevelopmentWorkedDays = Sum(months, static month => month.ResearchAndDevelopmentWorkedDays),

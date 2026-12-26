@@ -78,5 +78,5 @@ decides the income tax incentive of 17103 and 27103 in those years. There is no 
 - **With dependency injection,** parameters, calculator and metadata live equally long, so a scoped source is never held by a
   singleton. The last `AddSalaryCalculator` replaces the ones before.
 - **`Revision` names the data:** the version of the library, or a hash of the data in the format of the files. Nobody pays for the
-  hash before it is read.
+  hash before it is read. `YearlySalarySnapshot.ParameterRevision` passes it on, so a stored payroll can be traced to its data.
 - `ISalaryCalculator.Parameters` shows what a calculator uses.

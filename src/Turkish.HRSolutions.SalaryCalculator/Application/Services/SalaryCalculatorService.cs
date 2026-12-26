@@ -50,7 +50,7 @@ internal sealed class SalaryCalculatorService(SalaryParameters parameters) : ISa
 
         try
         {
-            var result = YearCalculator.Calculate(yearly, request.Mode, request.Months);
+            var result = YearCalculator.Calculate(Parameters, yearly, request.Mode, request.Months);
 
             return result.IsSuccess && validation.Result.Errors.Count > 0
                 ? Result<YearlySalarySnapshot>.Success(result.Value, validation.Result.Errors)
