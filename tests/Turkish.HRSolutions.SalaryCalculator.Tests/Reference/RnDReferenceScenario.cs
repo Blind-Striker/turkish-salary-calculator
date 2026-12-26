@@ -1,5 +1,3 @@
-using System.Globalization;
-using System.IO.Abstractions;
 using Turkish.HRSolutions.SalaryCalculator.Application.Requests;
 using Turkish.HRSolutions.SalaryCalculator.Application.Responses;
 using Turkish.HRSolutions.SalaryCalculator.Common.Results;
@@ -18,28 +16,15 @@ public sealed record RnDReferenceScenario(string Name, SalaryCalculationRequest 
 {
     private const decimal Tolerance = 0.02m;
 
-    private static readonly FileSystem FileSystem = new();
+    private const int InputColumns = 4;
 
-    public static IEnumerable<Func<RnDReferenceScenario>> All()
-    {
-        var path = FileSystem.Path.Combine(AppContext.BaseDirectory, "Reference", "rnd-references.tsv");
-
-        return FileSystem.File
-            .ReadLines(path)
-            .Skip(1)
-            .Select(line => line.Split('\t'))
-            .GroupBy(row => string.Join(' ', row[..4]), StringComparer.Ordinal)
-            .Select(group => Create(group.Key, [.. group]))
-            .Select<RnDReferenceScenario, Func<RnDReferenceScenario>>(scenario => () => scenario);
-    }
+    public static IEnumerable<Func<RnDReferenceScenario>> All() => ReferenceFile
+        .ReadScenarios("rnd-references.tsv", InputColumns)
+        .Select(static group => Create(group.Key, [.. group]))
+        .Select<RnDReferenceScenario, Func<RnDReferenceScenario>>(static scenario => () => scenario);
 
     /// <inheritdoc />
-    public IEnumerable<string> Differences(Result<YearlySalarySnapshot> answer)
-    {
-        ArgumentNullException.ThrowIfNull(answer);
-
-        return answer.IsFailure ? ["refused: " + string.Join("; ", answer.Errors.Select(error => error.Message))] : Months.SelectMany(month => Differences(month, answer.Value.MonthlyBreakdowns[month.Month - 1]));
-    }
+    public IEnumerable<string> Differences(Result<YearlySalarySnapshot> answer) => ReferenceFile.Differences(answer, Months, Differences);
 
     /// <inheritdoc />
     public override string ToString() => Name;
@@ -49,24 +34,21 @@ public sealed record RnDReferenceScenario(string Name, SalaryCalculationRequest 
         // The site leaves the stamp tax incentive with the employer, the library pays it to the employee: the same tax, another pocket.
         var stampTaxIncentive = actual.EmployerStampTaxExemption;
 
-        (string Name, decimal Actual)[] fields =
+        (string Name, decimal Actual, decimal Tolerance)[] fields =
         [
-            ("income tax", actual.EmployeeIncomeTax),
-            ("minimum wage exemption", actual.EmployeeIncomeTaxExemptionAmount),
-            ("income tax incentive", actual.EmployerIncomeTaxExemptionAmount),
-            ("payable income tax", actual.EmployerFinalIncomeTax),
-            ("stamp tax incentive", stampTaxIncentive),
-            ("payable stamp tax", actual.EmployerStampTax),
-            ("employer SGK", actual.EmployerFinalSgkDeduction),
-            ("employer unemployment", actual.EmployerFinalUnemploymentInsuranceDeduction),
-            ("total cost", actual.EmployerTotalCost - stampTaxIncentive),
-            ("net", actual.NetSalary - stampTaxIncentive),
+            ("income tax", actual.EmployeeIncomeTax, Tolerance),
+            ("minimum wage exemption", actual.EmployeeIncomeTaxExemptionAmount, Tolerance),
+            ("income tax incentive", actual.EmployerIncomeTaxExemptionAmount, Tolerance),
+            ("payable income tax", actual.EmployerFinalIncomeTax, Tolerance),
+            ("stamp tax incentive", stampTaxIncentive, Tolerance),
+            ("payable stamp tax", actual.EmployerStampTax, Tolerance),
+            ("employer SGK", actual.EmployerFinalSgkDeduction, Tolerance),
+            ("employer unemployment", actual.EmployerFinalUnemploymentInsuranceDeduction, Tolerance),
+            ("total cost", actual.EmployerTotalCost - stampTaxIncentive, Tolerance),
+            ("net", actual.NetSalary - stampTaxIncentive, Tolerance),
         ];
 
-        return fields
-            .Select((field, column) => (field.Name, field.Actual, Expected: expected.Amounts[column]))
-            .Where(field => Math.Abs(field.Actual - field.Expected) > Tolerance)
-            .Select(field => string.Create(CultureInfo.InvariantCulture, $"month {expected.Month} {field.Name}: expected {field.Expected}, actual {field.Actual:F2}"));
+        return ReferenceFile.Differences(expected, fields);
     }
 
     private static RnDReferenceScenario Create(string name, IReadOnlyList<string[]> rows)
@@ -75,7 +57,7 @@ public sealed record RnDReferenceScenario(string Name, SalaryCalculationRequest 
         var request = new SalaryCalculationRequest(
             CalculationMode.GrossToNet,
             2026,
-            MonthlyInput.Uniform(Amount(row[0]), workedDays: 30, rndDays: int.Parse(row[1], CultureInfo.InvariantCulture)),
+            MonthlyInput.Uniform(ReferenceFile.Amount(row[0]), workedDays: 30, rndDays: ReferenceFile.Integer(row[1])),
             row[2] is "technopark" ? EmployeeTypeId.Teknokent4691 : EmployeeTypeId.RnD5746,
             EmployerDiscount: row[3] switch
             {
@@ -91,8 +73,6 @@ public sealed record RnDReferenceScenario(string Name, SalaryCalculationRequest 
                 _ => null,
             });
 
-        return new RnDReferenceScenario(name, request, [.. rows.Select(month => new ReferenceMonth(int.Parse(month[4], CultureInfo.InvariantCulture), [.. month[5..].Select(Amount)]))]);
+        return new RnDReferenceScenario(name, request, [.. rows.Select(static month => ReferenceFile.ReadMonth(month, InputColumns))]);
     }
-
-    private static decimal Amount(string value) => decimal.Parse(value, CultureInfo.InvariantCulture);
 }

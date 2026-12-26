@@ -18,11 +18,26 @@ unnoticed without it, do not write it.
 |---|---|---|
 | Unit tests | Does the public API keep its rules? | always |
 | Recorded Angular outputs | Did a change move an amount? | always |
-| Public calculators and examples of the law | Is the amount right? | always |
+| **Witnesses**: `Reference/` | Is the amount right? | always |
+| Every parameter has a witness | Would somebody notice a wrong number? | always |
+| Every combination | Does any mix of settings break what is true for every payroll? | always |
 | Live Angular comparison | Does the recording still match the Angular project? | CI, and by hand |
 
 Two implementations that agree can both be wrong, and here they were. So an amount is right when the law or an
 independent calculator confirms it, not when it equals our own output.
+
+## Witnesses
+
+A witness is a calculation whose answer comes from the law or from somebody else's calculator, never from this library.
+
+- `LawExamples.cs` is the answer key, rule by rule: worked examples of the communiqués, official tables, both sides of every
+  date on which a rule changed, and payrolls that must be refused. **A new edge case is a new row here**, with its source.
+- `calculator-references.tsv` and `rnd-references.tsv` are results of public calculators.
+- `EveryParameterHasAWitnessTests` changes every number of the two parameter files, one at a time. When no witness notices, it
+  fails and names the number. It decides how many rows are enough: a row that adds no rule, no boundary and no number is one too
+  many.
+- `EveryCombinationTests` runs every year, type, family, disability, number of days and wage level. It checks no amount, only
+  promises: nothing is negative, no money comes from nowhere, the way back finds the same gross, a higher wage never pays less.
 
 ## Reference data
 

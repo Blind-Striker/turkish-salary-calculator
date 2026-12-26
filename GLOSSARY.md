@@ -103,6 +103,9 @@ depends on the education.
 **R&D days** (_Ar-Ge günü_):
 The worked days of a month that count for these incentives. They never exceed the worked days.
 
+**Additional AGI** (_ilave asgari geçim indirimi_):
+Since October 2016 AGI also makes up a net wage that the tax brackets push below the net minimum wage. Ended with AGI.
+
 **6111, 17103, 27103**:
 Employment incentives, named as in the premium declaration. 6111 pays the employer's whole SGK premium. 17103 and 27103
 pay premiums and taxes up to a limit that derives from the minimum wage.
