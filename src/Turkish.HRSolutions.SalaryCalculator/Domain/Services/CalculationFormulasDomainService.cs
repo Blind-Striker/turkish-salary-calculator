@@ -113,7 +113,8 @@ internal static class CalculationFormulasDomainService
         decimal stampTaxAmount,
         int workedDays,
         int researchAndDevelopmentWorkedDays,
-        decimal employeeStampTaxExemptionAmount)
+        decimal employeeStampTaxExemptionAmount,
+        bool isPensioner)
     {
         if (!employeeType.StampTaxApplicable)
         {
@@ -125,7 +126,7 @@ internal static class CalculationFormulasDomainService
             return Math.Max(stampTaxAmount - employeeStampTaxExemptionAmount, 0) * (researchAndDevelopmentWorkedDays / (decimal)workedDays);
         }
 
-        if (yearParameter.MinWageEmployeeTaxExemption || !employeeType.TaxMinWageBasedExemption)
+        if (yearParameter.MinWageEmployeeTaxExemption || !employeeType.TaxMinWageBasedExemption || isPensioner)
         {
             return 0m;
         }

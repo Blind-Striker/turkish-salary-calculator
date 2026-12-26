@@ -22,7 +22,7 @@ internal sealed record YearParameters([property: JsonPropertyName("yearParameter
             ParameterList.Check(year.MinGrossWages, "minGrossWages" + suffix, static wage => wage.StartMonth);
             ParameterList.CheckPeriods(year.MinGrossWages, "minGrossWages" + suffix, static wage => wage.StartMonth);
             ParameterList.Check(year.TaxSlices, "taxSlices" + suffix, static slice => slice.Ceil);
-            ParameterList.CheckNotEmpty(year.TaxSlices, "taxSlices" + suffix);
+            ParameterList.CheckBrackets(year.TaxSlices, "taxSlices" + suffix);
             ParameterList.Check(year.DisabledMonthlyIncomeTaxDiscountBases, "disabledMonthlyIncomeTaxDiscountBases" + suffix, static deduction => deduction.Degree);
         }
     }

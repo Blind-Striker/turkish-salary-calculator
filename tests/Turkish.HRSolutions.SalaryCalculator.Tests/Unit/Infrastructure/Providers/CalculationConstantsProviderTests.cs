@@ -2,6 +2,7 @@ using Turkish.HRSolutions.SalaryCalculator.Common.Exceptions;
 using Turkish.HRSolutions.SalaryCalculator.Common.Results;
 using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Enums;
 using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Identifiers;
+using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Parameters;
 using Turkish.HRSolutions.SalaryCalculator.Infrastructure.Providers;
 
 namespace Turkish.HRSolutions.SalaryCalculator.Tests.Unit.Infrastructure.Providers;
@@ -12,7 +13,7 @@ public sealed class CalculationConstantsProviderTests
                                      {
                                        "CALCULATION_CONSTANTS": {
                                          "monthDayCount": 30,
-                                         "stampTaxRate": 0.00759,
+                                         "stampTaxRate": 0.00759, "additionalAgi": [], "teknokentWagesExemptUntil": null,
                                          "employee": {
                                            "SGKDeductionRate": 0.14,
                                            "SGDPDeductionRate": 0.075,
@@ -68,7 +69,7 @@ public sealed class CalculationConstantsProviderTests
     public async Task Embedded_Should_Have_The_Employer_Rates_Of_The_Law(int year, int month, decimal sgk, decimal sgdp, decimal manufacturing, decimal other)
     {
         // Law 5510, articles 30 and 81, as changed by laws 7524, 7538 and 7566; SGK Circular 2026/1.
-        var employer = CalculationConstantsProvider.Embedded.Constants.FindEmployer(year, month)!;
+        var employer = CalculationConstantsProvider.Embedded.Constants.FindEmployer(PayrollMonth.From(year, month))!;
 
         await Assert.That(employer.SgkDeductionRate).IsEqualTo(sgk);
         await Assert.That(employer.SgdpDeductionRate).IsEqualTo(sgdp);
@@ -83,7 +84,7 @@ public sealed class CalculationConstantsProviderTests
     public async Task Embedded_Should_Cap_RnDWages_Since_August2025(int year, int month, int? cap)
     {
         // Law 7555; Official Gazette 33007, 4 September 2025, for payments from 1 August 2025.
-        await Assert.That(CalculationConstantsProvider.Embedded.Constants.FindEmployer(year, month)!.RnDWageCap).IsEqualTo(cap);
+        await Assert.That(CalculationConstantsProvider.Embedded.Constants.FindEmployer(PayrollMonth.From(year, month))!.RnDWageCap).IsEqualTo(cap);
     }
 
     [Test]
@@ -141,5 +142,30 @@ public sealed class CalculationConstantsProviderTests
         await Assert.That(provider.AllEmployeeTypes).IsEmpty();
         var exception = await Assert.That(() => provider.Constants).ThrowsExactly<SalaryCalculatorConfigurationException>();
         await Assert.That(exception!.Message).Contains("missing-constants.json");
+    }
+
+    [Test]
+    [Arguments("2016")]
+    [Arguments("201613")]
+    public async Task FromFile_Should_RefuseAMonth_When_ItIsNotOne(string month)
+    {
+        using var file = await TemporaryFile.CreateAsync(ValidJson.Replace("\"teknokentWagesExemptUntil\": null", "\"teknokentWagesExemptUntil\": " + month, StringComparison.Ordinal));
+
+        var error = await Assert.That(CalculationConstantsProvider.FromFile(file.Path).LoadErrors).HasSingleItem();
+
+        await Assert.That(error.Message).Contains("teknokentWagesExemptUntil");
+    }
+
+    [Test]
+    [Arguments("""{ "firstMonth": 201610, "lastMonth": 201709, "netWageFloor": 1 }, { "firstMonth": 201709, "lastMonth": 201712, "netWageFloor": 2 }""")]
+    [Arguments("""{ "firstMonth": 201612, "lastMonth": 201610, "netWageFloor": null }""")]
+    [Arguments("null")]
+    public async Task FromFile_Should_RefuseAdditionalAgi_When_ThePeriodsOverlapOrRunBackwards(string periods)
+    {
+        using var file = await TemporaryFile.CreateAsync(ValidJson.Replace("\"additionalAgi\": []", "\"additionalAgi\": [" + periods + "]", StringComparison.Ordinal));
+
+        var error = await Assert.That(CalculationConstantsProvider.FromFile(file.Path).LoadErrors).HasSingleItem();
+
+        await Assert.That(error.Message).Contains("without an overlap");
     }
 }

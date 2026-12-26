@@ -373,7 +373,7 @@ public sealed class SalaryCalculationRequestTests
     {
         // Arrange
         var agi = new AgiSettings(SpouseStatus.SpouseWorking, 1);
-        var rnd = new RnDSettings(EducationTypeId.MastersOrFundamentalSciences);
+        var rnd = new RnDSettings(EducationTypeId.MastersOrFundamentalSciencesBachelors);
 
         // Act
         var request = SalaryCalculationRequest.For(2021)
@@ -462,5 +462,18 @@ public sealed class SalaryCalculationRequestTests
         await Assert.That(modified.Mode).IsEqualTo(CalculationMode.NetToGross);
         await Assert.That(modified.Year).IsEqualTo(original.Year);
         await Assert.That(modified.Months).IsEqualTo(original.Months);
+    }
+
+    [Test]
+    public async Task Months_Should_NotChange_When_TheCallerChangesTheArray()
+    {
+        MonthlyInput[] months = [.. MonthlyInput.Uniform(60_000m)];
+        var request = new SalaryCalculationRequest(CalculationMode.GrossToNet, 2026, months);
+        var copy = request with { Months = months };
+
+        months[0] = new MonthlyInput(MonthsOfYear.January, 0m);
+
+        await Assert.That(request.Months[0].Salary).IsEqualTo(60_000m);
+        await Assert.That(copy.Months[0].Salary).IsEqualTo(60_000m);
     }
 }

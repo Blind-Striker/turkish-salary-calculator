@@ -31,7 +31,7 @@ public static class ServiceCollectionExtensions
         ///
         /// // Expert: Custom Providers with Scoped/Transient lifecycles
         /// services.AddSalaryCalculator(config =>
-        ///     config.WithCustomYearProvider&lt;MySqlYearProvider&gt;(ServiceLifetime.Scoped));
+        ///     config.UseEmbeddedResources().WithCustomYearProvider&lt;MySqlYearProvider&gt;(ServiceLifetime.Scoped));
         /// </code>
         /// </example>
         public IServiceCollection AddSalaryCalculator(Action<IServiceCollectionCalculatorConfigurator>? configure = null)

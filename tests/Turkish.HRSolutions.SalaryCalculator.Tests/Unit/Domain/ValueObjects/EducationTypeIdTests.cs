@@ -26,14 +26,14 @@ public sealed class EducationTypeIdTests
     public async Task MastersOrFundamentalSciences_Should_Have_Value_3()
     {
         // Assert
-        await Assert.That(EducationTypeId.MastersOrFundamentalSciences.Value).IsEqualTo(3);
+        await Assert.That(EducationTypeId.MastersOrFundamentalSciencesBachelors.Value).IsEqualTo(3);
     }
 
     [Test]
     public async Task KnownTypes_Should_Contain_All_3_Types()
     {
         // Assert
-        await Assert.That(EducationTypeId.KnownTypes).Count().IsEqualTo(3);
+        await Assert.That(EducationTypeId.KnownTypes).Count().IsEqualTo(4);
     }
 
     // ═══════════════════════════════════════════════════════════════
@@ -84,7 +84,7 @@ public sealed class EducationTypeIdTests
         // Assert
         await Assert.That(EducationTypeId.OtherRnDPersonnel.ToString()).IsEqualTo("OtherRnDPersonnel");
         await Assert.That(EducationTypeId.Doctorate.ToString()).IsEqualTo("Doctorate");
-        await Assert.That(EducationTypeId.MastersOrFundamentalSciences.ToString()).IsEqualTo("MastersOrFundamentalSciences");
+        await Assert.That(EducationTypeId.MastersOrFundamentalSciencesBachelors.ToString()).IsEqualTo("MastersOrFundamentalSciencesBachelors");
     }
 
     [Test]

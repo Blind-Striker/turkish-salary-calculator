@@ -22,11 +22,14 @@ public readonly record struct EducationTypeId : IEquatable<EducationTypeId>
     /// <summary>Other R&amp;D personnel - base exemption rate.</summary>
     public static EducationTypeId OtherRnDPersonnel => new(1);
 
-    /// <summary>Doctorate degree - highest exemption rate.</summary>
+    /// <summary>A doctorate: the highest exemption rate.</summary>
     public static EducationTypeId Doctorate => new(2);
 
-    /// <summary>Master's degree or bachelor's in fundamental sciences.</summary>
-    public static EducationTypeId MastersOrFundamentalSciences => new(3);
+    /// <summary>A master's degree, or a bachelor's degree in fundamental sciences.</summary>
+    public static EducationTypeId MastersOrFundamentalSciencesBachelors => new(3);
+
+    /// <summary>A master's degree in fundamental sciences: the rate of a doctorate since March 2016 and the base rate before.</summary>
+    public static EducationTypeId FundamentalSciencesMasters => new(4);
 
     // ═══════════════════════════════════════════════════════════════
     // Extensibility
@@ -46,7 +49,8 @@ public readonly record struct EducationTypeId : IEquatable<EducationTypeId>
     [
         OtherRnDPersonnel,
         Doctorate,
-        MastersOrFundamentalSciences,
+        MastersOrFundamentalSciencesBachelors,
+        FundamentalSciencesMasters,
     ];
 
     // ═══════════════════════════════════════════════════════════════
@@ -70,7 +74,8 @@ public readonly record struct EducationTypeId : IEquatable<EducationTypeId>
     {
         1 => nameof(OtherRnDPersonnel),
         2 => nameof(Doctorate),
-        3 => nameof(MastersOrFundamentalSciences),
+        3 => nameof(MastersOrFundamentalSciencesBachelors),
+        4 => nameof(FundamentalSciencesMasters),
         _ => $"Custom({Value})",
     };
 

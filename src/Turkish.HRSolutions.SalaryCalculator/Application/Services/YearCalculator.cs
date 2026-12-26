@@ -24,20 +24,23 @@ internal static class YearCalculator
         for (var i = 0; i < months.Length; i++)
         {
             var month = inputs[i].Month.Number;
+            var payrollMonth = PayrollMonth.From(parameters.Year.Year, month);
             if (parameters.Year.FindMinGrossWage(month) is not { } minGrossWage
-                || parameters.Constants.FindEmployer(parameters.Year.Year, month) is not { } employer)
+                || parameters.Constants.FindEmployer(payrollMonth) is not { } employer)
             {
                 return Result<YearlySalarySnapshot>.Failure(
                     ErrorCode.CalculationFailed,
                     string.Create(CultureInfo.InvariantCulture, $"The parameters have no minimum wage or no employer rates for month {month} of {parameters.Year.Year}."));
             }
 
-            var input = new MonthlySalary(inputs[i].Salary, inputs[i].WorkedDays, inputs[i].RnDDays);
+            // A month without salary is a month without work, whatever number of days came with it.
+            var isWorked = inputs[i] is { Salary: > 0, WorkedDays: > 0 };
+            var input = isWorked ? new MonthlySalary(inputs[i].Salary, inputs[i].WorkedDays, inputs[i].RnDDays) : default;
             EmployeeFigures employee = default;
             EmployerFigures employerFigures = default;
 
-            if (input is { Amount: > 0, WorkedDays: > 0 }
-                && !new MonthCalculator(parameters, input, minGrossWage, employer, totals).TryCalculate(mode, out employee, out employerFigures))
+            if (isWorked
+                && !new MonthCalculator(parameters, input, payrollMonth, minGrossWage, employer, totals).TryCalculate(mode, out employee, out employerFigures))
             {
                 return Result<YearlySalarySnapshot>.Failure(ErrorCode.CalculationFailed, "Calculation failed.");
             }

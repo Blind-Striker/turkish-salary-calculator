@@ -28,8 +28,9 @@ public interface ISalaryCalculatorMetadata
     /// <summary>
     /// Gets all employee types with their display information.
     /// </summary>
+    /// <param name="year">Leaves out the types whose incentive does not exist in this year; null returns every type.</param>
     /// <returns>A list of employee type information.</returns>
-    public IReadOnlyList<EmployeeTypeInfo> GetEmployeeTypes();
+    public IReadOnlyList<EmployeeTypeInfo> GetEmployeeTypes(int? year = null);
 
     /// <summary>
     /// Gets all education types for R&amp;D exemption.

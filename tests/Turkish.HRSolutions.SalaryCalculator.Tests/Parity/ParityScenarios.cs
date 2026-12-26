@@ -13,7 +13,7 @@ namespace Turkish.HRSolutions.SalaryCalculator.Tests.Parity;
 public static class ParityScenarios
 {
     /// <summary>Calculator instance for accessing providers.</summary>
-    private static readonly ISalaryCalculator Calculator = SalaryCalculatorBuilder.Create();
+    private static readonly ISalaryCalculator Calculator = SalaryCalculatorBuilder.Create(static config => config.UseEmbeddedResources().WithCustomConstantsProvider(new AngularConstantsProvider()));
 
     /// <summary>Year parameter provider from calculator.</summary>
     private static readonly IYearParameterProvider YearProvider = Calculator.YearProvider;

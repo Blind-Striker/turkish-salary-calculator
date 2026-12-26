@@ -104,4 +104,21 @@ public sealed class YearParameterProviderTests
         await Assert.That(error.Message).Contains(expected);
         await Assert.That(error.Message).Contains(file.Path);
     }
+
+    /// <summary>With brackets in the wrong order the tax was too low, and nothing said so.</summary>
+    [Test]
+    [Arguments("""{ "rate": 0.15, "ceil": 450000 }, { "rate": 0.2, "ceil": 400000 }, { "rate": 0.4, "ceil": null }""")]
+    [Arguments("""{ "rate": 0.15, "ceil": null }, { "rate": 0.2, "ceil": 400000 }""")]
+    [Arguments("""{ "rate": 0.15, "ceil": 190000 }, { "rate": 0.2, "ceil": 400000 }""")]
+    [Arguments("""{ "rate": 0.15, "ceil": 0 }, { "rate": 0.2, "ceil": null }""")]
+    public async Task FromFile_Should_RefuseBrackets_When_TheyDoNotRiseToOneOpenEnd(string brackets)
+    {
+        var start = ValidJson.IndexOf("\"taxSlices\": [", StringComparison.Ordinal);
+        var end = start + ValidJson[start..].IndexOf(']', StringComparison.Ordinal);
+        using var file = await TemporaryFile.CreateAsync(ValidJson[..start] + "\"taxSlices\": [" + brackets + ValidJson[end..]);
+
+        var error = await Assert.That(YearParameterProvider.FromFile(file.Path).LoadErrors).HasSingleItem();
+
+        await Assert.That(error.Message).Contains("rising limits");
+    }
 }

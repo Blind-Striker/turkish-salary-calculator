@@ -14,8 +14,8 @@ namespace Turkish.HRSolutions.SalaryCalculator.Application.Requests;
 /// <para>
 /// The education level affects the employer's income tax exemption rate:
 /// <list type="bullet">
-///   <item><see cref="EducationTypeId.Doctorate"/>: Highest exemption rate</item>
-///   <item><see cref="EducationTypeId.MastersOrFundamentalSciences"/>: Medium exemption rate</item>
+///   <item><see cref="EducationTypeId.Doctorate"/> and <see cref="EducationTypeId.FundamentalSciencesMasters"/>: Highest exemption rate</item>
+///   <item><see cref="EducationTypeId.MastersOrFundamentalSciencesBachelors"/>: Medium exemption rate</item>
 ///   <item><see cref="EducationTypeId.OtherRnDPersonnel"/>: Base exemption rate</item>
 /// </list>
 /// </para>
@@ -36,7 +36,12 @@ public sealed record RnDSettings(EducationTypeId Education)
     /// <summary>
     /// Creates R&amp;D settings for a masters degree holder or bachelor's in fundamental sciences.
     /// </summary>
-    public static RnDSettings MastersOrFundamentalSciences() => new(EducationTypeId.MastersOrFundamentalSciences);
+    public static RnDSettings MastersOrFundamentalSciencesBachelors() => new(EducationTypeId.MastersOrFundamentalSciencesBachelors);
+
+    /// <summary>
+    /// Creates R&amp;D settings for a master's degree in fundamental sciences.
+    /// </summary>
+    public static RnDSettings FundamentalSciencesMasters() => new(EducationTypeId.FundamentalSciencesMasters);
 
     /// <summary>
     /// Creates R&amp;D settings for other R&amp;D personnel.

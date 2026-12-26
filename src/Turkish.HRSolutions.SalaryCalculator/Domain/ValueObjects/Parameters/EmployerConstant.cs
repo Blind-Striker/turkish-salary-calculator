@@ -33,7 +33,7 @@ public sealed record EmployerConstant(
     /// <summary>
     /// The first month as one number, for example 202409, so that periods can be compared.
     /// </summary>
-    internal int FirstMonth => (StartYear * 100) + StartMonth;
+    internal int FirstMonth => PayrollMonth.From(StartYear, StartMonth);
 
     /// <summary>
     /// The points that the employer discount takes off, or zero when the employer does not use it.

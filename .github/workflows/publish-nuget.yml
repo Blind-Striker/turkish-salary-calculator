@@ -35,7 +35,8 @@ env:
 jobs:
   publish:
     name: Publish (${{ inputs.target }})
-    if: github.ref == 'refs/heads/master'
+    # Everybody with write access can start a workflow, but only the owner releases a package.
+    if: github.ref == 'refs/heads/master' && github.triggering_actor == github.repository_owner
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     # id-token is for nuget.org, packages for GitHub Packages. Permissions belong to the job, not to a step.

@@ -57,6 +57,12 @@ public enum ErrorCode
     /// <summary>The sector of the employer discount is not one of the known sectors.</summary>
     InvalidEmployerSector = 1015,
 
+    /// <summary>The employee type does not exist in a month with work, because its incentive had not started or has ended.</summary>
+    EmployeeTypeNotAvailable = 1016,
+
+    /// <summary>The number of children cannot be negative.</summary>
+    InvalidNumberOfChildren = 1017,
+
     // ═══════════════════════════════════════════════════════════════
     // Input Structure - FillForward/FillBackward (2000-2999)
     // ═══════════════════════════════════════════════════════════════
@@ -95,6 +101,9 @@ public enum ErrorCode
 
     /// <summary>AGI included in net applies only to a search from net to gross in a year with AGI.</summary>
     AgiIncludedInNetNotApplicable = 3008,
+
+    /// <summary>The state does not support a working pensioner with incentive 6111, 17103 or 27103.</summary>
+    IncentiveNotApplicable = 3009,
 
     // ═══════════════════════════════════════════════════════════════
     // Calculation Runtime (4000-4999)

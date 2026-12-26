@@ -23,9 +23,18 @@ internal sealed record ConstantParameters(
     {
         ParameterList.Check(CalculationConstants.Employer, "employer", static period => period.FirstMonth);
         ParameterList.CheckPeriods(CalculationConstants.Employer, "employer", static period => period.FirstMonth);
+        ParameterList.CheckMonth(CalculationConstants.TeknokentWagesExemptUntil, "teknokentWagesExemptUntil");
         ParameterList.Check(EmployeeEducationConstants, "EMPLOYEE_EDUCATION_TYPES", static type => type.Id);
         ParameterList.Check(DisabilityConstants, "DISABILITY_OPTIONS", static disability => disability.Degree);
         ParameterList.Check(EmployeeTypeConstants, "EMPLOYEE_TYPES", static type => type.Id);
         ParameterList.Check(AgiConstants, "AGI_OPTIONS", static option => option.Id);
+
+        ParameterList.CheckSpans(CalculationConstants.AdditionalAgi);
+
+        foreach (var type in EmployeeTypeConstants)
+        {
+            ParameterList.CheckMonth(type.FirstMonth, "firstMonth");
+            ParameterList.CheckMonth(type.LastMonth, "lastMonth");
+        }
     }
 }

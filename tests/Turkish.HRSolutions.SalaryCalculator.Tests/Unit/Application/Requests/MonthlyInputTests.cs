@@ -342,4 +342,22 @@ public sealed class MonthlyInputTests
         await Assert.That(input.WorkedDays).IsEqualTo(30);
         await Assert.That(input.RnDDays).IsEqualTo(0);
     }
+
+    [Test]
+    public async Task FillBackward_Should_Fail_When_AnEntryNamesNoMonth()
+    {
+        var result = MonthlyInput.FillBackward((default, 100m), (MonthsOfYear.December, 5_000m));
+
+        await Assert.That(result.Errors.Single().Code).IsEqualTo(ErrorCode.FillBackwardNonSequentialMonths);
+    }
+
+    [Test]
+    public async Task Fill_Should_ReturnMonths_That_NobodyCanChange()
+    {
+        var forward = MonthlyInput.FillForward((MonthsOfYear.January, 5_000m)).Value;
+        var backward = MonthlyInput.FillBackward((MonthsOfYear.December, 5_000m)).Value;
+
+        await Assert.That(forward is MonthlyInput[]).IsFalse();
+        await Assert.That(backward is MonthlyInput[]).IsFalse();
+    }
 }

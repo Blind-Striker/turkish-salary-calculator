@@ -137,5 +137,8 @@ jobs:
           jobs="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs?filter=latest&per_page=100" \
             --jq '.jobs[] | select(.name != "CI result") | "\(.conclusion) \(.name)"')"
           echo "$jobs"
-          test -n "$jobs"
+          # Each job must be there, so that an incomplete answer is not a good one.
+          for job in "Lint" "Test (ubuntu-24.04)" "Test (windows-2025)" "Test (macos-15)" "Live Angular comparison" "Native AOT"; do
+            grep --quiet --fixed-strings --line-regexp "success $job" <<< "$jobs" || { echo "::error::$job is missing or did not succeed."; exit 1; }
+          done
           ! grep --invert-match '^success ' <<< "$jobs"

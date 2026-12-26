@@ -13,10 +13,10 @@ new SalaryCalculationRequest(…) ───────────────�
 ```
 
 The request record is the contract, builders only fill it ([ADR-0002](../adr/0002-the-request-is-the-contract.md)). A new
-setting is an optional property at the end of the record, a method on `SalaryCalculationBuilder<TBuilder>` and one on
+setting is an optional `init` property of the record, a method on `SalaryCalculationBuilder<TBuilder>` and one on
 `SalaryCalculationRequestBuilder`. A setting for one mode belongs to the builder of that mode, as `WithAgiIncludedInNet`.
 
-- **Requests are immutable and unchecked** ([ADR-0006](../adr/0006-requests-do-not-check-themselves.md)).
+- **Requests are immutable and unchecked.** A request copies its months, so a later change to the array does not reach it ([ADR-0006](../adr/0006-requests-do-not-check-themselves.md)).
 - **A year always has twelve months, January to December in order.** A month without work has salary 0 or 0 days.
   `MonthlyInput.Uniform`, `FillForward` and `FillBackward` make them. `FillForward` insists on January, because a guess for
   the months before would change the cumulative tax base: a person hired in March starts with zero, not with the minimum wage.
@@ -46,6 +46,7 @@ Numbers are stable: a code is never used again for something else. The sample AP
 |---|---|
 | `AgiNotApplicable` | AGI settings for 2022 or later, or for an employee type without AGI |
 | `AgiIncludedInNetNotApplicable` | AGI in net outside net to gross, or where AGI does not apply |
+| `IncentiveNotApplicable` | 6111, 17103 or 27103 for a working pensioner |
 | `EmployerDiscountNotApplicable` | The discount for a pensioner or for a type without it |
 | `EducationExemptionNotApplicable` | An education for a type other than 5746 |
 | `RnDDaysNotApplicable` | R&D days for a type without R&D |

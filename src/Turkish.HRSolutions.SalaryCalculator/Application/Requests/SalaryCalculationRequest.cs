@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Enums;
 using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Identifiers;
 
@@ -65,6 +66,11 @@ public sealed record SalaryCalculationRequest(
     bool IsAgiIncludedInNet = false)
 {
     /// <summary>
+    /// Gets the monthly inputs. The request keeps its own copy, so a later change to a list or an array does not reach it.
+    /// </summary>
+    public IReadOnlyList<MonthlyInput> Months { get; init => field = Freeze(value); } = Freeze(Months);
+
+    /// <summary>
     /// Gets the employee type, defaulting to Standard if not specified.
     /// </summary>
     public EmployeeTypeId EmployeeType { get; init; } = EmployeeType == default
@@ -84,4 +90,15 @@ public sealed record SalaryCalculationRequest(
     /// <param name="year">The calculation year.</param>
     /// <returns>A builder to configure the request.</returns>
     public static SalaryCalculationRequestBuilder For(int year) => new(year);
+
+    /// <summary>
+    /// Copies the months unless nobody can change them. A null list stays null, so that the calculation can answer with an error.
+    /// </summary>
+    private static IReadOnlyList<MonthlyInput> Freeze(IReadOnlyList<MonthlyInput> months) => months switch
+    {
+        null => null!,
+        ImmutableArray<MonthlyInput> { IsDefault: true } => (ImmutableArray<MonthlyInput>)[],
+        ImmutableArray<MonthlyInput> => months,
+        _ => (ImmutableArray<MonthlyInput>)[.. months],
+    };
 }

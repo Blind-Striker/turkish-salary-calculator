@@ -33,8 +33,20 @@ rates by period, stamp tax, employee types, AGI and education.
 The employer pays premiums on the same SGK base and passes the withheld taxes on to the state. Discounts and incentives
 reduce that. The sum with the net wage and AGI is the total cost.
 
+**AGI, until 2021.** The minimum wage times the first tax rate times a share for the family: 50 % for the employee, 10 % for a
+spouse without income, 7.5 % for each of the first two children, 10 % for the third and 5 % for each other child, at most 85 % and
+never more than the income tax. An unmarried employee can have supported children too.
+
+**The additional AGI, October to December 2016, September to December 2017, and 2018 to 2021.** When the tax brackets push the net wage of a full month below the net minimum wage of an
+unmarried employee, AGI makes up the difference (Income Tax Communiqués 294, 299 and 303; the first two name the net wage), but not when days without pay are the
+reason. The communiqué also leaves out a drop that a premium caused. The library takes every entered wage as the regular one and
+knows no premiums, so enter such a year without the premium. Verginet leaves the whole rule out.
+
+**R&D days of law 4691 until January 2021.** The wage for these days was free of income tax and stamp tax **for the employee**, so
+it is not in the tax base of later months either. Law 7263 (3 February 2021) turned this into the incentive below.
+
 **R&D days, law 4691 and 5746.** The income tax and stamp tax of the R&D days stay with the employer (for 5746, a share that
-depends on the education), and half of the SGK premium that remains after the discount is paid by the state. Since 2022 the
+depends on the education and was lower until February 2016, Law 6676), and half of the SGK premium that remains after the discount is paid by the state. Since 2022 the
 stamp tax exemption of these days counts in the net wage.
 
 **The R&D wage cap.** For payments from 1 August 2025 the tax incentive covers a monthly wage of at most forty times the gross
@@ -47,6 +59,10 @@ minimum wage: 1,040,220 TRY in 2025, 1,321,200 TRY in 2026 (Law 7555; Income Tax
 - With R&D days below the worked days, the incentive is the share of these days in the tax, but never more than in a month with
   only R&D days. No communiqué has an example for this. The share follows Communiqué 4 on 5746, article 3(8), and the limit
   Communiqué 331, article 3(2).
+- **This is an interpretation.** The texts speak of the wage "for these duties" and of the share of the time, so they apply the cap to
+  the R&D part of the wage and not to the whole wage. They do not say how to divide brackets, premiums and the minimum wage
+  exemption between the two kinds of work. focusarge.com and pdks.ai take the share of the capped tax of the whole wage, which gives
+  a smaller incentive. Ask a tax adviser before you rely on such a month.
 
 ## The minimum wage exemption
 
@@ -100,10 +116,10 @@ The flags in `calculation-constants.json` decide which rules apply. `EmployeeTyp
 | 3 | R&D (5746) | As 2, with an income tax share by education: 80, 90 or 95 % |
 | 4 | 6111 | The state pays the employer's whole SGK premium |
 | 5 | Employer | No premiums |
-| 6 | 27103 | The state pays premiums, and before 2022 taxes, on the minimum wage |
+| 6 | 27103 | January 2018 to December 2022. The state pays premiums, and before 2022 taxes, on the minimum wage |
 | 7 | 17103 | As 6, up to the minimum wage divided by the sum of all premium rates |
 | 8, 9 | Employer with 4691 or 5746 | No premiums; taxes of R&D days as 2 and 3 |
-| 10 | Domestic worker | No income tax and no stamp tax |
+| 10 | Domestic worker | At least ten days a month; under that another premium applies, and the library refuses. No income tax and no stamp tax |
 
 ## Where the result differs from Angular
 
@@ -112,9 +128,12 @@ On purpose, and only here:
 - employer rates and the discount by period; the original has one value for every year;
 - the exemption of disabled employees and pensioners since 2022;
 - the R&D wage cap since August 2025;
-- a search in a month with few worked days, where the original ends too early.
+- a search in a month with few worked days, where the original ends too early;
+- 85 % AGI, not 80 %, for a spouse without income and three children, and the additional AGI;
+- the wage for R&D days of law 4691 until January 2021, and the education rates of law 5746 until February 2016;
+- 17103 and 27103 only from January 2018 to December 2022, and never for a pensioner.
 
-The comparison tests give the library Angular's employer rates and expect the exact effect of the other exemption. Every field
+The comparison tests give the library Angular's constants and expect the exact effect of the other exemption. Every field
 must then match to one kuruş.
 
 ## A new year
@@ -132,7 +151,9 @@ Three publications are needed, and a year is not added before all three are out.
 2. Look for a change of premium rates, of the ceiling factor or of the discount. The laws of July and December are the usual
    place. A change is a new period in `calculation-constants.json`, first in the list, and new rows in
    `CalculationConstantsProviderTests`.
-3. Read results for the new year from a public calculator and add them to `Reference/calculator-references.tsv`: a wage at
-   the minimum, in the middle and above the ceiling, a pensioner, and each disability degree.
-4. A raise in July is a second entry in `minGrossWages`, latest first.
-5. Update the README, the changelog and, when Angular follows, the submodule, the recording and `LatestAngularYear`.
+3. Copy the published tables of the year into `Reference/OfficialYear.cs`, from the source and not from step 1. Then
+   `EveryParameterHasAWitnessTests` names every number that nothing confirms yet.
+4. Read results for the new year from a public calculator and add them to `Reference/calculator-references.tsv`: a wage at
+   the minimum, in the middle and above the ceiling, and a pensioner.
+5. A raise in July is a second entry in `minGrossWages`, latest first.
+6. Update the README, the changelog and, when Angular follows, the submodule, the recording and `LatestAngularYear`.

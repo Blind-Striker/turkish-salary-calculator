@@ -19,9 +19,13 @@ internal readonly record struct EmployeeYearlyParameters
     /// <summary>The minimum wage exemption is computed for a standard employee, whatever the employee type is.</summary>
     public required EmployeeTypeConstant StandardEmployeeType { get; init; }
 
-    public required decimal EducationExemptionRate { get; init; }
+    /// <summary>The education of an R&amp;D employee, or null when the parameters do not know it.</summary>
+    public required EmployeeEducationTypeConstant? EducationType { get; init; }
 
     public required decimal AgiRate { get; init; }
+
+    /// <summary>The AGI rate of an unmarried employee without children, from which the additional AGI is computed.</summary>
+    public required decimal BasicAgiRate { get; init; }
 
     public required int DisabilityDegree { get; init; }
 

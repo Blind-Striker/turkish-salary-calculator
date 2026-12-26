@@ -42,6 +42,9 @@ public sealed class RequestValidationTests
         yield return () => ("no employee type", Valid with { EmployeeType = EmployeeTypeId.FromId(0) }, ErrorCode.InvalidEmployeeType);
         yield return () => ("an unknown employee type", Valid with { EmployeeType = EmployeeTypeId.FromId(99) }, ErrorCode.InvalidEmployeeType);
         yield return () => ("no months", Valid with { Months = [] }, ErrorCode.InvalidMonthCount);
+        yield return () => ("no list of months", Valid with { Months = null! }, ErrorCode.InvalidMonthCount);
+        yield return () => ("a negative number of children", Valid with { Year = 2021, Agi = AgiSettings.Unmarried(-1) }, ErrorCode.InvalidNumberOfChildren);
+        yield return () => ("the smallest number of children, in a year without AGI", Valid with { Agi = AgiSettings.MarriedSpouseWorking(int.MinValue) }, ErrorCode.InvalidNumberOfChildren);
         yield return () => ("six months", Valid with { Months = [.. Valid.Months.Take(6)] }, ErrorCode.InvalidMonthCount);
         yield return () => ("a negative salary", WithJanuary(-1_000m, 30, 0), ErrorCode.InvalidSalaryAmount);
         yield return () => ("thirteen months", Valid with { Months = [.. Valid.Months, Valid.Months[0]] }, ErrorCode.InvalidMonthCount);
@@ -101,6 +104,7 @@ public sealed class RequestValidationTests
 
     public static IEnumerable<Func<(string Setting, SalaryCalculationRequest Request, ErrorCode Expected)>> UnusedSettings()
     {
+        yield return () => ("an incentive for a pensioner", Valid with { IsPensioner = true, EmployeeType = EmployeeTypeId.Law6111 }, ErrorCode.IncentiveNotApplicable);
         yield return () => ("AGI since 2022", Valid with { Agi = AgiSettings.MarriedSpouseNotWorking(2) }, ErrorCode.AgiNotApplicable);
         yield return () => ("the discount for a pensioner", Valid with { IsPensioner = true, EmployerDiscount = EmployerSector.Manufacturing }, ErrorCode.EmployerDiscountNotApplicable);
         yield return () => ("R&D days of a standard employee", Valid with { Months = MonthlyInput.Uniform(30_000m, 30, 15) }, ErrorCode.RnDDaysNotApplicable);
