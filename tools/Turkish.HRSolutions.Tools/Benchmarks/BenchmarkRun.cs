@@ -21,7 +21,7 @@ public sealed partial class BenchmarkRun(IFileSystem fileSystem)
         foreach (var file in files)
         {
             using var report = JsonDocument.Parse(await fileSystem.File.ReadAllTextAsync(file, cancellationToken).ConfigureAwait(false));
-            cases.AddRange(report.RootElement.GetProperty("Benchmarks").EnumerateArray().Select(Read));
+            cases.AddRange(report.RootElement.GetProperty("Benchmarks").EnumerateArray().Select(benchmark => WithHost(Read(benchmark), report.RootElement)));
         }
 
         if (cases.GroupBy(static each => (each.Runtime, each.Name)).FirstOrDefault(static group => group.Skip(1).Any()) is { Key: var twice })
@@ -31,6 +31,18 @@ public sealed partial class BenchmarkRun(IFileSystem fileSystem)
 
         return cases.Count > 0 ? cases : throw new BenchmarkRunException($"'{results}' has no full JSON report of a benchmark run.");
     }
+
+    private static BenchmarkCase WithHost(BenchmarkCase measured, JsonElement report) =>
+        report.TryGetProperty("HostEnvironmentInfo", out var host) && host.ValueKind == JsonValueKind.Object
+            ? measured with
+            {
+                BenchmarkDotNetVersion = Known(host, "BenchmarkDotNetVersion"),
+                Host = $"{Known(host, "OsVersion")}; {Known(host, "ProcessorName")}; SDK {Known(host, "DotNetCliVersion")}",
+            }
+            : measured;
+
+    private static string Known(JsonElement host, string property) =>
+        host.TryGetProperty(property, out var value) && value.GetString() is { } text ? text : BenchmarkCase.Unknown;
 
     private static BenchmarkCase Read(JsonElement benchmark)
     {

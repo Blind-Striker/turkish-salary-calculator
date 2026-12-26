@@ -1,23 +1,35 @@
 using System.ComponentModel;
 using System.Globalization;
+using Spectre.Console;
 using Spectre.Console.Cli;
 using Turkish.HRSolutions.Tools.Benchmarks;
+using Turkish.HRSolutions.Tools.Infrastructure;
 
 namespace Turkish.HRSolutions.Tools.Commands;
 
 /// <summary>
 /// Prints two benchmark runs side by side as a Markdown table, for a pull request.
 /// </summary>
-internal sealed class CompareBenchmarksCommand(BenchmarkRun run) : AsyncCommand<CompareBenchmarksCommand.Settings>
+internal sealed class CompareBenchmarksCommand(IAnsiConsole console, BenchmarkRun run) : AsyncCommand<CompareBenchmarksCommand.Settings>
 {
     public override async Task<int> ExecuteAsync(CommandContext context, Settings settings, CancellationToken cancellationToken)
     {
         var before = (await run.ReadAsync(settings.Before, cancellationToken).ConfigureAwait(false)).ToDictionary(static each => (each.Runtime, each.Name));
         var after = (await run.ReadAsync(settings.After, cancellationToken).ConfigureAwait(false)).ToDictionary(static each => (each.Runtime, each.Name));
 
+        if (!before.Keys.Intersect(after.Keys).Any())
+        {
+            throw new BenchmarkRunException(
+                $"The runs share no benchmark case. Runtimes before: {Runtimes(before.Values)}. Runtimes after: {Runtimes(after.Values)}. "
+                + "Cases join on runtime and name: measure the same benchmarks with the same --runtimes in both runs.");
+        }
+
+        WriteRunIdentity("before", before.Values);
+        WriteRunIdentity("after", after.Values);
+
         // Not through Spectre: the table must arrive unchanged when it is copied or redirected.
         var output = Console.Out;
-        await output.WriteLineAsync("| Runtime | Benchmark | Time | | Memory | |\n|---|---|---:|---:|---:|---:|".AsMemory(), cancellationToken).ConfigureAwait(false);
+        await output.WriteLineAsync("\n| Runtime | Benchmark | Time | | Memory | |\n|---|---|---:|---:|---:|---:|".AsMemory(), cancellationToken).ConfigureAwait(false);
         foreach (var key in before.Keys.Union(after.Keys).OrderBy(static key => key.Runtime, StringComparer.Ordinal).ThenBy(static key => key.Name, StringComparer.Ordinal))
         {
             var row = (before.GetValueOrDefault(key), after.GetValueOrDefault(key)) switch
@@ -32,6 +44,17 @@ internal sealed class CompareBenchmarksCommand(BenchmarkRun run) : AsyncCommand<
 
         return 0;
     }
+
+    private void WriteRunIdentity(string side, IReadOnlyCollection<BenchmarkCase> cases)
+    {
+        console.MarkupLineUnwrapped($"[grey]{side} BenchmarkDotNet:[/] {Markup.Escape(DistinctValues(cases, static each => each.BenchmarkDotNetVersion, " | "))}");
+        console.MarkupLineUnwrapped($"[grey]{side} host:[/] {Markup.Escape(DistinctValues(cases, static each => each.Host, " | "))}");
+    }
+
+    private static string Runtimes(IReadOnlyCollection<BenchmarkCase> cases) => DistinctValues(cases, static each => $"'{each.Runtime}'", ", ");
+
+    private static string DistinctValues(IReadOnlyCollection<BenchmarkCase> cases, Func<BenchmarkCase, string> value, string separator) =>
+        string.Join(separator, cases.Select(value).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal));
 
     private static string Time(BenchmarkCase each) => string.Create(CultureInfo.InvariantCulture, $"{each.Nanoseconds / 1_000:N1} µs");
 
