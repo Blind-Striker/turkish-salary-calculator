@@ -28,6 +28,11 @@ internal sealed class RequestValidator(IYearParameterProvider yearProvider, ICal
         CheckChoices(request, issues);
         CheckMonths(request.Months, issues);
 
+        if (year is not null && employeeType is not null && request.Months is not null)
+        {
+            CheckEmployeeTypeInMonths(request, employeeType, issues);
+        }
+
         if (issues.Count > 0 || year is null || employeeType is null)
         {
             return Result.Failure(issues);
@@ -64,6 +69,38 @@ internal sealed class RequestValidator(IYearParameterProvider yearProvider, ICal
         }
     }
 
+    private static void CheckEmployeeTypeInMonths(SalaryCalculationRequest request, EmployeeTypeConstant employeeType, List<Error> issues)
+    {
+        var isAvailable = true;
+
+        for (var i = 0; i < request.Months.Count; i++)
+        {
+            var month = request.Months[i];
+            if (month is not { Salary: > 0, WorkedDays: > 0 })
+            {
+                continue;
+            }
+
+            isAvailable &= employeeType.ExistsIn(PayrollMonth.From(request.Year, month.Month.Number));
+
+            if (month.WorkedDays < employeeType.MinWorkedDays)
+            {
+                issues.Add(Error.Validation(
+                    ErrorCode.InvalidWorkedDays,
+                    string.Create(CultureInfo.InvariantCulture, $"Month {i + 1}: Employee type {employeeType.Id} needs at least {employeeType.MinWorkedDays} worked days."),
+                    string.Create(CultureInfo.InvariantCulture, $"Months[{i}].WorkedDays"),
+                    month.WorkedDays));
+            }
+        }
+
+        if (!isAvailable)
+        {
+            issues.Add(new Error(
+                ErrorCode.EmployeeTypeNotAvailable,
+                string.Create(CultureInfo.InvariantCulture, $"Employee type {employeeType.Id} exists only from {employeeType.FirstMonth} to {employeeType.LastMonth}, but {request.Year} has months with work outside this period.")));
+        }
+    }
+
     private void CheckChoices(SalaryCalculationRequest request, List<Error> issues)
     {
         if (!Enum.IsDefined(request.Mode))
@@ -83,19 +120,26 @@ internal sealed class RequestValidator(IYearParameterProvider yearProvider, ICal
                 string.Create(CultureInfo.InvariantCulture, $"Disability degree {request.Disability.Value} is not defined.")));
         }
 
+        if (request.Agi is { NumberOfChildren: < 0 })
+        {
+            issues.Add(new Error(ErrorCode.InvalidNumberOfChildren, "The number of children cannot be negative."));
+        }
+
         if (request.RnD is { } rnd && constantsProvider.GetEducationType(rnd.Education) is null)
         {
             issues.Add(new Error(ErrorCode.InvalidEducationType, string.Create(CultureInfo.InvariantCulture, $"Education type {rnd.Education.Value} is not defined.")));
         }
     }
 
-    private static void CheckMonths(IReadOnlyList<MonthlyInput> months, List<Error> issues)
+    private static void CheckMonths(IReadOnlyList<MonthlyInput>? months, List<Error> issues)
     {
-        if (months.Count == 0)
+        if (months is null or { Count: 0 })
         {
             issues.Add(new Error(ErrorCode.InvalidMonthCount, "At least one monthly input is required."));
+            return;
         }
-        else if (months.Count != MonthsInYear)
+
+        if (months.Count != MonthsInYear)
         {
             issues.Add(new Error(ErrorCode.InvalidMonthCount, $"Expected 12 monthly inputs, but got {months.Count}."));
         }

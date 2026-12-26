@@ -34,7 +34,7 @@ public sealed class BuilderConsistencyTests
         var calculator = CreateCalculator();
         var months = MonthlyInput.Uniform(50_000m);
         var agi = new AgiSettings(SpouseStatus.SpouseNotWorking, 2);
-        var rnd = new RnDSettings(EducationTypeId.Doctorate);
+        var rnd = new RnDSettings(EducationTypeId.DoctorateOrFundamentalSciencesMasters);
 
         var fromModeBuilder = calculator.UseGrossToNet
             .ForYear(2021)
@@ -44,7 +44,7 @@ public sealed class BuilderConsistencyTests
             .WithMinWageExemption(false)
             .WithEmployerDiscount(EmployerSector.Manufacturing)
             .WithAgi(a => a.SpouseNotWorking().WithChildren(2))
-            .WithRnDSettings(r => r.WithEducation(EducationTypeId.Doctorate))
+            .WithRnDSettings(r => r.WithEducation(EducationTypeId.DoctorateOrFundamentalSciencesMasters))
             .Build(months);
 
         var fromRequestBuilder = SalaryCalculationRequest.For(2021)
@@ -198,7 +198,7 @@ public sealed class BuilderConsistencyTests
             .WithEmployeeType(EmployeeTypeId.Teknokent4691)
             .WithDisability(DisabilityDegreeId.Second)
             .WithEmployerDiscount(EmployerSector.Manufacturing)
-            .WithRnDSettings(r => r.WithEducation(EducationTypeId.MastersOrFundamentalSciences))
+            .WithRnDSettings(r => r.WithEducation(EducationTypeId.MastersOrFundamentalSciencesBachelors))
             .Calculate(months);
 
         var request = SalaryCalculationRequest.For(2024)
@@ -207,7 +207,7 @@ public sealed class BuilderConsistencyTests
             .WithEmployeeType(EmployeeTypeId.Teknokent4691)
             .WithDisability(DisabilityDegreeId.Second)
             .WithEmployerDiscount(EmployerSector.Manufacturing)
-            .WithRnD(new RnDSettings(EducationTypeId.MastersOrFundamentalSciences))
+            .WithRnD(new RnDSettings(EducationTypeId.MastersOrFundamentalSciencesBachelors))
             .Build();
         var resultB = calculator.Calculate(request);
 

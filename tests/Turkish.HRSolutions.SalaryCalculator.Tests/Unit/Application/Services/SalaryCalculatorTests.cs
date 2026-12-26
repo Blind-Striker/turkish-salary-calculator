@@ -93,16 +93,16 @@ public sealed class SalaryCalculatorTests
     [Test]
     public async Task Calculate_Should_LimitIncentive17103_By_TheRatesOfTheMonth()
     {
-        // 33,030 / (14 % + 1 % + 21.75 % + 2 %) = 85,238.71 is the exempt base, and the employer pays 21.75 % on it.
+        // 20,002.50 / (14 % + 1 % + 20.5 % + 2 %) = 53,340 is the exempt base, and the employer pays 20.5 % on it.
         var month = Calculator
             .UseGrossToNet
-            .ForYear(2026)
+            .ForYear(2024)
             .WithEmployeeType(EmployeeTypeId.Personnel17103)
-            .Calculate(150_000m)
+            .Calculate(MonthlyInput.FillForward((MonthsOfYear.January, 100_000m, 30, 0), (MonthsOfYear.June, 0m, 0, 0)))
             .Value
             .MonthlyBreakdowns[0];
 
-        await Assert.That(month.EmployerSgkExemption).IsEqualTo(18_539.42m).Within(0.01m);
+        await Assert.That(month.EmployerSgkExemption).IsEqualTo(10_934.70m).Within(0.01m);
     }
 
     [Test]
@@ -117,5 +117,54 @@ public sealed class SalaryCalculatorTests
 
         await Assert.That(month.NetSalary).IsEqualTo(net).Within(0.001m);
         await Assert.That(month.CalculatedGrossSalary).IsEqualTo(100_000m * workedDays / 30m).Within(0.01m);
+    }
+
+    /// <summary>
+    /// Hired in July. A form that leaves 30 days beside a salary of zero describes the same year as one that enters zero days.
+    /// </summary>
+    [Test]
+    [Arguments(0)]
+    [Arguments(30)]
+    public async Task Calculate_Should_CountNoDays_When_AMonthHasNoSalary(int enteredDays)
+    {
+        var months = MonthlyInput.FillForward((MonthsOfYear.January, 0m, enteredDays, 0), (MonthsOfYear.May, 60_000m, 30, 0)).Value;
+
+        var year = Calculator.UseGrossToNet.ForYear(2026).Calculate(months).Value;
+
+        await Assert.That(year.TotalWorkDays).IsEqualTo(240);
+        await Assert.That(year.FirstHalfWorkedDays).IsEqualTo(60);
+        await Assert.That(year.MonthlyBreakdowns[0].WorkedDays).IsEqualTo(0);
+
+        // Two months of 74,250 TRY each: 21.75 % and 2 % premiums on 60,000 TRY.
+        await Assert.That(year.FirstHalfTubitakAvgCost).IsEqualTo(74_250m);
+    }
+
+    [Test]
+    public async Task Calculate_Should_CostNothing_When_TheSecondHalfIsNotWorked()
+    {
+        var months = MonthlyInput.FillForward((MonthsOfYear.January, 50_000m, 30, 0), (MonthsOfYear.July, 0m, 0, 0)).Value;
+
+        var year = Calculator.UseGrossToNet.ForYear(2024).Calculate(months).Value;
+
+        await Assert.That(year.FirstHalfWorkedDays).IsEqualTo(180);
+        await Assert.That(year.FirstHalfEmployerTotalCost).IsEqualTo(year.EmployerTotalCost);
+        await Assert.That(year.SecondHalfWorkedDays).IsEqualTo(0);
+        await Assert.That(year.SecondHalfEmployerTotalCost).IsEqualTo(0m);
+        await Assert.That(year.SecondHalfTubitakAvgCost).IsEqualTo(0m);
+    }
+
+    /// <summary>
+    /// The additional AGI pays the same net wage for a range of gross wages. Of these the lowest one is the answer.
+    /// </summary>
+    [Test]
+    public async Task Calculate_Should_FindTheLowestGross_When_SeveralGiveTheDesiredNet()
+    {
+        const decimal minimumWage2021 = 3_577.50m;
+        var gross = Calculator.UseGrossToNet.ForYear(2021).WithAgi(agi => agi.Unmarried()).Calculate(minimumWage2021).Value;
+        var months = gross.MonthlyBreakdowns.Select(month => new MonthlyInput(month.Month, month.FinalNetSalary));
+
+        var back = Calculator.UseNetToGross.ForYear(2021).WithAgi(agi => agi.Unmarried()).WithAgiIncludedInNet().Calculate(months).Value;
+
+        await Assert.That(back.MonthlyBreakdowns.Select(month => month.CalculatedGrossSalary).Distinct().Single()).IsEqualTo(minimumWage2021);
     }
 }

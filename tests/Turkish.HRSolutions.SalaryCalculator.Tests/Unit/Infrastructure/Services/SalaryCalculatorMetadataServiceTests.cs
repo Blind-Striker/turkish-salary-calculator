@@ -68,6 +68,20 @@ public sealed class SalaryCalculatorMetadataServiceTests
     }
 
     [Test]
+    [Arguments(2017, false)]
+    [Arguments(2018, true)]
+    [Arguments(2024, true)]
+    [Arguments(2025, false)]
+    public async Task Incentives_Should_BeOffered_Only_In_TheYears_That_KnowThem(int year, bool expected)
+    {
+        var service = CreateService();
+
+        await Assert.That(service.GetEmployeeTypes(year).Any(type => type.Id == EmployeeTypeId.Personnel27103)).IsEqualTo(expected);
+        await Assert.That(service.GetCapabilities(year, EmployeeTypeId.Personnel27103).IsSuccess).IsEqualTo(expected);
+        await Assert.That(service.GetEmployeeTypes().Any(type => type.Id == EmployeeTypeId.Personnel27103)).IsTrue();
+    }
+
+    [Test]
     public async Task GetEducationTypes_Should_ReturnNonEmptyList()
     {
         var service = CreateService();

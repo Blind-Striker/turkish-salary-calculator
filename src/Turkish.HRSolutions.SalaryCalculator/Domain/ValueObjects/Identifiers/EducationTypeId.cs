@@ -22,11 +22,11 @@ public readonly record struct EducationTypeId : IEquatable<EducationTypeId>
     /// <summary>Other R&amp;D personnel - base exemption rate.</summary>
     public static EducationTypeId OtherRnDPersonnel => new(1);
 
-    /// <summary>Doctorate degree - highest exemption rate.</summary>
-    public static EducationTypeId Doctorate => new(2);
+    /// <summary>A doctorate, or a master's degree in fundamental sciences: the highest exemption rate.</summary>
+    public static EducationTypeId DoctorateOrFundamentalSciencesMasters => new(2);
 
-    /// <summary>Master's degree or bachelor's in fundamental sciences.</summary>
-    public static EducationTypeId MastersOrFundamentalSciences => new(3);
+    /// <summary>A master's degree, or a bachelor's degree in fundamental sciences.</summary>
+    public static EducationTypeId MastersOrFundamentalSciencesBachelors => new(3);
 
     // ═══════════════════════════════════════════════════════════════
     // Extensibility
@@ -45,8 +45,8 @@ public readonly record struct EducationTypeId : IEquatable<EducationTypeId>
     public static IReadOnlyList<EducationTypeId> KnownTypes =>
     [
         OtherRnDPersonnel,
-        Doctorate,
-        MastersOrFundamentalSciences,
+        DoctorateOrFundamentalSciencesMasters,
+        MastersOrFundamentalSciencesBachelors,
     ];
 
     // ═══════════════════════════════════════════════════════════════
@@ -69,8 +69,8 @@ public readonly record struct EducationTypeId : IEquatable<EducationTypeId>
     public override string ToString() => Value switch
     {
         1 => nameof(OtherRnDPersonnel),
-        2 => nameof(Doctorate),
-        3 => nameof(MastersOrFundamentalSciences),
+        2 => nameof(DoctorateOrFundamentalSciencesMasters),
+        3 => nameof(MastersOrFundamentalSciencesBachelors),
         _ => $"Custom({Value})",
     };
 

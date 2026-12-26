@@ -131,7 +131,7 @@ public readonly record struct MonthlyInput
             result[monthNum] = new MonthlyInput(month, currentEntry.salary, currentEntry.workedDays, currentEntry.rndDays);
         }
 
-        return Result<IReadOnlyList<MonthlyInput>>.Success(result);
+        return Result<IReadOnlyList<MonthlyInput>>.Success(ImmutableCollectionsMarshal.AsImmutableArray(result));
     }
 
     /// <summary>
@@ -195,6 +195,13 @@ public readonly record struct MonthlyInput
                     entries[^1].month));
         }
 
+        // Without this check the first entry would vanish: the search below never meets a month that does not exist.
+        if (entries[0].month.IsDefault)
+        {
+            return Result<IReadOnlyList<MonthlyInput>>.Failure(
+                Error.Validation(ErrorCode.FillBackwardNonSequentialMonths, "FillBackward entries must name a month.", "entries[0].month", entries[0].month));
+        }
+
         // Validate entries are in chronological order
         for (var i = 1; i < entries.Length; i++)
         {
@@ -234,7 +241,7 @@ public readonly record struct MonthlyInput
             result[monthNum] = new MonthlyInput(month, currentEntry.salary, currentEntry.workedDays, currentEntry.rndDays);
         }
 
-        return Result<IReadOnlyList<MonthlyInput>>.Success(result);
+        return Result<IReadOnlyList<MonthlyInput>>.Success(ImmutableCollectionsMarshal.AsImmutableArray(result));
     }
 
     /// <summary>

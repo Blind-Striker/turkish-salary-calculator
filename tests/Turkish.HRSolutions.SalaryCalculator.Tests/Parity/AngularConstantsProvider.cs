@@ -6,8 +6,9 @@ using Turkish.HRSolutions.SalaryCalculator.Infrastructure.Providers;
 namespace Turkish.HRSolutions.SalaryCalculator.Tests.Parity;
 
 /// <summary>
-/// The constants of the library with the employer rates of the Angular project, which knows one rate and one discount for
-/// every year and no R&amp;D wage cap. The comparison with Angular then tests the formulas; the public calculators test the rates.
+/// The constants of the library as the Angular project knows them: one employer rate and one discount for every year, no R&amp;D
+/// wage cap, no additional AGI, 80 % AGI for three children, taxes of R&amp;D days always kept by the employer, and every
+/// employee type in every year. The comparison with Angular then tests the formulas; the law and the public calculators test the rest.
 /// </summary>
 internal sealed class AngularConstantsProvider : ICalculationConstantsProvider
 {
@@ -15,6 +16,8 @@ internal sealed class AngularConstantsProvider : ICalculationConstantsProvider
 
     public CalculationConstant Constants { get; } = Library.Constants with
     {
+        AdditionalAgiFrom = null,
+        TeknokentWagesExemptUntil = null,
         Employer =
         [
             new EmployerConstant(
@@ -31,21 +34,24 @@ internal sealed class AngularConstantsProvider : ICalculationConstantsProvider
         ],
     };
 
-    public IReadOnlyList<EmployeeTypeConstant> AllEmployeeTypes => Library.AllEmployeeTypes;
+    public IReadOnlyList<EmployeeTypeConstant> AllEmployeeTypes { get; } =
+        [.. Library.AllEmployeeTypes.Select(static type => type with { FirstMonth = null, LastMonth = null, MinWorkedDays = 0 })];
 
-    public IReadOnlyList<EmployeeEducationTypeConstant> AllEducationTypes => Library.AllEducationTypes;
+    public IReadOnlyList<EmployeeEducationTypeConstant> AllEducationTypes { get; } =
+        [.. Library.AllEducationTypes.Select(static type => type with { ExemptionRateBeforeMarch2016 = type.ExemptionRate })];
 
-    public IReadOnlyList<AgiConstant> AllAgiOptions => Library.AllAgiOptions;
+    public IReadOnlyList<AgiConstant> AllAgiOptions { get; } =
+        [.. Library.AllAgiOptions.Select(static option => option is { Type: SpouseStatus.UnemployedKey, Children: 3 } ? option with { Rate = 0.8m } : option)];
 
-    public EmployeeTypeConstant? GetEmployeeType(EmployeeTypeId typeId) => Library.GetEmployeeType(typeId);
+    public EmployeeTypeConstant? GetEmployeeType(EmployeeTypeId typeId) => GetEmployeeType(typeId.Value);
 
-    public EmployeeTypeConstant? GetEmployeeType(int typeId) => Library.GetEmployeeType(typeId);
+    public EmployeeTypeConstant? GetEmployeeType(int typeId) => AllEmployeeTypes.FirstOrDefault(type => type.Id == typeId);
 
     public DisabilityConstant? GetDisability(DisabilityDegreeId degreeId) => Library.GetDisability(degreeId);
 
     public DisabilityConstant? GetDisability(int degree) => Library.GetDisability(degree);
 
-    public EmployeeEducationTypeConstant? GetEducationType(EducationTypeId typeId) => Library.GetEducationType(typeId);
+    public EmployeeEducationTypeConstant? GetEducationType(EducationTypeId typeId) => AllEducationTypes.FirstOrDefault(type => type.Id == typeId.Value);
 
-    public AgiConstant? GetAgi(int agiId) => Library.GetAgi(agiId);
+    public AgiConstant? GetAgi(int agiId) => AllAgiOptions.FirstOrDefault(option => option.Id == agiId);
 }

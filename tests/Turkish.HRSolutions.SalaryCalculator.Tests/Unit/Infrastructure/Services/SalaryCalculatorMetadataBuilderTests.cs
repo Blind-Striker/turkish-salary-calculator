@@ -114,7 +114,7 @@ public sealed class SalaryCalculatorMetadataBuilderTests
 
         // Assert
         await Assert.That(types).IsNotEmpty();
-        await Assert.That(types.Any(t => t.Id == EducationTypeId.Doctorate)).IsTrue();
+        await Assert.That(types.Any(t => t.Id == EducationTypeId.DoctorateOrFundamentalSciencesMasters)).IsTrue();
     }
 
     // ═══════════════════════════════════════════════════════════════

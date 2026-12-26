@@ -38,7 +38,6 @@ internal sealed class SalaryCalculatorService(IYearParameterProvider yearProvide
         var standardType = ConstantsProvider.GetEmployeeType(EmployeeTypeId.Standard)!;
         var disability = ConstantsProvider.GetDisability(request.Disability)!;
         var educationType = request.RnD?.Education ?? EducationTypeId.OtherRnDPersonnel;
-        var educationRate = ConstantsProvider.GetEducationType(educationType)?.ExemptionRate ?? 0m;
         var agiRate = ConstantsProvider.GetAgiRate(
             request.Agi?.SpouseStatus ?? SpouseStatus.Unmarried,
             request.Agi?.NumberOfChildren ?? 0);
@@ -49,8 +48,9 @@ internal sealed class SalaryCalculatorService(IYearParameterProvider yearProvide
             Constants = ConstantsProvider.Constants,
             EmployeeType = employeeType,
             StandardEmployeeType = standardType,
-            EducationExemptionRate = educationRate,
+            EducationType = ConstantsProvider.GetEducationType(educationType),
             AgiRate = agiRate,
+            BasicAgiRate = ConstantsProvider.GetAgiRate(SpouseStatus.Unmarried, 0),
             DisabilityDegree = disability.Degree,
             IsPensioner = request.IsPensioner,
             ApplyMinWageTaxExemption = request.ApplyMinWageExemption,

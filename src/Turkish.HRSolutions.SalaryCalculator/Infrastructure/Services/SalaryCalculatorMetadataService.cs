@@ -18,13 +18,13 @@ internal sealed class SalaryCalculatorMetadataService(IYearParameterProvider yea
     public IReadOnlyList<int> GetAvailableYears() => yearProvider.AvailableYears;
 
     /// <inheritdoc />
-    public IReadOnlyList<EmployeeTypeInfo> GetEmployeeTypes()
+    public IReadOnlyList<EmployeeTypeInfo> GetEmployeeTypes(int? year = null)
     {
         return
         [
             .. constantsProvider
                 .AllEmployeeTypes
-                .Where(t => t.Show) // Only include types marked as visible
+                .Where(t => t.Show && (year is null || t.ExistsInYear(year.Value)))
                 .OrderBy(t => t.Order)
                 .Select(t => new EmployeeTypeInfo(EmployeeTypeId.FromId(t.Id), t.Text, t.Desc)),
         ];
@@ -70,6 +70,12 @@ internal sealed class SalaryCalculatorMetadataService(IYearParameterProvider yea
         {
             return Result<CapabilityInfo>.Failure(
                 ErrorCode.InvalidEmployeeType, string.Create(CultureInfo.InvariantCulture, $"Employee type {typeId.Value} is not defined."));
+        }
+
+        if (!typeConstant.ExistsInYear(year))
+        {
+            return Result<CapabilityInfo>.Failure(
+                ErrorCode.EmployeeTypeNotAvailable, string.Create(CultureInfo.InvariantCulture, $"Employee type {typeId.Value} does not exist in {year}."));
         }
 
         return Result<CapabilityInfo>.Success(CapabilityPolicy.Resolve(typeConstant, yearParameter, isPensioner, mode));

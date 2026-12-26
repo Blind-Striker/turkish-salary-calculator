@@ -102,18 +102,20 @@ public interface ICalculationConstantsProvider
     public decimal GetAgiRate(SpouseStatus spouseStatus, int numberOfChildren)
     {
         AgiConstant? nearest = null;
+
+        // Without a spouse, supported children count as they do beside a working spouse, who adds nothing either.
+        var type = spouseStatus == SpouseStatus.Unmarried && numberOfChildren > 0 ? SpouseStatus.WorkingKey : spouseStatus.EffectiveAgiTypeKey;
         var options = AllAgiOptions;
 
         for (var i = 0; i < options.Count; i++)
         {
             var option = options[i];
-            if (!option.Type.Equals(spouseStatus.EffectiveAgiTypeKey, StringComparison.OrdinalIgnoreCase))
+            if (!option.Type.Equals(type, StringComparison.OrdinalIgnoreCase))
             {
                 continue;
             }
 
-            // An unmarried employee has one rate, whatever the number of children is.
-            if (spouseStatus == SpouseStatus.Unmarried || option.Covers(numberOfChildren))
+            if (option.Covers(numberOfChildren))
             {
                 return option.Rate;
             }

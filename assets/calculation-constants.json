@@ -2,6 +2,8 @@
   "CALCULATION_CONSTANTS": {
     "monthDayCount": 30,
     "stampTaxRate": 0.00759,
+    "additionalAgiFrom": 201610,
+    "teknokentWagesExemptUntil": 202101,
     "employee": {
       "SGKDeductionRate": 0.14,
       "SGDPDeductionRate": 0.075,
@@ -75,17 +77,20 @@
     {
       "id": 1,
       "text": "Diğer AR-GE Personeli",
-      "exemptionRate": 0.8
+      "exemptionRate": 0.8,
+      "exemptionRateBeforeMarch2016": 0.8
     },
     {
       "id": 2,
       "text": "Doktoralı veya Temel Bilimler Yüksek Lisanslı",
-      "exemptionRate": 0.95
+      "exemptionRate": 0.95,
+      "exemptionRateBeforeMarch2016": 0.9
     },
     {
       "id": 3,
       "text": "Yüksek Lisanslı veya Temel Bilimleri Lisanslı",
-      "exemptionRate": 0.9
+      "exemptionRate": 0.9,
+      "exemptionRateBeforeMarch2016": 0.8
     }
   ],
   "DISABILITY_OPTIONS": [
@@ -117,6 +122,9 @@
       "desc": null,
       "order": 1,
       "show": true,
+      "firstMonth": null,
+      "lastMonth": null,
+      "minWorkedDays": 0,
       "SGKApplicable": true,
       "SGKMinWageBasedExemption": false,
       "SGKMinWageBased17103Exemption": false,
@@ -141,6 +149,9 @@
       "desc": null,
       "order": 2,
       "show": true,
+      "firstMonth": null,
+      "lastMonth": null,
+      "minWorkedDays": 0,
       "SGKApplicable": true,
       "SGKMinWageBasedExemption": false,
       "SGKMinWageBased17103Exemption": false,
@@ -165,6 +176,9 @@
       "desc": null,
       "order": 3,
       "show": true,
+      "firstMonth": null,
+      "lastMonth": null,
+      "minWorkedDays": 0,
       "SGKApplicable": true,
       "SGKMinWageBasedExemption": false,
       "SGKMinWageBased17103Exemption": false,
@@ -189,6 +203,9 @@
       "desc": null,
       "order": 4,
       "show": true,
+      "firstMonth": null,
+      "lastMonth": null,
+      "minWorkedDays": 0,
       "SGKApplicable": true,
       "SGKMinWageBasedExemption": false,
       "SGKMinWageBased17103Exemption": false,
@@ -213,6 +230,9 @@
       "desc": "Şirket ortağı veya işveren maaşı hesaplama",
       "order": 10,
       "show": true,
+      "firstMonth": null,
+      "lastMonth": null,
+      "minWorkedDays": 0,
       "SGKApplicable": false,
       "SGKMinWageBasedExemption": false,
       "SGKMinWageBased17103Exemption": false,
@@ -237,6 +257,9 @@
       "desc": null,
       "order": 6,
       "show": true,
+      "firstMonth": 201801,
+      "lastMonth": 202405,
+      "minWorkedDays": 0,
       "SGKApplicable": true,
       "SGKMinWageBasedExemption": true,
       "SGKMinWageBased17103Exemption": false,
@@ -261,6 +284,9 @@
       "desc": null,
       "order": 7,
       "show": true,
+      "firstMonth": 201801,
+      "lastMonth": 202405,
+      "minWorkedDays": 0,
       "SGKApplicable": true,
       "SGKMinWageBasedExemption": false,
       "SGKMinWageBased17103Exemption": true,
@@ -285,6 +311,9 @@
       "desc": null,
       "order": 11,
       "show": true,
+      "firstMonth": null,
+      "lastMonth": null,
+      "minWorkedDays": 0,
       "SGKApplicable": false,
       "SGKMinWageBasedExemption": false,
       "SGKMinWageBased17103Exemption": false,
@@ -309,6 +338,9 @@
       "desc": null,
       "order": 12,
       "show": true,
+      "firstMonth": null,
+      "lastMonth": null,
+      "minWorkedDays": 0,
       "SGKApplicable": false,
       "SGKMinWageBasedExemption": false,
       "SGKMinWageBased17103Exemption": false,
@@ -333,6 +365,9 @@
       "desc": "Temizlik, Çocuk bakımı, Yaşlı bakımı, Hasta bakımı, Bahçıvan",
       "order": 13,
       "show": true,
+      "firstMonth": null,
+      "lastMonth": null,
+      "minWorkedDays": 10,
       "SGKApplicable": true,
       "SGKMinWageBasedExemption": false,
       "SGKMinWageBased17103Exemption": false,
@@ -439,7 +474,7 @@
       "type": "Unemployed",
       "children": 3,
       "equality": "Eq",
-      "rate": 0.8
+      "rate": 0.85
     },
     {
       "id": 12,

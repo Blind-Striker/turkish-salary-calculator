@@ -20,12 +20,26 @@ internal readonly struct MonthCalculator
     /// <summary>The gross salary is searched between a thirtieth and thirty times the net salary.</summary>
     private const decimal NetSearchFactor = 30m;
 
+    /// <summary>Two searched gross salaries that differ by less are the same salary.</summary>
+    private const decimal SameSalaryTolerance = 0.01m;
+
     private readonly EmployeeYearlyParameters _parameters;
     private readonly MonthlySalary _input;
     private readonly MinGrossWage _minGrossWage;
     private readonly EmployerConstant _employer;
     private readonly decimal _cumulativeIncomeTaxBase;
     private readonly decimal _disabledIncomeTaxBase;
+    private readonly decimal _educationExemptionRate;
+    private readonly decimal _highestEarlierGrossSalary;
+
+    /// <summary>The share of the wage that is free of tax for the employee; zero for everybody after January 2021.</summary>
+    private readonly decimal _taxFreeShare;
+
+    /// <summary>The R&amp;D days whose taxes the employer keeps.</summary>
+    private readonly int _taxIncentiveDays;
+
+    /// <summary>The net wage, AGI included, below which AGI makes up the difference, or null when the rule does not apply.</summary>
+    private readonly decimal? _netWageFloor;
 
     /// <summary>The monthly R&amp;D wage up to which taxes are left to the employer, or null without a limit.</summary>
     private readonly decimal? _rndWageCap;
@@ -36,7 +50,7 @@ internal readonly struct MonthCalculator
     /// <summary>The income tax of the minimum wage that the employer keeps, or null for other employee types and years.</summary>
     private readonly decimal? _employerMinWageIncomeTax;
 
-    public MonthCalculator(in EmployeeYearlyParameters parameters, in MonthlySalary input, MinGrossWage minGrossWage, EmployerConstant employer, in RunningTotals previousMonths)
+    public MonthCalculator(in EmployeeYearlyParameters parameters, in MonthlySalary input, int payrollMonth, MinGrossWage minGrossWage, EmployerConstant employer, in RunningTotals previousMonths)
     {
         _parameters = parameters;
         _input = input;
@@ -45,6 +59,24 @@ internal readonly struct MonthCalculator
         _cumulativeIncomeTaxBase = previousMonths.IncomeTaxBase;
         _disabledIncomeTaxBase = CalcDisabledIncomeTaxBaseAmount(
             parameters.Year, parameters.DisabilityDegree, input.WorkedDays, parameters.Constants.MonthDayCount);
+        _educationExemptionRate = parameters.EducationType?.RateIn(payrollMonth) ?? 0m;
+        _highestEarlierGrossSalary = previousMonths.HighestGrossSalary;
+        _taxIncentiveDays = input.ResearchAndDevelopmentDays;
+
+        if (parameters.EmployeeType is { ResearchAndDevelopmentTaxExemption: true, EmployerEducationIncomeTaxExemption: false }
+            && payrollMonth <= parameters.Constants.TeknokentWagesExemptUntil)
+        {
+            _taxFreeShare = input.ResearchAndDevelopmentDays / (decimal)input.WorkedDays;
+            _taxIncentiveDays = 0;
+        }
+
+        if (parameters.IsAgiCalculationEnabled
+            && !parameters.Year.MinWageEmployeeTaxExemption
+            && payrollMonth >= parameters.Constants.AdditionalAgiFrom
+            && input.WorkedDays == parameters.Constants.MonthDayCount)
+        {
+            _netWageFloor = CalcNetMinimumWage(parameters, minGrossWage);
+        }
 
         if (parameters.EmployeeType.ResearchAndDevelopmentTaxExemption && employer.RnDWageCap is { } cap && input.ResearchAndDevelopmentDays > 0)
         {
@@ -108,14 +140,26 @@ internal readonly struct MonthCalculator
         var sgk = CalcEmployeeSgkDeduction(constants, type, sgkBase, isPensioner);
         var unemployment = CalcEmployeeUnemploymentInsuranceDeduction(constants, type, sgkBase, isPensioner);
 
-        var stampTax = CalcStampTax(constants, type, gross);
+        var stampTax = CalcStampTax(constants, type, _taxFreeShare == 0m ? gross : gross * (1m - _taxFreeShare));
         var stampTaxExemption = CalcEmployeeStampTaxExemption(constants, type, year, _minGrossWage, stampTax, _parameters.ApplyMinWageTaxExemption);
         var employerStampTaxExemption = CalcEmployerStampTaxExemption(
-            constants, type, year, _minGrossWage, StampTaxWithIncentive(gross, stampTax), workedDays, _input.ResearchAndDevelopmentDays, stampTaxExemption);
+            constants, type, year, _minGrossWage, StampTaxWithIncentive(gross, stampTax), workedDays, _taxIncentiveDays, stampTaxExemption);
 
-        var incomeTaxBase = CalcIncomeTaxBase(gross, sgk, unemployment, _disabledIncomeTaxBase);
+        var incomeTaxBase = _taxFreeShare == 0m
+            ? CalcIncomeTaxBase(gross, sgk, unemployment, _disabledIncomeTaxBase)
+            : Math.Max((CalcIncomeTaxBase(gross, sgk, unemployment) * (1m - _taxFreeShare)) - _disabledIncomeTaxBase, 0m);
         var incomeTax = CalcEmployeeIncomeTax(type, year, _cumulativeIncomeTaxBase, incomeTaxBase);
         var incomeTaxExemption = incomeTax.Amount <= 0 ? 0m : Math.Min(incomeTax.Amount, _incomeTaxExemptionLimit);
+        var netSalary = CalcNetSalary(
+            gross,
+            sgk,
+            unemployment,
+            stampTax,
+            stampTaxExemption,
+            employerStampTaxExemption,
+            incomeTax.Amount,
+            incomeTaxExemption,
+            year.MinWageEmployeeTaxExemption);
 
         return new EmployeeFigures
         {
@@ -130,17 +174,9 @@ internal readonly struct MonthCalculator
             StampTax = stampTax,
             StampTaxExemption = stampTaxExemption,
             EmployerStampTaxExemption = employerStampTaxExemption,
-            AgiAmount = CalcAgi(year, _minGrossWage, type, _parameters.AgiRate, incomeTax.Amount, _parameters.IsAgiCalculationEnabled),
-            NetSalary = CalcNetSalary(
-                gross,
-                sgk,
-                unemployment,
-                stampTax,
-                stampTaxExemption,
-                employerStampTaxExemption,
-                incomeTax.Amount,
-                incomeTaxExemption,
-                year.MinWageEmployeeTaxExemption),
+            AgiAmount = WithAdditionalAgi(
+                CalcAgi(year, _minGrossWage, type, _parameters.AgiRate, incomeTax.Amount, _parameters.IsAgiCalculationEnabled), grossSalary, netSalary, incomeTax.Amount),
+            NetSalary = netSalary,
         };
     }
 
@@ -170,8 +206,31 @@ internal readonly struct MonthCalculator
             UnemploymentInsuranceExemption = CalcEmployerUnemploymentInsuranceExemption(
                 constants, _employer, type, _minGrossWage, workedDays, unemployment, isPensioner),
             IncomeTaxExemption = CalcEmployerIncomeTaxExemption(
-                type, _parameters.EducationExemptionRate, workedDays, rndDays, employee, IncomeTaxIncentiveLimit(employee), _employerMinWageIncomeTax),
+                type, _educationExemptionRate, workedDays, _taxIncentiveDays, employee, IncomeTaxIncentiveLimit(employee), _employerMinWageIncomeTax),
         };
+    }
+
+    /// <summary>
+    /// Adds what is missing to the net minimum wage when the tax brackets push the net wage below it (Income Tax Communiqués
+    /// 294, 299 and 303). A drop after a month with a higher salary comes from that salary and is not made up (303, article 14(7)).
+    /// </summary>
+    private decimal WithAdditionalAgi(decimal agi, decimal grossSalary, decimal netSalary, decimal incomeTax)
+        => netSalary + agi < _netWageFloor && grossSalary > _highestEarlierGrossSalary - SameSalaryTolerance
+            ? Math.Min(_netWageFloor.Value - netSalary, incomeTax)
+            : agi;
+
+    /// <summary>
+    /// The net wage of an unmarried employee without children who earns the minimum wage, in the lowest bracket and with AGI.
+    /// </summary>
+    private static decimal CalcNetMinimumWage(in EmployeeYearlyParameters parameters, MinGrossWage minGrossWage)
+    {
+        var constants = parameters.Constants;
+        var type = parameters.StandardEmployeeType;
+        var lowestRate = parameters.Year.TaxSlices[0].Rate;
+        var incomeTaxBase = CalcTaxBaseOfGivenGrossSalary(
+            minGrossWage, type, constants, minGrossWage.Amount, constants.MonthDayCount, disabledIncomeTaxBase: 0m, isPensioner: false);
+
+        return incomeTaxBase - CalcStampTax(constants, type, minGrossWage.Amount) - (incomeTaxBase * lowestRate) + (minGrossWage.Amount * parameters.BasicAgiRate * lowestRate);
     }
 
     /// <summary>
@@ -210,6 +269,16 @@ internal readonly struct MonthCalculator
 
     private decimal? FindGrossFromNet()
     {
+        // The additional AGI gives a range of salaries the same net wage. The lowest of them is the answer.
+        if (_netWageFloor is not null && _parameters.IsAgiIncludedInNet)
+        {
+            var minimum = CalculateEmployee(_minGrossWage.Amount);
+            if (minimum.NetSalary + minimum.AgiAmount > _input.Amount - SameSalaryTolerance)
+            {
+                return _minGrossWage.Amount;
+            }
+        }
+
         // The entered net salary is for a full month; a partial month pays its share.
         var desiredNet = _input.Amount * (_input.WorkedDays / (decimal)_parameters.Constants.MonthDayCount);
         var left = desiredNet / NetSearchFactor;
