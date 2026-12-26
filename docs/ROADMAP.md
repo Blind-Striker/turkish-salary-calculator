@@ -22,6 +22,8 @@ What is next, what waits, and what is known to be wrong. Finished work leaves th
   results are files beside the test program instead of embedded resources.
 - **R&D months in which only some days are for R&D, above the wage cap.** The texts leave room, and two public calculators read them
   differently ([calculation](architecture/calculation.md), "The R&D wage cap"). A ruling of the Revenue Administration would settle it.
+- **Technopark wages up to January 2021 in a month with fewer than 30 worked days.** No witness covers their income tax: only
+  the recorded amounts notice a change, and they cannot say what is right.
 - **Pensioners from March 2023 to August 2024.** Law 7438 gave the employers of some new pensioners 5 points off the SGDP
   premium. The library has no setting for it.
 - **Two employers in one year, carried-over premium bases (_devreden matrah_), bonuses and private insurance** are not

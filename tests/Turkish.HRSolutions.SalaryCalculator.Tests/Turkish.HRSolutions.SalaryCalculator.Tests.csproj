@@ -19,7 +19,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <None Include="Parity/*.jsonl;Reference/*.tsv" CopyToOutputDirectory="PreserveNewest"/>
+    <None Include="Parity/*.jsonl;Reference/*.tsv;Regression/*.tsv" CopyToOutputDirectory="PreserveNewest"/>
     <None Include="..\..\README.md;..\..\assets\*.json;Documentation\ReadmeExamplesTests.cs" Link="Documentation\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest"/>
   </ItemGroup>
 

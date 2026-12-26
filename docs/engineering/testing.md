@@ -243,7 +243,8 @@ result in the sense of section 8.
 | Layer | Question | Runs |
 |---|---|---|
 | Unit tests | Does the public API keep its rules? | always |
-| Recorded Angular outputs | Did a change move an amount? | always |
+| Recorded Angular outputs | Does the library still match the Angular project? | always |
+| Recorded amounts: `Regression/` | Did a change move any amount? | always |
 | **Witnesses**: `Reference/` | Is the amount right? | always |
 | Every parameter has a witness | Would somebody notice a wrong number? | always |
 | Every combination | Does any mix of settings break what is true for every payroll? | always |
@@ -264,6 +265,10 @@ A **witness** is a calculation whose answer comes from the law or from somebody 
   many.
 - `EveryCombinationTests` runs every year and type with a selection of families, disability, days and wage levels. It checks no amount, only
   promises: nothing is negative, no money comes from nowhere, the way back finds the same gross, a higher wage never pays less.
+- `Regression/recorded-amounts.tsv` holds, for each year, type and direction, what the payrolls of `EveryCombinationTests` add
+  up to and a digest of every amount in them. It is our own output, so it shows that an amount moved and never that it is
+  right. A change that should move nothing leaves the file alone. When an amount should move, record again, read which groups
+  moved, and give each kind of change a witness.
 - `Parity/angular-outputs.jsonl` holds inputs and outputs of the Angular project. Only `AngularRecorder` writes it. Read
   the diff before you commit a new recording.
 - A difference that the law explains is listed in the test, with the rule. A difference without a rule is a bug.
@@ -272,8 +277,8 @@ Test through the public door. The expected amount comes from the law, a public c
 out in the test; never paste our own output. Compare amounts to one kuruş; a public calculator that rounds
 before it adds gets the tolerance that its scenario type names and explains.
 
-`[Explicit]` marks the live comparison and the recorder, because they need Bun and the submodule: a plain `dotnet test`
-does not run them, and CI runs the comparison by name with a minimum number of tests.
+`[Explicit]` marks the live comparison and its recorder, because they need Bun and the submodule, and the recorder of the
+amounts: a plain `dotnet test` does not run them, and CI runs the comparison by name with a minimum number of tests.
 
 ### Commands
 
@@ -289,6 +294,9 @@ dotnet run --project tests/Turkish.HRSolutions.SalaryCalculator.Tests -f net11.0
 
 # Record the Angular outputs again: after an update of external/maas-hesaplama, or for a new scenario
 dotnet run --project tests/Turkish.HRSolutions.SalaryCalculator.Tests -f net11.0 -- --treenode-filter "/*/*/AngularRecorder/*"
+
+# Record the amounts again, only when amounts should move
+dotnet run --project tests/Turkish.HRSolutions.SalaryCalculator.Tests -f net11.0 -- --treenode-filter "/*/*/AmountRecorder/*"
 ```
 
 ### A new Angular scenario

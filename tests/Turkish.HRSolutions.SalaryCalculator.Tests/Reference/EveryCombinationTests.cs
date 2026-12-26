@@ -94,7 +94,8 @@ public sealed class EveryCombinationTests
             Agi: AgiSettings.Unmarried())).Value;
     }
 
-    private static IEnumerable<SalaryCalculationRequest> Requests(int year)
+    /// <summary>The payrolls of a year, from gross to net.</summary>
+    internal static IEnumerable<SalaryCalculationRequest> Requests(int year)
     {
         var parameter = SalaryParameters.Embedded.FindYear(year)!;
         var minimum = parameter.MinGrossWages.Max(static wage => wage.Amount);
