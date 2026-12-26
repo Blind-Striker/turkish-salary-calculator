@@ -18,7 +18,20 @@
         "otherSectorsDiscount": 0.02,
         "unemploymentInsuranceRate": 0.02,
         "pensionerUnemploymentInsuranceRate": 0,
-        "SGK5746AdditionalDiscount": 0.5
+        "SGK5746AdditionalDiscount": 0.5,
+        "RnDWageCap": 40
+      },
+      {
+        "startYear": 2025,
+        "startMonth": 8,
+        "SGKDeductionRate": 0.2075,
+        "SGDPDeductionRate": 0.2475,
+        "manufacturingDiscount": 0.05,
+        "otherSectorsDiscount": 0.04,
+        "unemploymentInsuranceRate": 0.02,
+        "pensionerUnemploymentInsuranceRate": 0,
+        "SGK5746AdditionalDiscount": 0.5,
+        "RnDWageCap": 40
       },
       {
         "startYear": 2025,
@@ -29,7 +42,8 @@
         "otherSectorsDiscount": 0.04,
         "unemploymentInsuranceRate": 0.02,
         "pensionerUnemploymentInsuranceRate": 0,
-        "SGK5746AdditionalDiscount": 0.5
+        "SGK5746AdditionalDiscount": 0.5,
+        "RnDWageCap": null
       },
       {
         "startYear": 2024,
@@ -40,7 +54,8 @@
         "otherSectorsDiscount": 0.05,
         "unemploymentInsuranceRate": 0.02,
         "pensionerUnemploymentInsuranceRate": 0,
-        "SGK5746AdditionalDiscount": 0.5
+        "SGK5746AdditionalDiscount": 0.5,
+        "RnDWageCap": null
       },
       {
         "startYear": 2016,
@@ -51,7 +66,8 @@
         "otherSectorsDiscount": 0.05,
         "unemploymentInsuranceRate": 0.02,
         "pensionerUnemploymentInsuranceRate": 0,
-        "SGK5746AdditionalDiscount": 0.5
+        "SGK5746AdditionalDiscount": 0.5,
+        "RnDWageCap": null
       }
     ]
   },

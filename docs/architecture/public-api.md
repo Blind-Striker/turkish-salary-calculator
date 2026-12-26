@@ -55,7 +55,7 @@ Numbers are stable: a code is never used again for something else. The sample AP
 A form should not offer a setting that has no effect. `ISalaryCalculatorMetadata.GetCapabilities(year, type, pensioner, mode)`
 answers from the same `CapabilityPolicy` that produces the warnings, so a form and a calculation cannot disagree. One
 exception: the switch for the minimum wage exemption is "unavailable" before 2022, as in the original form, but it still
-decides the tax incentive of 17103 and 27103 in those years. There is no warning about it.
+decides the income tax incentive of 17103 and 27103 in those years. There is no warning about it.
 
 ## Parameters
 

@@ -369,6 +369,7 @@ internal static class CalculationFormulasDomainService
     /// <param name="workedDays">The worked days of the month.</param>
     /// <param name="researchAndDevelopmentWorkedDays">The R&amp;D days of the month.</param>
     /// <param name="employee">The employee side of the month.</param>
+    /// <param name="incentiveLimit">The most that the R&amp;D incentive can be before the share of the education, or null without a limit.</param>
     /// <param name="minWageIncomeTax">The income tax of the minimum wage when the state pays it for this employee type, otherwise null.</param>
     public static decimal CalcEmployerIncomeTaxExemption(
         EmployeeTypeConstant employeeType,
@@ -376,6 +377,7 @@ internal static class CalculationFormulasDomainService
         int workedDays,
         int researchAndDevelopmentWorkedDays,
         in EmployeeFigures employee,
+        decimal? incentiveLimit,
         decimal? minWageIncomeTax)
     {
         var incomeTax = employee.IncomeTax.Amount;
@@ -387,13 +389,15 @@ internal static class CalculationFormulasDomainService
         if (employeeType.EmployerEducationIncomeTaxExemption)
         {
             var baseTaxAmount = incomeTax - employee.AgiAmount - employee.IncomeTaxExemption;
-            return educationExemptionRate * baseTaxAmount * (researchAndDevelopmentWorkedDays / (decimal)workedDays);
+            var exemption = educationExemptionRate * baseTaxAmount * (researchAndDevelopmentWorkedDays / (decimal)workedDays);
+            return incentiveLimit is null ? exemption : Math.Min(exemption, educationExemptionRate * incentiveLimit.Value);
         }
 
         if (employeeType.ResearchAndDevelopmentTaxExemption)
         {
             var baseTaxAmount = incomeTax - employee.AgiAmount - employee.IncomeTaxExemption;
-            return baseTaxAmount * (researchAndDevelopmentWorkedDays / (decimal)workedDays);
+            var exemption = baseTaxAmount * (researchAndDevelopmentWorkedDays / (decimal)workedDays);
+            return incentiveLimit is null ? exemption : Math.Min(exemption, incentiveLimit.Value);
         }
 
         // AGI is paid out of the tax first, so only the rest can be exempt.

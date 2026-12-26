@@ -7,7 +7,7 @@ namespace Turkish.HRSolutions.SalaryCalculator.Tests.Parity;
 
 /// <summary>
 /// The constants of the library with the employer rates of the Angular project, which knows one rate and one discount for
-/// every year. The comparison with Angular then tests the formulas; the public calculators test the rates.
+/// every year and no R&amp;D wage cap. The comparison with Angular then tests the formulas; the public calculators test the rates.
 /// </summary>
 internal sealed class AngularConstantsProvider : ICalculationConstantsProvider
 {
@@ -26,7 +26,8 @@ internal sealed class AngularConstantsProvider : ICalculationConstantsProvider
                 OtherSectorsDiscount: 0.05m,
                 UnemploymentInsuranceRate: 0.02m,
                 PensionerUnemploymentInsuranceRate: 0m,
-                Sgk5746AdditionalDiscount: 0.5m),
+                Sgk5746AdditionalDiscount: 0.5m,
+                RnDWageCap: null),
         ],
     };
 

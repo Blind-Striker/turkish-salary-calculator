@@ -15,6 +15,9 @@ namespace Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Parameters;
 /// <param name="UnemploymentInsuranceRate">The unemployment insurance premium.</param>
 /// <param name="PensionerUnemploymentInsuranceRate">The unemployment insurance premium for a working pensioner.</param>
 /// <param name="Sgk5746AdditionalDiscount">The share of the remaining SGK premium that the state pays for R&amp;D days.</param>
+/// <param name="RnDWageCap">
+/// How many gross minimum wages of a monthly R&amp;D wage get the tax incentive of laws 4691 and 5746, or null without a limit (Law 7555).
+/// </param>
 public sealed record EmployerConstant(
     [property: JsonPropertyName("startYear")] int StartYear,
     [property: JsonPropertyName("startMonth")] int StartMonth,
@@ -24,7 +27,8 @@ public sealed record EmployerConstant(
     [property: JsonPropertyName("otherSectorsDiscount")] decimal OtherSectorsDiscount,
     [property: JsonPropertyName("unemploymentInsuranceRate")] decimal UnemploymentInsuranceRate,
     [property: JsonPropertyName("pensionerUnemploymentInsuranceRate")] decimal PensionerUnemploymentInsuranceRate,
-    [property: JsonPropertyName("SGK5746AdditionalDiscount")] decimal Sgk5746AdditionalDiscount)
+    [property: JsonPropertyName("SGK5746AdditionalDiscount")] decimal Sgk5746AdditionalDiscount,
+    [property: JsonPropertyName("RnDWageCap")] decimal? RnDWageCap)
 {
     /// <summary>
     /// The first month as one number, for example 202409, so that periods can be compared.
