@@ -1,6 +1,6 @@
 # Turkish Salary Calculator for .NET
 
-[![CI](https://github.com/Blind-Striker/turkish-salary-calculator/actions/workflows/ci.yml/badge.svg)](https://github.com/Blind-Striker/turkish-salary-calculator/actions/workflows/ci.yml)
+[![NuGet](https://img.shields.io/endpoint?url=https%3A%2F%2Fapi.localstackfor.net%2Fbadges%2Fpackages%2Fnuget%2FTurkish.HRSolutions.SalaryCalculator)](https://www.nuget.org/packages/Turkish.HRSolutions.SalaryCalculator) [![CI](https://github.com/Blind-Striker/turkish-salary-calculator/actions/workflows/ci.yml/badge.svg)](https://github.com/Blind-Striker/turkish-salary-calculator/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://github.com/Blind-Striker/turkish-salary-calculator/blob/master/LICENSE)
 
 Calculates a Turkish payroll (_bordro_) for a whole year: gross to net (_brütten nete_), net to gross (_netten brüte_) and
 total employer cost to gross. It covers 2016 to 2026 and knows premiums, income tax, stamp tax, the minimum wage exemption,
