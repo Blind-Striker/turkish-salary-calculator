@@ -4,7 +4,9 @@ What changes for a user of the library, by version. The format follows [Keep a C
 
 ## [Unreleased]
 
-Nothing has been published yet. This is what the first release contains.
+## [0.1.0] - 2026-12-27
+
+The first release.
 
 ### Added
 
@@ -15,10 +17,10 @@ Nothing has been published yet. This is what the first release contains.
 - Fluent calls that ask for the direction and then for the year. Every step is a value of its own, so a calculation can be kept and
   used again. `SalaryCalculationRequest.For(year, mode)` asks for both as well. They can be called from C# 7.3 and Visual Basic too.
 - Months that differ: a raise, a partial month or a start in the middle of the year (`MonthPlan`).
-- All input errors at once, also those of the months, and warnings for settings without effect.
+- Input errors together, those of the settings and those of the months, and warnings for settings without effect.
 - Metadata for forms: years, types, and which settings have an effect.
 - Embedded parameters, a year of your own on top of them, or your own files, texts or objects (`SalaryParameters`). A rate, wage or
-  type that cannot be right is refused when the parameters are made, and the exception names every fault.
+  type that cannot be right is refused when the parameters are made, and the exception names each of them.
 - A month of a result by its name: `result.Value[MonthsOfYear.March]`.
 - Each result names the wages and rates behind it (`ParameterRevision`).
 - Parameter files name their format version. Another version, an unknown name and a name that stands twice are refused.
@@ -38,5 +40,6 @@ Nothing has been published yet. This is what the first release contains.
   2016 and 2017 and from 2018 on.
 - Law 4691 until January 2021: the wage for R&D days is free of tax for the employee.
 - Law 5746 until February 2016: 90 % for a doctorate, 80 % for everybody else.
-- 17103 and 27103 exist only from January 2018 to December 2022 and not for pensioners, and domestic work needs ten days a month. Anything else is refused.
+- 17103 and 27103 exist only from January 2018 to December 2022, and domestic work needs ten days a month. Anything else is refused.
+  A pensioner with 17103 or 27103 is calculated without the incentive, with a warning.
 - Total cost to gross and net to gross work for months with few worked days.

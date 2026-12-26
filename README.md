@@ -8,15 +8,12 @@ the minimum living allowance (_AGI_), disability, pensioners and the R&D incenti
 
 - **.NET 10, .NET 11 and .NET Framework 4.7.2** or later, with native AOT on .NET 10 and 11. No dependency on .NET 11 and one on
   .NET 10, `Microsoft.Extensions.DependencyInjection.Abstractions`. [Older versions](#older-net-and-older-compilers) work too.
-- **Checked** against the law, two public calculators and the project it was ported from.
+- **Checked** against the law, six public calculators and the project it was ported from.
 - **Small.** A year allocates about 6 KB, in every mode.
 
-> **Not on NuGet yet.** The first release is in preparation. Until then, build it from source with the .NET 11 SDK:
->
-> ```bash
-> git clone https://github.com/Blind-Striker/turkish-salary-calculator.git
-> dotnet add YourProject.csproj reference turkish-salary-calculator/src/Turkish.HRSolutions.SalaryCalculator/Turkish.HRSolutions.SalaryCalculator.csproj
-> ```
+```bash
+dotnet add package Turkish.HRSolutions.SalaryCalculator
+```
 
 ## First calculation
 
@@ -56,6 +53,10 @@ A net of 50,000 TRY needs 63,697.50 TRY gross in January. A budget of 100,000 TR
 The gross and the net wage that you enter belong to a full month of 30 days. The total cost belongs to the days that were
 worked.
 
+**Nobody is paid less than the minimum wage.** In all three directions a lower amount is raised to it, without a warning: a budget of
+10,000 TRY a month in 2026 costs 40,874.63 TRY. Compare `CalculatedGrossSalary`, `FinalNetSalary` or `EmployerTotalCost` of the month
+with what you entered.
+
 ## Months that differ
 
 A `MonthPlan` starts with twelve equal months and changes some of them. `From` holds until December or the next `From`, and
@@ -69,8 +70,8 @@ var plan = MonthPlan.All(60_000m)
 var planned = calculator.UseGrossToNet().ForYear(2026).Calculate(plan);
 ```
 
-What you do not name keeps its value. The order of the calls matters only when two of them set the same thing for the same month:
-the last one counts. A person hired in March starts with zero:
+What you do not name keeps its value. `Only` wins over `From`, whichever comes first. When the same method sets the same
+thing for the same month twice, the last call counts. A person hired in March starts with zero:
 `MonthPlan.All(0m).From(MonthsOfYear.March, 60_000m)`.
 
 `FillForward` does the same for a list of months and salaries. It holds a value until the next entry:
@@ -141,7 +142,8 @@ var family2021 = calculator.UseGrossToNet()
 
 ## Results, errors and warnings
 
-`Calculate` does not throw for wrong input. It returns every mistake at once, also those of the months:
+`Calculate` does not throw for wrong input. It returns the mistakes of the settings and of the months together. Months that could not be
+made, for example by a `MonthPlan` that names no month, show that first and wrong amounts in them after it is corrected.
 
 ```csharp
 var wrong = calculator.UseGrossToNet().ForYear(1999).Calculate(-1m);
@@ -219,7 +221,8 @@ services.AddSalaryCalculator(parameters);
   When the source belongs to a web request, such as a database context, give `AddSalaryCalculator` a function that makes the
   parameters, and `ServiceLifetime.Scoped`.
 - **Everything is checked at once, when the parameters are made.** A file that is missing or incomplete, or a rate that cannot be
-  right, throws `SalaryCalculatorConfigurationException`, and its `Errors` name every fault with its place.
+  right, throws `SalaryCalculatorConfigurationException`. Its `Errors` name every value that cannot be right, with its place. A file
+  that is not valid JSON, or has a name that is unknown or missing, gives its first fault only.
 - **A file is read once.** After a change, make new parameters and a new calculator.
 
 ## Older .NET and older compilers
@@ -231,14 +234,23 @@ services.AddSalaryCalculator(parameters);
 | Something else that knows .NET Standard 2.0, such as .NET 8 | The .NET Standard file. It is not tested or supported there |
 
 A .NET Framework project uses C# 7.3 unless it says otherwise. The fluent calls work there and in Visual Basic. C# before version 9
-cannot set the `init` properties of a record and has no `with`, so give a `SalaryCalculationRequest` its values in the constructor.
+cannot set the `init` properties of a record and has no `with`, so give a `SalaryCalculationRequest` its values in the constructor. The
+examples above also use what such a project does not have by itself: add `using System.Linq;`, and write `new List<string>()` for `[]`.
 
 ## What it does not do
 
 It is not legal or tax advice, and it does not file or store anything. It has no input yet for bonuses, the tax base of an earlier
 employer, meal and transport allowances or private insurance. The employment incentives have examples checked
-against the law; the public calculators we compared with do not cover them. The
-[roadmap](https://github.com/Blind-Striker/turkish-salary-calculator/blob/master/docs/ROADMAP.md) lists every known gap.
+against the law; the public calculators we compared with do not cover them.
+
+Two rules to know before you pay somebody with these numbers:
+
+- **R&D wages above forty times the minimum wage, in a month with only some R&D days.** The texts leave room, and two public
+  calculators give a smaller incentive than this library. Ask a tax adviser.
+- **Pensioners, March 2023 to August 2024.** Some employers got 5 points off the premium of a new pensioner. The library has no
+  setting for it.
+
+The [roadmap](https://github.com/Blind-Striker/turkish-salary-calculator/blob/master/docs/ROADMAP.md) lists every known gap.
 
 ## License, credits and more
 

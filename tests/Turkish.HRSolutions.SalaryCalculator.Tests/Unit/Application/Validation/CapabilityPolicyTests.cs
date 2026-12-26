@@ -10,6 +10,7 @@ public sealed class CapabilityPolicyTests
     private const int Teknokent4691 = 2;
     private const int RnD5746 = 3;
     private const int Employer = 5;
+    private const int HiringIncentive = 7;
 
     private static readonly ISalaryCalculatorMetadata Metadata = SalaryCalculatorMetadataBuilder.Create();
 
@@ -36,6 +37,7 @@ public sealed class CapabilityPolicyTests
     [Arguments(Capability.AgiCalculation, 2024, Standard, false)]
     [Arguments(Capability.AgiCalculation, 2026, Standard, false)]
     [Arguments(Capability.MinWageExemption, 2021, Standard, false)]
+    [Arguments(Capability.MinWageExemption, 2021, HiringIncentive, true)]
     [Arguments(Capability.MinWageExemption, 2024, Standard, true)]
     [Arguments(Capability.MinWageExemption, 2026, Standard, true)]
     [Arguments(Capability.EducationType, 2024, Standard, false)]
@@ -54,6 +56,15 @@ public sealed class CapabilityPolicyTests
 
         await Assert.That(result.IsSuccess).IsTrue();
         await Assert.That(result.Value.IsAvailable(capability)).IsEqualTo(expected);
+    }
+
+    /// <summary>Before 2022 the setting decides the tax support of the hiring incentives, and a pensioner gets none.</summary>
+    [Test]
+    public async Task GetCapabilities_Should_Disable_The_Exemption_Of_A_Pensioner_With_A_Hiring_Incentive_Before_2022()
+    {
+        var result = Metadata.GetCapabilities(2021, EmployeeTypeId.FromId(HiringIncentive), isPensioner: true);
+
+        await Assert.That(result.Value.IsAvailable(Capability.MinWageExemption)).IsFalse();
     }
 
     [Test]

@@ -52,6 +52,21 @@ On .NET 10 the new version was slower in 15 of 20 rounds, by less than 3 %. On .
 runs of the same code differ by up to 4 % here, and a single run of the benchmarks showed differences of up to 14 % that this
 comparison did not confirm.
 
+## Version 0.1.0
+
+The whole suite once, at commit `a0fd397`, on the same kind of machine as above. The next release is compared with this. The code of
+a calculation did not become faster since the tables above; the machine was quieter.
+
+| | .NET 10 | .NET 11 | Bytes |
+|---|---:|---:|---:|
+| Standard, gross to net | 22.5 µs | 22.0 µs | 5,776 |
+| Standard, net to gross | 138.6 µs | 130.9 µs | 5,776 |
+| Standard, total to gross | 130.1 µs | 118.5 µs | 5,776 |
+| Researcher, gross to net | 31.8 µs | 30.1 µs | 5,776 |
+| Researcher, net to gross | 160.2 µs | 154.5 µs | 5,840 |
+| Researcher, total to gross | 296.6 µs | 261.3 µs | 5,776 |
+| A year through the fluent calls | 23.6 µs | 24.0 µs | 6,288 |
+
 ## What does not help
 
 - **SIMD.** No processor has vector instructions for `decimal`, and `double` loses the kuruş.
