@@ -9,9 +9,9 @@ The test suite consists of two main categories:
 | Category | Purpose | Count | Run by Default |
 |----------|---------|-------|----------------|
 | **Unit Tests** | Test individual components in isolation | ~365 | ✅ Yes |
-| **Recorded Angular outputs** | Compare every monthly field with the recorded Angular result, to one kuruş | 127 | ✅ Yes |
+| **Recorded Angular outputs** | Compare every monthly field with the recorded Angular result, to one kuruş | 171 | ✅ Yes |
 | **Public calculators** | Compare with results taken from verginet.net and muhasebenews.com on 2026-12-26 | 103 | ✅ Yes |
-| **Live parity Tests** | Run the Angular calculator itself; needs Bun and the submodule | 127 | ❌ No (`[Explicit]`) |
+| **Live parity Tests** | Run the Angular calculator itself; needs Bun and the submodule | 171 | ❌ No (`[Explicit]`) |
 
 ## Test Framework
 
@@ -79,7 +79,7 @@ dotnet run --project tests/Turkish.HRSolutions.SalaryCalculator.Tests
 `external/maas-hesaplama`, record it again and read the diff before you commit it:
 
 ```bash
-dotnet run --project tests/Turkish.HRSolutions.SalaryCalculator.Tests -- --treenode-filter "/*/*/AngularParityTests/Record*"
+dotnet run --project tests/Turkish.HRSolutions.SalaryCalculator.Tests -- --treenode-filter "/*/*/AngularRecorder/*"
 ```
 
 `Reference/calculator-references.tsv` holds the results of two public calculators. The differences that are known
