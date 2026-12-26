@@ -26,6 +26,7 @@ public sealed class ParameterValidatorTests
     [Arguments(ParameterJson.YearsFile, "$.yearParameters[0].minGrossWages[0].startMonth", "13")]
     [Arguments(ParameterJson.YearsFile, "$.yearParameters[0].minGrossWages[0].startMonth", "2")]
     [Arguments(ParameterJson.YearsFile, "$.yearParameters[3].minGrossWages[0].startMonth", "1")]
+    [Arguments(ParameterJson.YearsFile, "$.yearParameters[3].minGrossWages[0].startMonth", "13")]
     [Arguments(ParameterJson.YearsFile, "$.yearParameters[0].taxSlices[0].rate", "15")]
     [Arguments(ParameterJson.YearsFile, "$.yearParameters[0].taxSlices[0]", "null")]
     [Arguments(ParameterJson.YearsFile, "$.yearParameters[0].taxSlices[0].ceil", "0")]
@@ -44,20 +45,30 @@ public sealed class ParameterValidatorTests
     [Arguments(ParameterJson.ConstantsFile, "$.CALCULATION_CONSTANTS.additionalAgi[0].firstMonth", "201613")]
     [Arguments(ParameterJson.ConstantsFile, "$.CALCULATION_CONSTANTS.additionalAgi[1].firstMonth", "201612")]
     [Arguments(ParameterJson.ConstantsFile, "$.CALCULATION_CONSTANTS.additionalAgi[0].lastMonth", "201609")]
+    [Arguments(ParameterJson.ConstantsFile, "$.CALCULATION_CONSTANTS.additionalAgi[2].lastMonth", "202113")]
     [Arguments(ParameterJson.ConstantsFile, "$.CALCULATION_CONSTANTS.additionalAgi[0].netWageFloor", "0")]
     [Arguments(ParameterJson.ConstantsFile, "$.CALCULATION_CONSTANTS.employee.SGKDeductionRate", "14")]
+    [Arguments(ParameterJson.ConstantsFile, "$.CALCULATION_CONSTANTS.employee.SGDPDeductionRate", "7.5")]
+    [Arguments(ParameterJson.ConstantsFile, "$.CALCULATION_CONSTANTS.employee.unemploymentInsuranceRate", "1")]
+    [Arguments(ParameterJson.ConstantsFile, "$.CALCULATION_CONSTANTS.employee.pensionerUnemploymentInsuranceRate", "1")]
     [Arguments(ParameterJson.ConstantsFile, "$.CALCULATION_CONSTANTS.employer", "[]")]
     [Arguments(ParameterJson.ConstantsFile, "$.CALCULATION_CONSTANTS.employer[0].SGKDeductionRate", "-0.1")]
+    [Arguments(ParameterJson.ConstantsFile, "$.CALCULATION_CONSTANTS.employer[0].SGDPDeductionRate", "24.75")]
+    [Arguments(ParameterJson.ConstantsFile, "$.CALCULATION_CONSTANTS.employer[0].unemploymentInsuranceRate", "2")]
+    [Arguments(ParameterJson.ConstantsFile, "$.CALCULATION_CONSTANTS.employer[0].pensionerUnemploymentInsuranceRate", "1")]
+    [Arguments(ParameterJson.ConstantsFile, "$.CALCULATION_CONSTANTS.employer[0].SGK5746AdditionalDiscount", "50")]
     [Arguments(ParameterJson.ConstantsFile, "$.CALCULATION_CONSTANTS.employer[0].startMonth", "13")]
     [Arguments(ParameterJson.ConstantsFile, "$.CALCULATION_CONSTANTS.employer[0].startYear", "20260")]
     [Arguments(ParameterJson.ConstantsFile, "$.CALCULATION_CONSTANTS.employer[0].manufacturingDiscount", "0.22")]
+    [Arguments(ParameterJson.ConstantsFile, "$.CALCULATION_CONSTANTS.employer[0].manufacturingDiscount", "-0.01")]
     [Arguments(ParameterJson.ConstantsFile, "$.CALCULATION_CONSTANTS.employer[0].otherSectorsDiscount", "0.22")]
+    [Arguments(ParameterJson.ConstantsFile, "$.CALCULATION_CONSTANTS.employer[0].otherSectorsDiscount", "-0.01")]
     [Arguments(ParameterJson.ConstantsFile, "$.CALCULATION_CONSTANTS.employer[0].RnDWageCap", "0.4")]
-    [Arguments(ParameterJson.ConstantsFile, "$.EMPLOYEE_TYPES[0].id", "11")]
     [Arguments(ParameterJson.ConstantsFile, "$.EMPLOYEE_TYPES[0].id", "2")]
     [Arguments(ParameterJson.ConstantsFile, "$.EMPLOYEE_TYPES[0].minWorkedDays", "31")]
     [Arguments(ParameterJson.ConstantsFile, "$.EMPLOYEE_TYPES[5].firstMonth", "201800")]
     [Arguments(ParameterJson.ConstantsFile, "$.EMPLOYEE_TYPES[5].lastMonth", "201712")]
+    [Arguments(ParameterJson.ConstantsFile, "$.EMPLOYEE_TYPES[5].lastMonth", "202213")]
     [Arguments(ParameterJson.ConstantsFile, "$.EMPLOYEE_EDUCATION_TYPES", "[]")]
     [Arguments(ParameterJson.ConstantsFile, "$.EMPLOYEE_EDUCATION_TYPES[0].id", "2")]
     [Arguments(ParameterJson.ConstantsFile, "$.EMPLOYEE_EDUCATION_TYPES[0].exemptionRate", "80")]
@@ -77,18 +88,20 @@ public sealed class ParameterValidatorTests
         var exception = await RefuseAsync(file, ParameterJson.Change(file, path, value));
 
         await Assert.That(exception.Errors.Select(static error => error.Code).Distinct()).IsEquivalentTo([ErrorCode.InvalidParameter]);
-        await Assert.That(exception.Message).Contains(path.Split('.')[^1].Split('[')[0]);
+        await Assert.That(exception.Message).Contains(path.Split('.')[^1] + ": must");
     }
 
-    /// <summary>A period that starts too late, and a family that no option covers, stand where nothing was written.</summary>
+    /// <summary>A period that starts too late, a type that is gone, a family without an option, and a degree that nobody can select.</summary>
     [Test]
-    [Arguments("$.CALCULATION_CONSTANTS.employer[4].startYear", "2017", "CALCULATION_CONSTANTS.employer[4]: must start no later than January of the first year")]
-    [Arguments("$.CALCULATION_CONSTANTS.employer[4].startYear", "2027", "CALCULATION_CONSTANTS.employer[4]: must start before the entry above it")]
-    [Arguments("$.AGI_OPTIONS[6].equality", "\"Eq\"", "AGI_OPTIONS: must have an entry of the type Working for 10 children")]
-    [Arguments("$.AGI_OPTIONS[0].children", "1", "AGI_OPTIONS: must have an entry of the type Unmarried for 0 children")]
-    public async Task FromJson_Should_Refuse_A_Gap_That_No_Rate_Fills(string path, string value, string expected)
+    [Arguments(ParameterJson.ConstantsFile, "$.CALCULATION_CONSTANTS.employer[4].startYear", "2017", "CALCULATION_CONSTANTS.employer[4]: must start no later than January of the first year")]
+    [Arguments(ParameterJson.ConstantsFile, "$.CALCULATION_CONSTANTS.employer[4].startYear", "2027", "CALCULATION_CONSTANTS.employer[4]: must start before the entry above it")]
+    [Arguments(ParameterJson.ConstantsFile, "$.AGI_OPTIONS[6].equality", "\"Eq\"", "AGI_OPTIONS: must have an entry of the type Working for 10 children")]
+    [Arguments(ParameterJson.ConstantsFile, "$.EMPLOYEE_TYPES[0].id", "11", "EMPLOYEE_TYPES: must have an entry with the id 1")]
+    [Arguments(ParameterJson.ConstantsFile, "$.AGI_OPTIONS[0].children", "1", "AGI_OPTIONS: must have an entry of the type Unmarried for 0 children")]
+    [Arguments(ParameterJson.YearsFile, "$.yearParameters[0].disabledMonthlyIncomeTaxDiscountBases", """[{ "degree": 1, "amount": 4 }, { "degree": 2, "amount": 3 }, { "degree": 3, "amount": 2 }, { "degree": 4, "amount": 1 }]""", "yearParameters[2026].disabledMonthlyIncomeTaxDiscountBases[3].degree: must be from 1 to 3")]
+    public async Task FromJson_Should_Refuse_What_The_Entries_Do_Not_Cover(string file, string path, string value, string expected)
     {
-        var exception = await RefuseAsync(ParameterJson.ConstantsFile, ParameterJson.Change(ParameterJson.ConstantsFile, path, value));
+        var exception = await RefuseAsync(file, ParameterJson.Change(file, path, value));
 
         await Assert.That(exception.Message).Contains(expected);
     }
