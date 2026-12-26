@@ -99,10 +99,11 @@ The flags in `calculation-constants.json` decide which rules apply. `EmployeeTyp
 On purpose, and only here:
 
 - employer rates and the discount by period; the original has one value for every year;
-- the exemption of disabled employees and pensioners since 2022.
+- the exemption of disabled employees and pensioners since 2022;
+- net to gross for a month with one worked day, where the search of the original ends too early.
 
-The comparison tests give the library Angular's employer rates and leave out the fields that follow from the exemption. All
-other fields must match to one kuruş.
+The comparison tests give the library Angular's employer rates and expect the exact effect of the other exemption. Every field
+must then match to one kuruş.
 
 ## A new year
 
@@ -117,7 +118,8 @@ Three publications are needed, and a year is not added before all three are out.
 1. Add the year to `assets/year-constants.json`. The bracket limits for wages differ from the general ones in the upper
    brackets.
 2. Look for a change of premium rates, of the ceiling factor or of the discount. The laws of July and December are the usual
-   place. A change is a new period in `calculation-constants.json`, first in the list.
+   place. A change is a new period in `calculation-constants.json`, first in the list, and new rows in
+   `CalculationConstantsProviderTests`.
 3. Read results for the new year from a public calculator and add them to `Reference/calculator-references.tsv`: a wage at
    the minimum, in the middle and above the ceiling, a pensioner, and each disability degree.
 4. A raise in July is a second entry in `minGrossWages`, latest first.

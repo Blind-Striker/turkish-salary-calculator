@@ -60,7 +60,7 @@ so every old request would carry one.
 or from a file; the embedded ones are shared and parsed once per process.
 
 - Providers are checked when the calculator is created. Unusable parameters throw `SalaryCalculatorConfigurationException`
-  with every reason. A missing value in a file is an error, never a zero.
+  with every reason. A missing value in a file, a repeated entry and periods that do not start with the latest are errors.
 - `UseFileSystem` replaces both files. A custom provider replaces one side.
 - With dependency injection the calculator gets the shorter lifetime of its two providers, so a scoped provider is never
   held by a singleton.

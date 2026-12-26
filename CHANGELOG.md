@@ -22,4 +22,4 @@ Nothing has been published yet. This is what the first release contains.
 - The employer's SGK premium is 20.75 % from September 2024 and 21.75 % from 2026, and SGDP 24.75 % from September 2024.
 - The employer discount depends on sector and date.
 - The minimum wage exemption is not reduced for disabled employees and pensioners (Income Tax Communiqué 319).
-- Total cost to gross works for months with few worked days.
+- Total cost to gross and net to gross work for months with few worked days.
