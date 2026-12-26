@@ -78,6 +78,7 @@ internal static partial class ProjectSuppressionReader
         .. CommandLineProperties().Matches(text)
             .SelectMany(static match => NextAssignment().Split(match.Groups["assignments"].Value.Trim('"', '\'')))
             .Select(static assignment => assignment.Split('=', 2))
+            .Where(static assignment => assignment.Length == 2)
             .SelectMany(assignment => Property(origin, assignment[0], assignment[1].Trim('"', '\''), "command line")),
     ];
 
@@ -129,7 +130,10 @@ internal static partial class ProjectSuppressionReader
 
     private static bool Is(string actual, string expected) => string.Equals(actual, expected, StringComparison.OrdinalIgnoreCase);
 
-    [GeneratedRegex(@"(?:^|[\s""'])(?:-p:|/p:|--property:|-property:)(?<assignments>[""']?[A-Za-z]+=(?:""[^""]*""|'[^']*'|[^\s""'])*)", RegexOptions.Multiline, Timeout.Infinite)]
+    // A quoted option is one unit, also with spaces in it; no match goes over the end of a line.
+    [GeneratedRegex(
+        @"(?<=^|\s)(?:""(?:[-/]p|--?property):(?<assignments>[^""\r\n]*)""|'(?:[-/]p|--?property):(?<assignments>[^'\r\n]*)'|(?:[-/]p|--?property):(?<assignments>(?:""[^""\r\n]*""|'[^'\r\n]*'|[^\s""'])+))",
+        RegexOptions.Multiline | RegexOptions.ExplicitCapture, Timeout.Infinite)]
     private static partial Regex CommandLineProperties();
 
     [GeneratedRegex("[;,](?=[A-Za-z]+=)", RegexOptions.None, Timeout.Infinite)]

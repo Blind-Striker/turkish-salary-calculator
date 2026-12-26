@@ -338,6 +338,10 @@ public sealed class SuppressionScanTests
     [Arguments("-p:RunAnalyzers=false;Configuration=Release")]
     [Arguments("-p:\"Configuration=Release;RunAnalyzers=false\"")]
     [Arguments("\"-p:Configuration=Release;RunAnalyzers=false\"")]
+    [Arguments("\"-p:Configuration=Release\" \"-p:RunAnalyzers=false\"")]
+    [Arguments("\"-p:Name=hello world;RunAnalyzers=false\"")]
+    [Arguments("--property:RunAnalyzers=false")]
+    [Arguments("'/p:RunAnalyzers=false'")]
     public async Task Scan_Should_Count_An_Analyzer_Switch_On_A_Workflow_Command_Line(string options)
     {
         var lines = await new SuppressionScenario()
