@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using System.Globalization;
 using Turkish.HRSolutions.SalaryCalculator.Application.Requests;
 using Turkish.HRSolutions.SalaryCalculator.Application.Responses;
@@ -20,6 +21,8 @@ internal static class YearCalculator
     {
         var months = new MonthlyBreakdown[inputs.Count];
         var totals = default(RunningTotals);
+        IReadOnlyList<TaxSlice> appliedSlices = [];
+        var appliedRange = (First: 0, Count: 0);
 
         for (var i = 0; i < months.Length; i++)
         {
@@ -49,7 +52,16 @@ internal static class YearCalculator
                 totals.Salary + employee.GrossSalary,
                 totals.IncomeTaxBase + employee.IncomeTaxBase,
                 totals.MinWageIncomeTaxBase + CalcMinWageIncomeTaxBase(parameters, minGrossWage, employee.FullMonthGrossSalary));
-            months[i] = SnapshotComposer.ComposeMonth(inputs[i].Month, input, employee, employerFigures, totals, parameters.Year.TaxSlices);
+
+            // Most months stay in the brackets of the month before, so they share its list.
+            var range = (employee.IncomeTax.FirstSlice, employee.IncomeTax.SliceCount);
+            if (range != appliedRange)
+            {
+                appliedSlices = ImmutableArray.Create(parameters.Year.TaxSlices, range.FirstSlice, range.SliceCount);
+                appliedRange = range;
+            }
+
+            months[i] = SnapshotComposer.ComposeMonth(inputs[i].Month, input, employee, employerFigures, totals, appliedSlices);
         }
 
         return Result<YearlySalarySnapshot>.Success(SnapshotComposer.ComposeYear(parameters.Year.Year, months, parameters.Constants.MonthDayCount));

@@ -120,11 +120,40 @@ jobs:
             "$RUNNER_TEMP/$framework/Turkish.HRSolutions.SalaryCalculator.AotConsumer"
           done
 
+  # Bytes only: a shared machine is too noisy for times. The run stays as an artifact for compare-benchmarks.
+  memory:
+    name: Memory
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.x
+
+      - name: Measure
+        run: >
+          dotnet run --project tests/Turkish.HRSolutions.SalaryCalculator.Performance.Tests --configuration Release --framework net11.0
+          -p:RunAnalyzers=false -- --filter '*' --warmupCount 3 --iterationCount 3 --launchCount 1 --iterationTime 100
+          --runtimes net10.0 net11.0 --artifacts .benchmarks/ci
+
+      - name: Compare with the baseline
+        run: dotnet run --file tools/salary-tool.cs -- check-allocations .benchmarks/ci
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: benchmarks
+          path: .benchmarks/ci/results
+          include-hidden-files: true
+
   # The one check that branch protection needs to name.
   result:
     name: CI result
     if: always()
-    needs: [lint, test, angular, aot]
+    needs: [lint, test, angular, aot, memory]
     runs-on: ubuntu-24.04
     permissions:
       actions: read
@@ -138,7 +167,7 @@ jobs:
             --jq '.jobs[] | select(.name != "CI result") | "\(.conclusion) \(.name)"')"
           echo "$jobs"
           # Each job must be there, so that an incomplete answer is not a good one.
-          for job in "Lint" "Test (ubuntu-24.04)" "Test (windows-2025)" "Test (macos-15)" "Live Angular comparison" "Native AOT"; do
+          for job in "Lint" "Test (ubuntu-24.04)" "Test (windows-2025)" "Test (macos-15)" "Live Angular comparison" "Native AOT" "Memory"; do
             grep --quiet --fixed-strings --line-regexp "success $job" <<< "$jobs" || { echo "::error::$job is missing or did not succeed."; exit 1; }
           done
           ! grep --invert-match '^success ' <<< "$jobs"

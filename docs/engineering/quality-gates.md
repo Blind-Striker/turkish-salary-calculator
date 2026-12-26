@@ -51,15 +51,26 @@ dotnet publish tests/Turkish.HRSolutions.SalaryCalculator.AotConsumer -c Release
 
 ## Speed and memory
 
-Memory is a gate: `AllocationTests` and the native program fail above 6,500 bytes for a year
-([ADR-0008](../adr/0008-allocate-only-the-result.md)). Raise the budget only when the result itself grows, and say so in the
-pull request.
-
-Speed is measured, not gated, because a shared build machine is too noisy. A pull request that is about speed shows the
-benchmark before and after, from the same quiet machine:
+**Memory is a gate.** `allocation-baseline.tsv` holds the bytes of every benchmark on both runtimes. The CI job "Memory" measures all of
+them and `check-allocations` fails on more than 16 bytes in either direction, and on a benchmark that only one side knows. A gain is
+recorded too, so that it stays. A dry run (`--job dry`) is no evidence: its single call counts the warm-up. After a renamed or
+removed benchmark, delete its line. `AllocationTests` and the native program say the same without BenchmarkDotNet for
+their employees: a year stays below 6,000 bytes. Work that stops and starts again in many brackets costs a few lists more. Give every
+run a folder of its own, because a report of an earlier run would count too.
 
 ```bash
-dotnet run --project tests/Turkish.HRSolutions.SalaryCalculator.Performance.Tests -c Release -f net11.0 -- --filter '*' --runtimes net10.0 net11.0
+dotnet run --project tests/Turkish.HRSolutions.SalaryCalculator.Performance.Tests -c Release -f net11.0 -- \
+  --filter '*' --job short --runtimes net10.0 net11.0 --artifacts .benchmarks/after
+
+dotnet run --file tools/salary-tool.cs -- check-allocations .benchmarks/after
+dotnet run --file tools/salary-tool.cs -- check-allocations .benchmarks/after --update-baseline
+```
+
+**Speed is measured, not gated**, because a shared build machine is too noisy. A pull request that is about speed measures both
+versions on one quiet machine, one after the other, and shows the table. [Performance](performance.md) keeps the results.
+
+```bash
+dotnet run --file tools/salary-tool.cs -- compare-benchmarks .benchmarks/before .benchmarks/after
 ```
 
 ## New gates

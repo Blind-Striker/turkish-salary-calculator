@@ -10,8 +10,8 @@ namespace Turkish.HRSolutions.SalaryCalculator.Tests.Unit.Application.Services;
 /// </summary>
 public sealed class AllocationTests
 {
-    /// <summary>The result of one year is about 6,200 bytes. One more object in the search would cost several times that.</summary>
-    private const long BudgetInBytes = 6_500;
+    /// <summary>The result of one year is about 5,800 bytes. One more object in the search would cost several times that.</summary>
+    private const long BudgetInBytes = 6_000;
 
     private static readonly ISalaryCalculator Calculator = SalaryCalculatorBuilder.Create();
 
@@ -35,13 +35,15 @@ public sealed class AllocationTests
         await Assert.That(AllocatedBytes(researcher)).IsLessThanOrEqualTo(BudgetInBytes);
     }
 
-    private static long AllocatedBytes(SalaryCalculationRequest request)
+    /// <summary>
+    /// The smallest of several measurements. A garbage collection in between, which another test can cause, counts memory that
+    /// the thread had reserved and not used.
+    /// </summary>
+    private static long AllocatedBytes(SalaryCalculationRequest request) => Enumerable.Range(0, 10).Min(_ =>
     {
-        _ = Calculator.Calculate(request);
-
         var before = GC.GetAllocatedBytesForCurrentThread();
-        _ = Calculator.Calculate(request);
+        GC.KeepAlive(Calculator.Calculate(request));
 
         return GC.GetAllocatedBytesForCurrentThread() - before;
-    }
+    });
 }

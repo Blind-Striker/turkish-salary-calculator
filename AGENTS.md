@@ -33,6 +33,7 @@ law, and can see where every amount comes from.** Every design, plan and brief s
 | Writing or moving C# | `docs/engineering/coding-style.md` |
 | Writing, changing or removing a test; an amount that looks wrong | `docs/engineering/testing.md` |
 | Finishing a change; an analyzer, format, copy or AOT finding | `docs/engineering/quality-gates.md` |
+| Making something faster or smaller | `docs/engineering/performance.md` |
 | Reviewing a change | `docs/engineering/slop-review.md` |
 | Branches, pull requests, dependencies, releases, a contradiction | `docs/engineering/workflow.md` |
 | Writing a document | `docs/engineering/documentation.md` |
