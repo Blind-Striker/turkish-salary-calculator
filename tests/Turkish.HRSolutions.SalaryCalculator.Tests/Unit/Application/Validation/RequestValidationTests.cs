@@ -48,6 +48,15 @@ public sealed class RequestValidationTests
         yield return () => ("negative worked days", WithJanuary(30_000m, -1, 0), ErrorCode.InvalidWorkedDays);
         yield return () => ("31 worked days", WithJanuary(30_000m, 31, 0), ErrorCode.InvalidWorkedDays);
         yield return () => ("negative R&D days", WithJanuary(30_000m, 30, -1), ErrorCode.InvalidRnDDays);
+        yield return () => ("an undefined mode", Valid with { Mode = (CalculationMode)9 }, ErrorCode.InvalidCalculationMode);
+        yield return () => ("an unknown disability degree", Valid with { Disability = DisabilityDegreeId.FromDegree(4) }, ErrorCode.InvalidDisabilityDegree);
+        yield return () => ("an unknown education", Valid with { RnD = new RnDSettings(EducationTypeId.FromId(9)) }, ErrorCode.InvalidEducationType);
+        yield return () => ("an undefined sector", Valid with { EmployerDiscount = (EmployerSector)9 }, ErrorCode.InvalidEmployerSector);
+        yield return () => ("months in the wrong order", Valid with { Months = [.. Valid.Months.Reverse()] }, ErrorCode.InvalidMonthOrder);
+        yield return () => (
+            "the same month twice",
+            Valid with { Months = [Valid.Months[0], Valid.Months[0], .. Valid.Months.Skip(2)] },
+            ErrorCode.InvalidMonthOrder);
         yield return () => ("more R&D days than worked days", WithJanuary(30_000m, 15, 20), ErrorCode.RnDDaysExceedWorkedDays);
     }
 
@@ -93,10 +102,11 @@ public sealed class RequestValidationTests
     public static IEnumerable<Func<(string Setting, SalaryCalculationRequest Request, ErrorCode Expected)>> UnusedSettings()
     {
         yield return () => ("AGI since 2022", Valid with { Agi = AgiSettings.MarriedSpouseNotWorking(2) }, ErrorCode.AgiNotApplicable);
-        yield return () => ("the discount for a pensioner", Valid with { IsPensioner = true, Apply5746Discount = true }, ErrorCode.Discount5746NotApplicable);
+        yield return () => ("the discount for a pensioner", Valid with { IsPensioner = true, EmployerDiscount = EmployerSector.Manufacturing }, ErrorCode.EmployerDiscountNotApplicable);
         yield return () => ("R&D days of a standard employee", Valid with { Months = MonthlyInput.Uniform(30_000m, 30, 15) }, ErrorCode.RnDDaysNotApplicable);
         yield return () => ("the education of a standard employee", Valid with { RnD = RnDSettings.Doctorate() }, ErrorCode.EducationExemptionNotApplicable);
         yield return () => ("AGI in net from gross", Valid with { IsAgiIncludedInNet = true }, ErrorCode.AgiIncludedInNetNotApplicable);
+        yield return () => ("AGI in net since 2022", Valid with { Mode = CalculationMode.NetToGross, IsAgiIncludedInNet = true }, ErrorCode.AgiIncludedInNetNotApplicable);
         yield return () => (
             "AGI in net from total cost",
             Valid with { Mode = CalculationMode.TotalToGross, IsAgiIncludedInNet = true },
@@ -106,7 +116,7 @@ public sealed class RequestValidationTests
     [Test]
     public async Task Calculate_Should_NotWarn_When_AgiIsIncludedInNetToGross()
     {
-        var result = Calculator.Calculate(Valid with { Mode = CalculationMode.NetToGross, IsAgiIncludedInNet = true });
+        var result = Calculator.Calculate(Valid with { Year = 2020, Mode = CalculationMode.NetToGross, Agi = AgiSettings.Default, IsAgiIncludedInNet = true });
 
         await Assert.That(result.IsSuccess).IsTrue();
         await Assert.That(result.HasWarnings).IsFalse();

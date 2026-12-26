@@ -17,11 +17,7 @@ namespace Turkish.HRSolutions.SalaryCalculator.Application.Requests;
 /// </remarks>
 /// <param name="SpouseStatus">Employment status of the spouse. Default is Unmarried if not specified.</param>
 /// <param name="NumberOfChildren">Number of children (affects AGI rate).</param>
-/// <param name="IncludeInTax">
-/// If true, AGI is shown as a separate deduction.
-/// If false, AGI is applied but not shown separately (pre-applied to net).
-/// </param>
-public sealed record AgiSettings(SpouseStatus SpouseStatus = default, int NumberOfChildren = 0, bool IncludeInTax = true)
+public sealed record AgiSettings(SpouseStatus SpouseStatus = default, int NumberOfChildren = 0)
 {
     /// <summary>
     /// Default AGI settings for an unmarried employee with no children.
@@ -31,18 +27,18 @@ public sealed record AgiSettings(SpouseStatus SpouseStatus = default, int Number
     /// <summary>
     /// Creates AGI settings for a single/unmarried employee.
     /// </summary>
-    public static AgiSettings Unmarried(int numberOfChildren = 0, bool includeInTax = true) =>
-        new(SpouseStatus.Unmarried, numberOfChildren, includeInTax);
+    public static AgiSettings Unmarried(int numberOfChildren = 0) =>
+        new(SpouseStatus.Unmarried, numberOfChildren);
 
     /// <summary>
     /// Creates AGI settings for a married employee with a working spouse.
     /// </summary>
-    public static AgiSettings MarriedSpouseWorking(int numberOfChildren = 0, bool includeInTax = true) =>
-        new(SpouseStatus.SpouseWorking, numberOfChildren, includeInTax);
+    public static AgiSettings MarriedSpouseWorking(int numberOfChildren = 0) =>
+        new(SpouseStatus.SpouseWorking, numberOfChildren);
 
     /// <summary>
     /// Creates AGI settings for a married employee with a non-working spouse.
     /// </summary>
-    public static AgiSettings MarriedSpouseNotWorking(int numberOfChildren = 0, bool includeInTax = true) =>
-        new(SpouseStatus.SpouseNotWorking, numberOfChildren, includeInTax);
+    public static AgiSettings MarriedSpouseNotWorking(int numberOfChildren = 0) =>
+        new(SpouseStatus.SpouseNotWorking, numberOfChildren);
 }

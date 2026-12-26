@@ -47,6 +47,24 @@ public sealed class ServiceCollectionExtensionsTests
     }
 
     [Test]
+    [Arguments(ServiceLifetime.Singleton, ServiceLifetime.Singleton, ServiceLifetime.Singleton)]
+    [Arguments(ServiceLifetime.Scoped, ServiceLifetime.Singleton, ServiceLifetime.Scoped)]
+    [Arguments(ServiceLifetime.Scoped, ServiceLifetime.Transient, ServiceLifetime.Transient)]
+    public async Task AddSalaryCalculator_Should_LiveNoLongerThanItsProviders(ServiceLifetime years, ServiceLifetime constants, ServiceLifetime expected)
+    {
+        var services = new ServiceCollection();
+        services.AddSalaryCalculator(config => config
+            .WithCustomYearProvider(_ => YearParameterProvider.Embedded, years)
+            .WithCustomConstantsProvider(_ => CalculationConstantsProvider.Embedded, constants));
+
+        var lifetimes = services
+            .Where(service => service.ServiceType == typeof(ISalaryCalculator) || service.ServiceType == typeof(ISalaryCalculatorMetadata))
+            .Select(service => service.Lifetime);
+
+        await Assert.That(lifetimes).IsEquivalentTo([expected, expected]);
+    }
+
+    [Test]
     public async Task AddSalaryCalculator_Should_ThrowInvalidOperationException_When_ConfigActionProvided_But_NoProvidersRegistered()
     {
         // Arrange

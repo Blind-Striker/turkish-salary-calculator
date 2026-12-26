@@ -53,6 +53,7 @@ public sealed class AngularParityTests
         var comparison = ParityComparison.Compare(
             scenario.TestId,
             scenario.Description,
+            scenario.Input,
             angularResponse.Output!,
             dotNetResult.Value);
 

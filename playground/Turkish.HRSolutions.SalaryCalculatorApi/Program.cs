@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Diagnostics;
 using Scalar.AspNetCore;
 using Turkish.HRSolutions.SalaryCalculator.Application.Services;
+using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Enums;
 using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Identifiers;
 using Turkish.HRSolutions.SalaryCalculator.Infrastructure.DependencyInjection;
 using Turkish.HRSolutions.SalaryCalculatorApi;
@@ -121,19 +122,20 @@ v1.MapGet("/meta/capabilities", (
     ISalaryCalculatorMetadata metadata,
     int year,
     int? employeeTypeId = null,
-    bool? isPensioner = null) =>
+    bool? isPensioner = null,
+    string? mode = null) =>
 {
     var employeeType = employeeTypeId.HasValue
         ? EmployeeTypeId.FromId(employeeTypeId.Value)
         : (EmployeeTypeId?)null;
 
-    var result = metadata.GetCapabilities(year, employeeType, isPensioner ?? false);
+    var result = metadata.GetCapabilities(year, employeeType, isPensioner ?? false, CalculationRequestMapper.ParseMode(mode) ?? CalculationMode.GrossToNet);
     return result.ToCapabilitiesHttpResult();
 })
 .WithName("GetCapabilities")
 .WithTags("Metadata")
 .WithSummary("Get available capabilities")
-.WithDescription("Returns which features are enabled/disabled for a given year, employee type, and pensioner status. Use this to dynamically configure UI controls.");
+.WithDescription("Returns which features are enabled/disabled for a given year, employee type, pensioner status and calculation mode. Use this to dynamically configure UI controls.");
 
 // ─────────────────────────────────────────────────────────────────────────────────
 // Calculation Endpoints

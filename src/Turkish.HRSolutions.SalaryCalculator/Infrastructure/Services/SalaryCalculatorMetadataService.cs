@@ -56,7 +56,8 @@ internal sealed class SalaryCalculatorMetadataService(IYearParameterProvider yea
     }
 
     /// <inheritdoc />
-    public Result<CapabilityInfo> GetCapabilities(int year, EmployeeTypeId? employeeType = null, bool isPensioner = false)
+    public Result<CapabilityInfo> GetCapabilities(int year, EmployeeTypeId? employeeType = null, bool isPensioner = false,
+        CalculationMode mode = CalculationMode.GrossToNet)
     {
         if (yearProvider.GetParameter(year) is not { } yearParameter)
         {
@@ -71,14 +72,14 @@ internal sealed class SalaryCalculatorMetadataService(IYearParameterProvider yea
                 ErrorCode.InvalidEmployeeType, string.Create(CultureInfo.InvariantCulture, $"Employee type {typeId.Value} is not defined."));
         }
 
-        // The mode decides only whether AGI may count in the net salary, which this question does not ask about.
-        return Result<CapabilityInfo>.Success(CapabilityPolicy.Resolve(typeConstant, yearParameter, isPensioner, CalculationMode.GrossToNet));
+        return Result<CapabilityInfo>.Success(CapabilityPolicy.Resolve(typeConstant, yearParameter, isPensioner, mode));
     }
 
     /// <inheritdoc />
-    public bool IsCapabilityAvailable(Capability capability, int year, EmployeeTypeId? employeeType = null, bool isPensioner = false)
+    public bool IsCapabilityAvailable(Capability capability, int year, EmployeeTypeId? employeeType = null, bool isPensioner = false,
+        CalculationMode mode = CalculationMode.GrossToNet)
     {
-        var result = GetCapabilities(year, employeeType, isPensioner);
+        var result = GetCapabilities(year, employeeType, isPensioner, mode);
         return result.IsSuccess && result.Value.IsAvailable(capability);
     }
 }

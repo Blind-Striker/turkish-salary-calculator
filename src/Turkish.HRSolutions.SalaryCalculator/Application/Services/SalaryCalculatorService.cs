@@ -54,7 +54,7 @@ internal sealed class SalaryCalculatorService(IYearParameterProvider yearProvide
             DisabilityDegree = disability.Degree,
             IsPensioner = request.IsPensioner,
             ApplyMinWageTaxExemption = request.ApplyMinWageExemption,
-            ApplyEmployerDiscount5746 = request.Apply5746Discount,
+            DiscountSector = request.EmployerDiscount,
             IsAgiCalculationEnabled = request.Agi is not null,
             IsAgiIncludedInNet = request.IsAgiIncludedInNet,
         };

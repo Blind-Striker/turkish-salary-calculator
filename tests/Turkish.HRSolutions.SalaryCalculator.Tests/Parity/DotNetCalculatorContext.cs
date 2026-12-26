@@ -29,7 +29,7 @@ public sealed class DotNetCalculatorContext : IAsyncInitializer, IAsyncDisposabl
     public Task InitializeAsync()
     {
         var services = new ServiceCollection();
-        services.AddSalaryCalculator();
+        services.AddSalaryCalculator(static config => config.UseEmbeddedResources().WithCustomConstantsProvider(static _ => new AngularConstantsProvider()));
 
         _serviceProvider = services.BuildServiceProvider();
         Calculator = _serviceProvider.GetRequiredService<ISalaryCalculator>();

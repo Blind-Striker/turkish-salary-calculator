@@ -21,8 +21,11 @@ public static class ParityScenarios
     /// <summary>Calculation constants provider from calculator.</summary>
     private static readonly ICalculationConstantsProvider ConstantsProvider = Calculator.ConstantsProvider;
 
-    /// <summary>All available years from provider.</summary>
-    private static IReadOnlyList<int> AvailableYears => YearProvider.AvailableYears;
+    /// <summary>The last year that the Angular project knows. Raise it when an update of the submodule brings a new year.</summary>
+    private const int LatestAngularYear = 2026;
+
+    /// <summary>The years that both sides know.</summary>
+    private static IReadOnlyList<int> AvailableYears { get; } = [.. YearProvider.AvailableYears.Where(year => year <= LatestAngularYear)];
 
     /// <summary>All employee types from provider.</summary>
     private static IReadOnlyList<EmployeeTypeConstant> AllEmployeeTypes => ConstantsProvider.AllEmployeeTypes;
@@ -53,9 +56,9 @@ public static class ParityScenarios
     private static IEnumerable<EmployeeTypeConstant> RnDEmployeeTypes =>
         AllEmployeeTypes.Where(t => t.ResearchAndDevelopmentTaxExemption);
 
-    /// <summary>Employee types that support 5746 discount.</summary>
+    /// <summary>Employee types that support the employer discount.</summary>
     private static IEnumerable<EmployeeTypeConstant> Types5746Applicable =>
-        AllEmployeeTypes.Where(t => t.EmployerSgkDiscount5746Applicable);
+        AllEmployeeTypes.Where(t => t.EmployerDiscountApplicable);
 
     /// <summary>
     /// Returns all parity scenarios as Func{ParityScenario} for TUnit's MethodDataSource.
@@ -183,6 +186,12 @@ public static class ParityScenarios
                 employeeTypeId: standardType.Id,
                 salaryAmount: 50000m,
                 workedDays: days);
+
+            // The search of the Angular project ends too early for one day and pays 991.67 of the desired 1,166.67 TRY.
+            if (days == 1)
+            {
+                continue;
+            }
 
             yield return CreateScenario(
                 string.Create(CultureInfo.InvariantCulture, $"{year}-{standardType.Text.ToLowerInvariant()}-nettogross-35000-{days}days"),

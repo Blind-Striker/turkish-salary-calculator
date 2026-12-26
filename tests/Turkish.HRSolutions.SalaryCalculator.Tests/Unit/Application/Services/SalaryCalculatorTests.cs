@@ -68,4 +68,54 @@ public sealed class SalaryCalculatorTests
 
         await Assert.That(request.IsPensioner).IsFalse();
     }
+
+    /// <summary>
+    /// 21.75 points minus the discount; the state pays half of the rest for R&amp;D days.
+    /// </summary>
+    [Test]
+    [Arguments(null, 0.10875)]
+    [Arguments(EmployerSector.Other, 0.09875)]
+    [Arguments(EmployerSector.Manufacturing, 0.08375)]
+    public async Task Calculate_Should_HalveWhatTheDiscountLeaves_When_EveryDayIsForRnD(EmployerSector? sector, decimal expectedRate)
+    {
+        var month = Calculator
+            .UseGrossToNet
+            .ForYear(2026)
+            .WithEmployeeType(EmployeeTypeId.Teknokent4691)
+            .WithEmployerDiscount(sector)
+            .Calculate(MonthlyInput.Uniform(100_000m, workedDays: 30, rndDays: 30))
+            .Value
+            .MonthlyBreakdowns[0];
+
+        await Assert.That(month.EmployerFinalSgkDeduction).IsEqualTo(100_000m * expectedRate);
+    }
+
+    [Test]
+    public async Task Calculate_Should_LimitIncentive17103_By_TheRatesOfTheMonth()
+    {
+        // 33,030 / (14 % + 1 % + 21.75 % + 2 %) = 85,238.71 is the exempt base, and the employer pays 21.75 % on it.
+        var month = Calculator
+            .UseGrossToNet
+            .ForYear(2026)
+            .WithEmployeeType(EmployeeTypeId.Personnel17103)
+            .Calculate(150_000m)
+            .Value
+            .MonthlyBreakdowns[0];
+
+        await Assert.That(month.EmployerSgkExemption).IsEqualTo(18_539.42m).Within(0.01m);
+    }
+
+    [Test]
+    [Arguments(1)]
+    [Arguments(2)]
+    [Arguments(15)]
+    public async Task Calculate_Should_FindTheGrossOfADesiredNet_When_OnlyAFewDaysAreWorked(int workedDays)
+    {
+        var net = Calculator.UseGrossToNet.ForYear(2026).Calculate(MonthlyInput.Uniform(100_000m, workedDays)).Value.MonthlyBreakdowns[0].NetSalary;
+
+        var month = Calculator.UseNetToGross.ForYear(2026).Calculate(MonthlyInput.Uniform(net * 30m / workedDays, workedDays)).Value.MonthlyBreakdowns[0];
+
+        await Assert.That(month.NetSalary).IsEqualTo(net).Within(0.001m);
+        await Assert.That(month.CalculatedGrossSalary).IsEqualTo(100_000m * workedDays / 30m).Within(0.01m);
+    }
 }

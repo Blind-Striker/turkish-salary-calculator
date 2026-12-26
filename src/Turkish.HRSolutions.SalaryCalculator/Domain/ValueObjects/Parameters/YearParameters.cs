@@ -1,6 +1,5 @@
 using System.Collections.Immutable;
 using System.Globalization;
-using System.Text.Json;
 using System.Text.Json.Serialization;
 
 namespace Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Parameters;
@@ -21,15 +20,10 @@ internal sealed record YearParameters([property: JsonPropertyName("yearParameter
             var suffix = string.Create(CultureInfo.InvariantCulture, $" of {year.Year}");
 
             ParameterList.Check(year.MinGrossWages, "minGrossWages" + suffix, static wage => wage.StartMonth);
-            ParameterList.CheckNotEmpty(year.MinGrossWages, "minGrossWages" + suffix);
+            ParameterList.CheckPeriods(year.MinGrossWages, "minGrossWages" + suffix, static wage => wage.StartMonth);
             ParameterList.Check(year.TaxSlices, "taxSlices" + suffix, static slice => slice.Ceil);
             ParameterList.CheckNotEmpty(year.TaxSlices, "taxSlices" + suffix);
             ParameterList.Check(year.DisabledMonthlyIncomeTaxDiscountBases, "disabledMonthlyIncomeTaxDiscountBases" + suffix, static deduction => deduction.Degree);
-
-            if (!year.MinGrossWages.SequenceEqual(year.MinGrossWages.OrderByDescending(static wage => wage.StartMonth)))
-            {
-                throw new JsonException($"The list 'minGrossWages{suffix}' must start with the latest period.");
-            }
         }
     }
 }

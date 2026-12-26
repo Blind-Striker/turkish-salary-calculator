@@ -75,17 +75,17 @@ public sealed class TotalToGrossBuilderTests
     }
 
     [Test]
-    public async Task With5746Discount_Should_SetApply5746Discount()
+    public async Task WithEmployerDiscount_Should_SetTheSector()
     {
         var calculator = CreateCalculator();
 
         var request = calculator.UseTotalToGross
             .ForYear(2024)
             .WithEmployeeType(EmployeeTypeId.Teknokent4691)
-            .With5746Discount()
+            .WithEmployerDiscount(EmployerSector.Manufacturing)
             .Build(MonthlyInput.Uniform(80_000m));
 
-        await Assert.That(request.Apply5746Discount).IsTrue();
+        await Assert.That(request.EmployerDiscount).IsEqualTo(EmployerSector.Manufacturing);
     }
 
     [Test]
@@ -188,5 +188,20 @@ public sealed class TotalToGrossBuilderTests
             .Build(MonthlyInput.Uniform(80_000m));
 
         await Assert.That(request.ApplyMinWageExemption).IsTrue();
+    }
+
+    [Test]
+    [Arguments(1)]
+    [Arguments(5)]
+    [Arguments(10)]
+    public async Task Calculate_Should_FindTheGrossSalary_When_OnlyAFewDaysAreWorked(int workedDays)
+    {
+        var calculator = CreateCalculator();
+        var cost = calculator.UseGrossToNet.ForYear(2026).Calculate(MonthlyInput.Uniform(60_000m, workedDays)).Value.MonthlyBreakdowns[0].EmployerTotalCost;
+
+        var result = calculator.UseTotalToGross.ForYear(2026).Calculate(MonthlyInput.Uniform(cost, workedDays));
+
+        await Assert.That(result.IsSuccess).IsTrue();
+        await Assert.That(result.Value.MonthlyBreakdowns[0].CalculatedGrossSalary).IsEqualTo(60_000m * workedDays / 30m).Within(0.01m);
     }
 }

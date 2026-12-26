@@ -20,7 +20,7 @@ public readonly record struct EmployeeTypeId : IEquatable<EmployeeTypeId>
     // Known Values (Compile-Time Friendly)
     // ═══════════════════════════════════════════════════════════════
 
-    /// <summary>Standard employee - all taxes apply, basic 5% SGK discount available.</summary>
+    /// <summary>Standard employee - all premiums and taxes apply; the employer discount is available.</summary>
     public static EmployeeTypeId Standard => new(1);
 
     /// <summary>Teknokent (Law 4691) - R&amp;D tax exemption, additional 50% SGK discount.</summary>

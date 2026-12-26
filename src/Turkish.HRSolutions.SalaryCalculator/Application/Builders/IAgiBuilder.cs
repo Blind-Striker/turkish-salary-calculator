@@ -20,7 +20,4 @@ public interface IAgiBuilder
 
     /// <summary>Number of children for AGI calculation.</summary>
     public IAgiBuilder WithChildren(int count);
-
-    /// <summary>Include AGI in tax calculations.</summary>
-    public IAgiBuilder IncludeInTax(bool include = true);
 }

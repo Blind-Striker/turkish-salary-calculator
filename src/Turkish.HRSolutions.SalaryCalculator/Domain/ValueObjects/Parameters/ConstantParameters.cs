@@ -21,6 +21,8 @@ internal sealed record ConstantParameters(
     /// <inheritdoc />
     void IJsonOnDeserialized.OnDeserialized()
     {
+        ParameterList.Check(CalculationConstants.Employer, "employer", static period => period.FirstMonth);
+        ParameterList.CheckPeriods(CalculationConstants.Employer, "employer", static period => period.FirstMonth);
         ParameterList.Check(EmployeeEducationConstants, "EMPLOYEE_EDUCATION_TYPES", static type => type.Id);
         ParameterList.Check(DisabilityConstants, "DISABILITY_OPTIONS", static disability => disability.Degree);
         ParameterList.Check(EmployeeTypeConstants, "EMPLOYEE_TYPES", static type => type.Id);

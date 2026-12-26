@@ -1,5 +1,6 @@
 using Turkish.HRSolutions.SalaryCalculator.Common.Exceptions;
 using Turkish.HRSolutions.SalaryCalculator.Common.Results;
+using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Enums;
 using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Identifiers;
 using Turkish.HRSolutions.SalaryCalculator.Infrastructure.Providers;
 
@@ -18,14 +19,19 @@ public sealed class CalculationConstantsProviderTests
                                            "unemploymentInsuranceRate": 0.01,
                                            "pensionerUnemploymentInsuranceRate": 0
                                          },
-                                         "employer": {
-                                           "SGKDeductionRate": 0.205,
-                                           "SGDPDeductionRate": 0.245,
-                                           "employerDiscount5746": 0.05,
-                                           "unemploymentInsuranceRate": 0.02,
-                                           "pensionerUnemploymentInsuranceRate": 0,
-                                           "SGK5746AdditionalDiscount": 0.5
-                                         }
+                                         "employer": [
+                                           {
+                                             "startYear": 2016,
+                                             "startMonth": 1,
+                                             "SGKDeductionRate": 0.205,
+                                             "SGDPDeductionRate": 0.245,
+                                             "manufacturingDiscount": 0.05,
+                                             "otherSectorsDiscount": 0.05,
+                                             "unemploymentInsuranceRate": 0.02,
+                                             "pensionerUnemploymentInsuranceRate": 0,
+                                             "SGK5746AdditionalDiscount": 0.5
+                                           }
+                                         ]
                                        },
                                        "EMPLOYEE_EDUCATION_TYPES": [],
                                        "DISABILITY_OPTIONS": [],
@@ -50,13 +56,44 @@ public sealed class CalculationConstantsProviderTests
     }
 
     [Test]
+    [Arguments(2016, 1, 0.205, 0.245, 0.05, 0.05)]
+    [Arguments(2024, 8, 0.205, 0.245, 0.05, 0.05)]
+    [Arguments(2024, 9, 0.2075, 0.2475, 0.05, 0.05)]
+    [Arguments(2025, 1, 0.2075, 0.2475, 0.05, 0.05)]
+    [Arguments(2025, 2, 0.2075, 0.2475, 0.05, 0.04)]
+    [Arguments(2025, 12, 0.2075, 0.2475, 0.05, 0.04)]
+    [Arguments(2026, 1, 0.2175, 0.2475, 0.05, 0.02)]
+    [Arguments(2026, 12, 0.2175, 0.2475, 0.05, 0.02)]
+    public async Task Embedded_Should_Have_The_Employer_Rates_Of_The_Law(int year, int month, decimal sgk, decimal sgdp, decimal manufacturing, decimal other)
+    {
+        // Law 5510, articles 30 and 81, as changed by laws 7524, 7538 and 7566; SGK Circular 2026/1.
+        var employer = CalculationConstantsProvider.Embedded.Constants.FindEmployer(year, month)!;
+
+        await Assert.That(employer.SgkDeductionRate).IsEqualTo(sgk);
+        await Assert.That(employer.SgdpDeductionRate).IsEqualTo(sgdp);
+        await Assert.That(employer.Discount(EmployerSector.Manufacturing)).IsEqualTo(manufacturing);
+        await Assert.That(employer.Discount(EmployerSector.Other)).IsEqualTo(other);
+    }
+
+    [Test]
+    public async Task FromFile_Should_RefuseEmployerPeriods_When_TheLatestIsNotFirst()
+    {
+        const string later = """{ "startYear": 2027, "startMonth": 1, "SGKDeductionRate": 0.3, "SGDPDeductionRate": 0.3, "manufacturingDiscount": 0, "otherSectorsDiscount": 0, "unemploymentInsuranceRate": 0.02, "pensionerUnemploymentInsuranceRate": 0, "SGK5746AdditionalDiscount": 0.5 }""";
+        using var file = await TemporaryFile.CreateAsync(ValidJson.Replace("0.5\n", "0.5\n }, " + later[..^1] + "\n", StringComparison.Ordinal));
+
+        var error = await Assert.That(CalculationConstantsProvider.FromFile(file.Path).LoadErrors).HasSingleItem();
+
+        await Assert.That(error.Message).Contains("latest period");
+    }
+
+    [Test]
     public async Task FromFile_Should_ReadTheFile_When_ItIsValid()
     {
         using var file = await TemporaryFile.CreateAsync(ValidJson);
         var provider = CalculationConstantsProvider.FromFile(file.Path);
 
         await Assert.That(provider.LoadErrors).IsEmpty();
-        await Assert.That(provider.Constants.Employer.SgkDeductionRate).IsEqualTo(0.205m);
+        await Assert.That(provider.Constants.Employer[0].SgkDeductionRate).IsEqualTo(0.205m);
     }
 
     [Test]

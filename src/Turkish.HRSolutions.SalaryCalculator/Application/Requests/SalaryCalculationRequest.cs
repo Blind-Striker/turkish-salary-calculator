@@ -21,9 +21,10 @@ namespace Turkish.HRSolutions.SalaryCalculator.Application.Requests;
 ///     .Build();
 ///
 /// // Net to Gross with AGI included
-/// var request = SalaryCalculationRequest.For(2024)
+/// var request = SalaryCalculationRequest.For(2021)
 ///     .WithMode(CalculationMode.NetToGross)
-///     .WithMonths(MonthlyInput.Uniform(35000m))
+///     .WithMonths(MonthlyInput.Uniform(5000m))
+///     .WithAgi(AgiSettings.MarriedSpouseNotWorking(numberOfChildren: 2))
 ///     .WithAgiIncludedInNet()
 ///     .Build();
 /// </code>
@@ -40,7 +41,10 @@ namespace Turkish.HRSolutions.SalaryCalculator.Application.Requests;
 /// <param name="Disability">Disability degree for tax deduction.</param>
 /// <param name="IsPensioner">If true, the employee is retired and re-employed (different SSK rates).</param>
 /// <param name="ApplyMinWageExemption">Apply minimum wage income tax exemption (2022+).</param>
-/// <param name="Apply5746Discount">Apply 5746 additional 50% SGK discount.</param>
+/// <param name="EmployerDiscount">
+/// The sector of the workplace when the employer uses the discount on the SGK premium (Law 5510, article 81), or null without it.
+/// The points follow from the sector and the month.
+/// </param>
 /// <param name="Agi">AGI settings for years before 2022.</param>
 /// <param name="RnD">R&amp;D settings for 5746 employee types.</param>
 /// <param name="IsAgiIncludedInNet">
@@ -55,7 +59,7 @@ public sealed record SalaryCalculationRequest(
     DisabilityDegreeId Disability = default,
     bool IsPensioner = false,
     bool ApplyMinWageExemption = true,
-    bool Apply5746Discount = false,
+    EmployerSector? EmployerDiscount = null,
     AgiSettings? Agi = null,
     RnDSettings? RnD = null,
     bool IsAgiIncludedInNet = false)

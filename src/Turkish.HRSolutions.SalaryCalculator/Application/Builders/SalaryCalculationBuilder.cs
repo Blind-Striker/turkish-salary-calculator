@@ -23,7 +23,7 @@ public abstract class SalaryCalculationBuilder<TBuilder>
     private DisabilityDegreeId _disability = DisabilityDegreeId.None;
     private bool _isPensioner;
     private bool _applyMinWageExemption = true;
-    private bool _apply5746Discount;
+    private EmployerSector? _employerDiscount;
     private AgiSettings? _agi;
     private RnDSettings? _rnd;
 
@@ -77,11 +77,14 @@ public abstract class SalaryCalculationBuilder<TBuilder>
         return This;
     }
 
-    /// <summary>Sets whether the employer gets the SGK premium discount. It has no effect for pensioners and for some employee types. Default: no.</summary>
-    /// <param name="apply">Whether the discount applies.</param>
-    public TBuilder With5746Discount(bool apply = true)
+    /// <summary>
+    /// Applies the employer discount on the SGK premium (Law 5510, article 81): 5, 4 or 2 points, as the sector and the month say.
+    /// It has no effect for pensioners and for some employee types. Default: no discount.
+    /// </summary>
+    /// <param name="sector">The sector of the workplace, or null for no discount.</param>
+    public TBuilder WithEmployerDiscount(EmployerSector? sector)
     {
-        _apply5746Discount = apply;
+        _employerDiscount = sector;
         return This;
     }
 
@@ -119,7 +122,7 @@ public abstract class SalaryCalculationBuilder<TBuilder>
         _disability,
         _isPensioner,
         _applyMinWageExemption,
-        _apply5746Discount,
+        _employerDiscount,
         _agi,
         _rnd,
         IsAgiIncludedInNet);

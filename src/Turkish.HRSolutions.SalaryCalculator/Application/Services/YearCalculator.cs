@@ -24,19 +24,20 @@ internal static class YearCalculator
         for (var i = 0; i < months.Length; i++)
         {
             var month = inputs[i].Month.Number;
-            if (parameters.Year.FindMinGrossWage(month) is not { } minGrossWage)
+            if (parameters.Year.FindMinGrossWage(month) is not { } minGrossWage
+                || parameters.Constants.FindEmployer(parameters.Year.Year, month) is not { } employer)
             {
                 return Result<YearlySalarySnapshot>.Failure(
                     ErrorCode.CalculationFailed,
-                    string.Create(CultureInfo.InvariantCulture, $"Month number '{month}' is not valid for year '{parameters.Year.Year}'"));
+                    string.Create(CultureInfo.InvariantCulture, $"The parameters have no minimum wage or no employer rates for month {month} of {parameters.Year.Year}."));
             }
 
             var input = new MonthlySalary(inputs[i].Salary, inputs[i].WorkedDays, inputs[i].RnDDays);
             EmployeeFigures employee = default;
-            EmployerFigures employer = default;
+            EmployerFigures employerFigures = default;
 
             if (input is { Amount: > 0, WorkedDays: > 0 }
-                && !new MonthCalculator(parameters, input, minGrossWage, totals).TryCalculate(mode, out employee, out employer))
+                && !new MonthCalculator(parameters, input, minGrossWage, employer, totals).TryCalculate(mode, out employee, out employerFigures))
             {
                 return Result<YearlySalarySnapshot>.Failure(ErrorCode.CalculationFailed, "Calculation failed.");
             }
@@ -45,24 +46,22 @@ internal static class YearCalculator
                 totals.Salary + employee.GrossSalary,
                 totals.IncomeTaxBase + employee.IncomeTaxBase,
                 totals.MinWageIncomeTaxBase + CalcMinWageIncomeTaxBase(parameters, minGrossWage, employee.FullMonthGrossSalary));
-            months[i] = SnapshotComposer.ComposeMonth(MonthsOfYear.AllMonths[i], input, employee, employer, totals, parameters.Year.TaxSlices);
+            months[i] = SnapshotComposer.ComposeMonth(inputs[i].Month, input, employee, employerFigures, totals, parameters.Year.TaxSlices);
         }
 
         return Result<YearlySalarySnapshot>.Success(SnapshotComposer.ComposeYear(parameters.Year.Year, months, parameters.Constants.MonthDayCount));
     }
 
     /// <summary>
-    /// The tax base of a full month at the minimum wage. A month without work has no salary, but its disability deduction
-    /// still counts, as in the Angular project.
+    /// The tax base of a full month at the minimum wage, as the exemption sees it. A month without salary adds nothing.
     /// </summary>
     private static decimal CalcMinWageIncomeTaxBase(in EmployeeYearlyParameters parameters, MinGrossWage minGrossWage, decimal grossSalary)
         => CalcTaxBaseOfGivenGrossSalary(
-            parameters.Year,
             minGrossWage,
             parameters.StandardEmployeeType,
             parameters.Constants,
             Math.Min(minGrossWage.Amount, grossSalary),
             parameters.Constants.MonthDayCount,
-            parameters.DisabilityDegree,
-            parameters.IsPensioner);
+            disabledIncomeTaxBase: 0m,
+            isPensioner: false);
 }

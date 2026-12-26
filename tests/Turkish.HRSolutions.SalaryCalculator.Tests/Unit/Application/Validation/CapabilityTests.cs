@@ -33,7 +33,7 @@ public sealed class CapabilityTests
         await Assert.That(Capability.All.HasFlag(Capability.EducationType)).IsTrue();
         await Assert.That(Capability.All.HasFlag(Capability.MinWageExemption)).IsTrue();
         await Assert.That(Capability.All.HasFlag(Capability.AgiCalculation)).IsTrue();
-        await Assert.That(Capability.All.HasFlag(Capability.Discount5746)).IsTrue();
+        await Assert.That(Capability.All.HasFlag(Capability.EmployerDiscount)).IsTrue();
         await Assert.That(Capability.All.HasFlag(Capability.RnDDaysInput)).IsTrue();
         await Assert.That(Capability.All.HasFlag(Capability.AgiIncludedInNet)).IsTrue();
     }
@@ -59,7 +59,7 @@ public sealed class CapabilityTests
     [Test]
     public async Task CapabilityInfo_DisabledCapabilities_Should_ReturnSetFlags()
     {
-        const Capability disabled = Capability.AgiSelection | Capability.Discount5746;
+        const Capability disabled = Capability.AgiSelection | Capability.EmployerDiscount;
         var info = new CapabilityInfo(disabled);
 
         await Assert.That(info.DisabledCapabilities).IsEqualTo(disabled);

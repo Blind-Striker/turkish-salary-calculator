@@ -15,7 +15,7 @@ public sealed class SalaryCalculationRequestTests
     {
         // Arrange
         var months = MonthlyInput.Uniform(50_000m);
-        var agi = new AgiSettings(SpouseStatus.SpouseNotWorking, 2, false);
+        var agi = new AgiSettings(SpouseStatus.SpouseNotWorking, 2);
         var rnd = new RnDSettings(EducationTypeId.Doctorate);
 
         // Act
@@ -27,7 +27,7 @@ public sealed class SalaryCalculationRequestTests
             DisabilityDegreeId.First,
             IsPensioner: true,
             ApplyMinWageExemption: false,
-            Apply5746Discount: true,
+            EmployerDiscount: EmployerSector.Manufacturing,
             agi,
             rnd,
             IsAgiIncludedInNet: true);
@@ -40,7 +40,7 @@ public sealed class SalaryCalculationRequestTests
         await Assert.That(request.Disability).IsEqualTo(DisabilityDegreeId.First);
         await Assert.That(request.IsPensioner).IsTrue();
         await Assert.That(request.ApplyMinWageExemption).IsFalse();
-        await Assert.That(request.Apply5746Discount).IsTrue();
+        await Assert.That(request.EmployerDiscount).IsEqualTo(EmployerSector.Manufacturing);
         await Assert.That(request.Agi).IsEqualTo(agi);
         await Assert.That(request.RnD).IsEqualTo(rnd);
         await Assert.That(request.IsAgiIncludedInNet).IsTrue();
@@ -96,7 +96,7 @@ public sealed class SalaryCalculationRequestTests
 
         // Assert
         await Assert.That(request.IsPensioner).IsFalse();
-        await Assert.That(request.Apply5746Discount).IsFalse();
+        await Assert.That(request.EmployerDiscount).IsNull();
         await Assert.That(request.IsAgiIncludedInNet).IsFalse();
     }
 
@@ -261,29 +261,29 @@ public sealed class SalaryCalculationRequestTests
     }
 
     [Test]
-    public async Task With5746Discount_Should_SetApply5746Discount()
+    public async Task WithEmployerDiscount_Should_SetTheSector()
     {
         // Arrange & Act
         var request = SalaryCalculationRequest.For(2025)
             .WithMonths(MonthlyInput.Uniform(50_000m))
-            .With5746Discount()
+            .WithEmployerDiscount(EmployerSector.Manufacturing)
             .Build();
 
         // Assert
-        await Assert.That(request.Apply5746Discount).IsTrue();
+        await Assert.That(request.EmployerDiscount).IsEqualTo(EmployerSector.Manufacturing);
     }
 
     [Test]
-    public async Task With5746Discount_Should_SetApply5746DiscountFalse_When_Specified()
+    public async Task WithEmployerDiscount_Should_LeaveOutTheDiscount_When_SectorIsNull()
     {
         // Arrange & Act
         var request = SalaryCalculationRequest.For(2025)
             .WithMonths(MonthlyInput.Uniform(50_000m))
-            .With5746Discount(false)
+            .WithEmployerDiscount(null)
             .Build();
 
         // Assert
-        await Assert.That(request.Apply5746Discount).IsFalse();
+        await Assert.That(request.EmployerDiscount).IsNull();
     }
 
     // ═══════════════════════════════════════════════════════════════
@@ -294,7 +294,7 @@ public sealed class SalaryCalculationRequestTests
     public async Task WithAgi_Should_SetAgiSettings()
     {
         // Arrange
-        var agi = new AgiSettings(SpouseStatus.SpouseNotWorking, 3, true);
+        var agi = new AgiSettings(SpouseStatus.SpouseNotWorking, 3);
 
         // Act
         var request = SalaryCalculationRequest.For(2021) // Pre-2022 year
@@ -307,7 +307,6 @@ public sealed class SalaryCalculationRequestTests
         await Assert.That(request.Agi).IsNotNull();
         await Assert.That(request.Agi!.SpouseStatus).IsEqualTo(SpouseStatus.SpouseNotWorking);
         await Assert.That(request.Agi.NumberOfChildren).IsEqualTo(3);
-        await Assert.That(request.Agi.IncludeInTax).IsTrue();
     }
 
     // ═══════════════════════════════════════════════════════════════
@@ -373,7 +372,7 @@ public sealed class SalaryCalculationRequestTests
     public async Task Builder_Should_SupportFullFluentChain()
     {
         // Arrange
-        var agi = new AgiSettings(SpouseStatus.SpouseWorking, 1, false);
+        var agi = new AgiSettings(SpouseStatus.SpouseWorking, 1);
         var rnd = new RnDSettings(EducationTypeId.MastersOrFundamentalSciences);
 
         // Act
@@ -384,7 +383,7 @@ public sealed class SalaryCalculationRequestTests
             .WithDisability(DisabilityDegreeId.Third)
             .AsPensioner()
             .WithMinWageExemption(false)
-            .With5746Discount()
+            .WithEmployerDiscount(EmployerSector.Manufacturing)
             .WithAgi(agi)
             .WithRnD(rnd)
             .WithAgiIncludedInNet()
@@ -398,7 +397,7 @@ public sealed class SalaryCalculationRequestTests
         await Assert.That(request.Disability).IsEqualTo(DisabilityDegreeId.Third);
         await Assert.That(request.IsPensioner).IsTrue();
         await Assert.That(request.ApplyMinWageExemption).IsFalse();
-        await Assert.That(request.Apply5746Discount).IsTrue();
+        await Assert.That(request.EmployerDiscount).IsEqualTo(EmployerSector.Manufacturing);
         await Assert.That(request.Agi).IsEqualTo(agi);
         await Assert.That(request.RnD).IsEqualTo(rnd);
         await Assert.That(request.IsAgiIncludedInNet).IsTrue();

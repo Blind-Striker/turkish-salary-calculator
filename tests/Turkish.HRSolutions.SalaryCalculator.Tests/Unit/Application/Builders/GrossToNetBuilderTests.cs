@@ -88,16 +88,16 @@ public sealed class GrossToNetBuilderTests
     }
 
     [Test]
-    public async Task With5746Discount_Should_SetApply5746Discount()
+    public async Task WithEmployerDiscount_Should_SetTheSector()
     {
         var calculator = CreateCalculator();
 
         var request = calculator.UseGrossToNet
             .ForYear(2024)
-            .With5746Discount()
+            .WithEmployerDiscount(EmployerSector.Manufacturing)
             .Build(MonthlyInput.Uniform(50_000m));
 
-        await Assert.That(request.Apply5746Discount).IsTrue();
+        await Assert.That(request.EmployerDiscount).IsEqualTo(EmployerSector.Manufacturing);
     }
 
     [Test]
