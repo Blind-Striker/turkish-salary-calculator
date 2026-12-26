@@ -95,7 +95,7 @@ List any new dependencies or version changes.
 - [ ] Refusals: an input that must not give an amount
 - [ ] Security implications (parameter files, the build and release workflows)
 - [ ] Tests: a real defect that nothing catches, such as a refusal path, or a new test that protects nothing
-- [ ] Documentation completeness
+- [ ] Documentation, comments and ADRs: which sentence promises more than the code does?
 
 ## 📸 Examples
 
