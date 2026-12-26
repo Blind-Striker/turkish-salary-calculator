@@ -4,7 +4,7 @@ Date: 2026-12-26
 
 The library builds for `netstandard2.0`, `net472`, `net10.0` and `net11.0`: every modern .NET version that Microsoft supports, plus
 .NET Framework 4.7.2. A user of the older targets gets the same public API and the same amounts. On modern .NET the library works as
-native AOT. It uses no reflection: JSON goes through `System.Text.Json` source generation, and the build fails on a call that would
+native AOT. JSON never uses reflection: it goes through `System.Text.Json` source generation, and the build fails on a call that would
 need reflection.
 
 `netstandard2.0` is a compatibility asset, not a supported runtime of its own: a project on another runtime, such as .NET 8, can

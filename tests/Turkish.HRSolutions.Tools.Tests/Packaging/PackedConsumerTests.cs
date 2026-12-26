@@ -1,5 +1,7 @@
 using System.IO.Compression;
+using System.Xml.Linq;
 using Testably.Abstractions;
+using TUnit.Assertions.Enums;
 
 namespace Turkish.HRSolutions.Tools.Tests.Packaging;
 
@@ -30,6 +32,30 @@ public sealed class PackedConsumerTests(PackedConsumerFeed feed)
 
         await Assert.That(run.ExitCode).IsEqualTo(0).Because(run.Output);
         await Assert.That(run.Output.Trim()).IsEqualTo("47,356.62");
+    }
+
+    /// <summary>The program above runs on one target. A dependency that another target misses would fail only when a customer's program starts.</summary>
+    [Test]
+    public async Task Package_Should_Name_The_Dependencies_Of_Every_Target()
+    {
+        const string injection = "Microsoft.Extensions.DependencyInjection.Abstractions";
+        const string json = "System.Text.Json";
+        const string immutable = "System.Collections.Immutable";
+        var nuspec = XDocument.Parse(await feed.ReadPackedAsync(PackedConsumerFeed.PackageId + ".nuspec"));
+
+        var groups = nuspec.Descendants()
+            .Where(static element => element.Name.LocalName == "group")
+            .Select(static group => group.Attribute("targetFramework")?.Value + ": "
+                + string.Join(' ', group.Elements().Select(static dependency => dependency.Attribute("id")?.Value).Order(StringComparer.Ordinal)));
+
+        // NuGet decides the order of the groups.
+        await Assert.That(groups).IsEquivalentTo(
+        [
+            ".NETFramework4.7.2: " + injection + " " + immutable + " " + json,
+            ".NETStandard2.0: " + injection + " " + immutable + " " + json,
+            "net10.0: " + injection,
+            "net11.0: ",
+        ], CollectionOrdering.Any);
     }
 
     [Test]

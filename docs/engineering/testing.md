@@ -289,8 +289,9 @@ amounts: a plain `dotnet test` does not run them, and CI runs the comparison by 
 ### Commands
 
 ```bash
-# Everything but the live comparison, on every framework that runs here (net472 on Windows only). The tests of the tools need Bun and the installed clone detector
-dotnet test
+# Everything but the live comparison, on every framework that runs here (net472 on Windows only). The tests of the tools need
+# Bun, the installed clone detector and the Release build, because the package is packed from it
+dotnet test -c Release
 
 # One class, or one test
 dotnet run --project tests/Turkish.HRSolutions.SalaryCalculator.Tests -f net11.0 -- --treenode-filter "/*/*/RequestValidationTests/*"

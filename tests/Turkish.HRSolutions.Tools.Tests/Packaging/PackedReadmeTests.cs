@@ -1,7 +1,5 @@
-using System.IO.Compression;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
-using Testably.Abstractions;
 using TUnit.Assertions.Enums;
 
 namespace Turkish.HRSolutions.Tools.Tests.Packaging;
@@ -15,15 +13,11 @@ namespace Turkish.HRSolutions.Tools.Tests.Packaging;
 [ClassDataSource<PackedConsumerFeed>(Shared = SharedType.PerTestSession)]
 public sealed partial class PackedReadmeTests(PackedConsumerFeed feed)
 {
-    private static readonly RealFileSystem FileSystem = new();
-
     [Test]
     public async Task Readme_Should_Link_The_Commit_It_Was_Built_From()
     {
-        await using var stream = FileSystem.File.OpenRead(feed.PackagePath);
-        await using var archive = new ZipArchive(stream, ZipArchiveMode.Read);
-        var readme = await ReadEntryAsync(archive, "README.md");
-        var nuspec = XDocument.Parse(await ReadEntryAsync(archive, PackedConsumerFeed.PackageId + ".nuspec"));
+        var readme = await feed.ReadPackedAsync("README.md");
+        var nuspec = XDocument.Parse(await feed.ReadPackedAsync(PackedConsumerFeed.PackageId + ".nuspec"));
         var repository = nuspec.Descendants().Single(static element => element.Name.LocalName == "repository");
         var url = repository.Attribute("url")?.Value ?? string.Empty;
         var commit = repository.Attribute("commit")?.Value ?? string.Empty;
@@ -31,16 +25,7 @@ public sealed partial class PackedReadmeTests(PackedConsumerFeed feed)
         var references = link.Matches(readme).Select(static match => match.Groups["ref"].Value).Distinct(StringComparer.Ordinal);
 
         await Assert.That(commit).Matches(CommitPattern());
-        await Assert.That(readme).DoesNotContain(url + "/blob/master/");
-        await Assert.That(readme).DoesNotContain(url + "/tree/master/");
         await Assert.That(references).IsEquivalentTo([commit], CollectionOrdering.Matching);
-    }
-
-    private static async Task<string> ReadEntryAsync(ZipArchive archive, string name)
-    {
-        var entry = archive.GetEntry(name) ?? throw new InvalidOperationException("The package carries no " + name + ".");
-        using var reader = new StreamReader(await entry.OpenAsync());
-        return await reader.ReadToEndAsync();
     }
 
     [GeneratedRegex("^[0-9a-f]{40}$", RegexOptions.None, Timeout.Infinite)]

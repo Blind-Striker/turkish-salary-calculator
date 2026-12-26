@@ -1,3 +1,4 @@
+using System.IO.Compression;
 using System.Text;
 using System.Xml.Linq;
 using Testably.Abstractions;
@@ -67,6 +68,18 @@ public sealed class PackedConsumerFeed : IAsyncInitializer, IAsyncDisposable
         }
 
         PackagePath = FileSystem.Directory.EnumerateFiles(feed, "*.nupkg").Single();
+    }
+
+    /// <summary>Reads a text file of the package.</summary>
+    /// <param name="name">Its path in the package.</param>
+    /// <returns>The text.</returns>
+    public async Task<string> ReadPackedAsync(string name)
+    {
+        await using var stream = FileSystem.File.OpenRead(PackagePath);
+        await using var archive = new ZipArchive(stream, ZipArchiveMode.Read);
+        var entry = archive.GetEntry(name) ?? throw new InvalidOperationException("The package carries no " + name + ".");
+        using var reader = new StreamReader(await entry.OpenAsync());
+        return await reader.ReadToEndAsync();
     }
 
     /// <summary>Restores and builds a console program that references the package and nothing else, and runs it.</summary>

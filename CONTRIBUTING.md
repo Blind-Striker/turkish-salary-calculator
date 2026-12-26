@@ -25,7 +25,7 @@ the amount you expected, and where it comes from: a law, a communiqué, a circul
 2. **Change one thing.** A pull request that does one thing is reviewed sooner.
 3. **Run the check that applies.**
    - A change to only Markdown files or `LICENSE` needs no local check. `README.md` is the exception: a test compares its
-     examples, so run `dotnet test`.
+     examples, so run `dotnet test -c Release`.
    - Any other change needs the local check: see [Build and test](#build-and-test).
 4. **Open the pull request against `master`.** Fill in the
    [pull request template](.github/PULL_REQUEST_TEMPLATE.md): what changed and why, the linked issue, and

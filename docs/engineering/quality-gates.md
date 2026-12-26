@@ -96,7 +96,7 @@ on the same machine can turn a measurement red without any change to the code. A
 
 A change limited to Markdown, `LICENSE`, and the files under `.github/` other than build inputs
 (workflows, issue and pull request templates) needs no local check; CI still runs. The README is an exception: its
-examples are compared with a test, so it needs `dotnet test`.
+examples are compared with a test, so it needs `dotnet test -c Release`.
 
 A fresh clone or worktree is prepared once before its first local check. `dotnet tool restore` makes the repository's
 local tools, slopwatch among them, available, and the second line installs the clone detector:
