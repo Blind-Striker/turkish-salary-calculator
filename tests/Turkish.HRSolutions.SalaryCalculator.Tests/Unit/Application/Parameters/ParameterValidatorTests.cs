@@ -66,6 +66,9 @@ public sealed class ParameterValidatorTests
     [Arguments(ParameterJson.ConstantsFile, "$.CALCULATION_CONSTANTS.employer[0].otherSectorsDiscount", "-0.01")]
     [Arguments(ParameterJson.ConstantsFile, "$.CALCULATION_CONSTANTS.employer[0].RnDWageCap", "0.4")]
     [Arguments(ParameterJson.ConstantsFile, "$.EMPLOYEE_TYPES[0].id", "2")]
+    [Arguments(ParameterJson.ConstantsFile, "$.EMPLOYEE_TYPES[0].id", "0")]
+    [Arguments(ParameterJson.ConstantsFile, "$.EMPLOYEE_TYPES[0].employerSGKShareTotalExemption", "true")]
+    [Arguments(ParameterJson.ConstantsFile, "$.EMPLOYEE_TYPES[1].employerSGKShareTotalExemption", "true")]
     [Arguments(ParameterJson.ConstantsFile, "$.EMPLOYEE_TYPES[0].minWorkedDays", "31")]
     [Arguments(ParameterJson.ConstantsFile, "$.EMPLOYEE_TYPES[5].firstMonth", "201800")]
     [Arguments(ParameterJson.ConstantsFile, "$.EMPLOYEE_TYPES[5].lastMonth", "201712")]
@@ -81,6 +84,7 @@ public sealed class ParameterValidatorTests
     [Arguments(ParameterJson.ConstantsFile, "$.AGI_OPTIONS[0].id", "2")]
     [Arguments(ParameterJson.ConstantsFile, "$.AGI_OPTIONS[0].type", "\"Unmaried\"")]
     [Arguments(ParameterJson.ConstantsFile, "$.AGI_OPTIONS[0].equality", "\"=\"")]
+    [Arguments(ParameterJson.ConstantsFile, "$.AGI_OPTIONS[0].children", "-1")]
     [Arguments(ParameterJson.ConstantsFile, "$.AGI_OPTIONS[0].rate", "50")]
     public async Task FromJson_Should_Refuse_The_Data_And_Name_The_Place(string file, string path, string value)
     {
@@ -96,9 +100,10 @@ public sealed class ParameterValidatorTests
     [Test]
     [Arguments(ParameterJson.ConstantsFile, "$.CALCULATION_CONSTANTS.employer[4].startYear", "2017", "yearParameters[2016].year: must not be before the first rates in CALCULATION_CONSTANTS.employer, which start in 201701")]
     [Arguments(ParameterJson.ConstantsFile, "$.CALCULATION_CONSTANTS.employer[4].startYear", "2027", "CALCULATION_CONSTANTS.employer[4]: must start before the entry above it")]
-    [Arguments(ParameterJson.ConstantsFile, "$.AGI_OPTIONS[6].equality", "\"Eq\"", "AGI_OPTIONS: must have an entry of the type Working for 10 children")]
+    [Arguments(ParameterJson.ConstantsFile, "$.AGI_OPTIONS[6].equality", "\"Eq\"", "AGI_OPTIONS: must have one entry of the type Working for 10 children, but it is 0")]
     [Arguments(ParameterJson.ConstantsFile, "$.EMPLOYEE_TYPES[0].id", "11", "EMPLOYEE_TYPES: must have an entry with the id 1")]
-    [Arguments(ParameterJson.ConstantsFile, "$.AGI_OPTIONS[0].children", "1", "AGI_OPTIONS: must have an entry of the type Unmarried for 0 children")]
+    [Arguments(ParameterJson.ConstantsFile, "$.AGI_OPTIONS[0].children", "1", "AGI_OPTIONS: must have one entry of the type Unmarried for 0 children, but it is 0")]
+    [Arguments(ParameterJson.ConstantsFile, "$.AGI_OPTIONS[1].equality", "\"Gte\"", "AGI_OPTIONS: must have one entry of the type Working for 1 children, but it is 2")]
     [Arguments(ParameterJson.ConstantsFile, "$.DISABILITY_OPTIONS", """[{ "id": 1, "degree": -1, "text": "-" }, { "id": 2, "degree": 1, "text": "1" }, { "id": 3, "degree": 2, "text": "2" }, { "id": 4, "degree": 3, "text": "3" }, { "id": 5, "degree": 4, "text": "4" }]""", "DISABILITY_OPTIONS[4].degree: must be -1, 1, 2 or 3")]
     [Arguments(ParameterJson.YearsFile, "$.yearParameters[0].disabledMonthlyIncomeTaxDiscountBases", """[{ "degree": 1, "amount": 4 }, { "degree": 2, "amount": 3 }, { "degree": 3, "amount": 2 }, { "degree": 4, "amount": 1 }]""", "yearParameters[2026].disabledMonthlyIncomeTaxDiscountBases[3].degree: must be from 1 to 3")]
     public async Task FromJson_Should_Refuse_What_The_Entries_Do_Not_Cover(string file, string path, string value, string expected)

@@ -1,7 +1,7 @@
 namespace Turkish.HRSolutions.SalaryCalculator.Application.Parameters;
 
 /// <summary>
-/// Finds an entry of a parameter list by its number. The lists are too short for a dictionary: the longest has twelve entries.
+/// Finds an entry of a parameter list by its number. The lists are too short for a dictionary: the longest that ships has twelve entries.
 /// </summary>
 internal static class ParameterLookup
 {

@@ -12,7 +12,7 @@ objects and the embedded data end in the same check, and a calculation reads an 
 - **Keep the interfaces and check what they return.** Less change, but a source could still answer differently at the second
   question, an implementation had thirteen members, and after the first release the interfaces could not change any more.
 - **Default members in the interfaces.** .NET Standard 2.0 cannot have them.
-- **A dictionary for each lookup.** It costs more to build than it saves: the longest list has twelve entries, and a scoped source
+- **A dictionary for each lookup.** It costs more to build than it saves: the longest list that ships has twelve entries, and a scoped source
   builds the object for each web request.
 
 ## Consequences

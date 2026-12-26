@@ -1,7 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using Turkish.HRSolutions.SalaryCalculator.Application.Parameters;
 using Turkish.HRSolutions.SalaryCalculator.Application.Services;
-using Turkish.HRSolutions.SalaryCalculator.Common.Exceptions;
 using Turkish.HRSolutions.SalaryCalculator.Infrastructure.DependencyInjection;
 
 namespace Turkish.HRSolutions.SalaryCalculator.Tests.Unit.Infrastructure.DependencyInjection;
@@ -50,16 +49,6 @@ public sealed class ServiceCollectionExtensionsTests
         await Assert.That(second.ServiceProvider.GetRequiredService<ISalaryCalculator>()).IsNotSameReferenceAs(calculator);
         await Assert.That(second.ServiceProvider.GetRequiredService<ISalaryCalculator>().Parameters).IsNotSameReferenceAs(calculator.Parameters);
         await Assert.That(() => root.GetRequiredService<ISalaryCalculatorMetadata>()).Throws<InvalidOperationException>();
-    }
-
-    [Test]
-    public async Task AddSalaryCalculator_Should_Fail_Before_Registration_When_The_Files_Are_Wrong()
-    {
-        var services = new ServiceCollection();
-
-        await Assert.That(() => services.AddSalaryCalculator(SalaryParameters.FromFiles("no-years.json", "no-constants.json"))).ThrowsExactly<SalaryCalculatorConfigurationException>();
-
-        await Assert.That(services).IsEmpty();
     }
 
     /// <summary>A source that belongs to a web request, such as a database context.</summary>

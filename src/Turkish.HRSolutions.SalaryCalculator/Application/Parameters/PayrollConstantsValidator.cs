@@ -140,11 +140,16 @@ internal static class PayrollConstantsValidator
             var type = types[i];
             var place = list.Entry(i);
 
+            // A request without an employee type has the number 0 and means the standard type.
+            faults.Require(type.Id > 0, place.At("id"), "must be above 0", type.Id);
             faults.RequireText(place.At("text"), type.Text);
             faults.Require(IsPayrollMonthOrNull(type.FirstMonth), place.At("firstMonth"), "must be a month such as 202409", type.FirstMonth);
             faults.Require(IsPayrollMonthOrNull(type.LastMonth), place.At("lastMonth"), "must be a month such as 202409", type.LastMonth);
             faults.Require(!(type.FirstMonth > type.LastMonth), place.At("lastMonth"), "must not be before the first month", type.LastMonth);
             faults.Require(type.MinWorkedDays is >= 0 and <= DaysInMonth, place.At("minWorkedDays"), "must be from 0 to 30", type.MinWorkedDays);
+            faults.Require(
+                !type.EmployerSgkShareTotalExemption || !(type.EmployerDiscountApplicable || type.Employer5746AdditionalDiscountApplicable),
+                place.At("employerSGKShareTotalExemption"), "must be false beside an employer discount, because both would reduce the same premium", "true");
         }
     }
 
@@ -209,6 +214,7 @@ internal static class PayrollConstantsValidator
             faults.RequireText(place.At("text"), option.Text);
             faults.Require(option.Type is SpouseStatus.UnmarriedKey or SpouseStatus.WorkingKey or SpouseStatus.UnemployedKey, place.At("type"), "must be Unmarried, Working or Unemployed", option.Type);
             faults.Require(option.Equality is "Eq" or "Gt" or "Gte" or "Lt" or "Lte", place.At("equality"), "must be Eq, Gt, Gte, Lt or Lte", option.Equality);
+            faults.Require(option.Children >= 0, place.At("children"), "must not be below 0", option.Children);
             faults.RequireRate(place.At("rate"), option.Rate);
         }
 
@@ -217,22 +223,19 @@ internal static class PayrollConstantsValidator
         CheckChildren(options, SpouseStatus.UnemployedKey, MostChildren, faults);
     }
 
-    /// <summary>Every family needs an option, because the calculation has no rate of its own to fall back on.</summary>
+    /// <summary>Every family needs one option. With two, the order of the list would decide the amount.</summary>
     private static void CheckChildren(ReadOnlySpan<AgiConstant> options, string type, int mostChildren, ParameterFaults faults)
     {
         for (var children = 0; children <= mostChildren; children++)
         {
-            var isCovered = false;
+            var count = 0;
 
             foreach (var option in options)
             {
-                isCovered |= string.Equals(option.Type, type, StringComparison.Ordinal) && option.Covers(children);
+                count += string.Equals(option.Type, type, StringComparison.Ordinal) && option.Covers(children) ? 1 : 0;
             }
 
-            if (!isCovered)
-            {
-                faults.Add(new ParameterPlace("AGI_OPTIONS"), string.Create(CultureInfo.InvariantCulture, $"must have an entry of the type {type} for {children} children"), "missing");
-            }
+            faults.Require(count == 1, new ParameterPlace("AGI_OPTIONS"), $"must have one entry of the type {type} for {children.ToString(CultureInfo.InvariantCulture)} children", count);
         }
     }
 
