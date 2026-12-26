@@ -24,17 +24,15 @@ What is next, what waits, and what is known to be wrong. Finished work leaves th
 
 ## Open questions
 
-- **Where the project lives.** The repository and the package belong to the maintainer's own accounts, `Blind-Striker` on GitHub and
-  `DenizIrgin` on nuget.org. An organization of its own on both sites pays off once more than the library stands here: the web
-  interface, a command line tool, or other packages around Turkish payroll. Decide it before the second package is published.
-  The move itself needs no help from NuGet: an owner adds the organization as an owner of the package
-  ([package owners](https://learn.microsoft.com/nuget/nuget-org/publish-a-package#manage-package-owners-on-nugetorg)). Trusted
-  Publishing is tied to one owner and one repository, so both moves need a new policy and a new value of
-  `NUGET_TRUSTED_PUBLISHING_USER`.
-- **Reserving the package name.** The id is taken with the first release. The prefix `Turkish.HRSolutions.*` is reserved by a mail
-  from the maintainer to account@nuget.org; then nobody else can publish under it, and the package gets the check mark. NuGet asks
-  whether the prefix [clearly identifies its owner](https://learn.microsoft.com/nuget/nuget-org/id-prefix-reservation#id-prefix-reservation-criteria).
-  An organization of that name would answer it better than a personal account, so the question above comes first.
+- **Where the project lives, and what is built on it.** The repository belongs to the maintainer's own account on GitHub, and the
+  package is published under the maintainer's own account on nuget.org. Does the project get an organization of its own, and do
+  tools around Turkish payroll join the library there? A published package can move: its owner adds the new owner, who confirms, and
+  then leaves ([package owners](https://learn.microsoft.com/nuget/nuget-org/publish-a-package#manage-package-owners-on-nugetorg)).
+  The Trusted Publishing policy names a package owner and a repository, so check it after a move of either.
+- **Reserving the package name.** Whoever publishes an id first owns it. For the prefix `Turkish.HRSolutions.*` the maintainer
+  applies by mail to account@nuget.org. NuGet can refuse; it asks, among other things, whether the prefix
+  [clearly identifies its owner](https://learn.microsoft.com/nuget/nuget-org/id-prefix-reservation#id-prefix-reservation-criteria).
+  With a reservation, nobody else can publish a new id under the prefix, and the owner's packages show a check mark.
 
 ## Known gaps
 
