@@ -61,6 +61,8 @@ namespace Turkish.HRSolutions.SalaryCalculatorApi;
 [JsonSerializable(typeof(ErrorDetail))]
 [JsonSerializable(typeof(IReadOnlyList<ErrorDetail>))]
 // Primitives
+[JsonSerializable(typeof(int?))]
+[JsonSerializable(typeof(bool?))]
 [JsonSerializable(typeof(IReadOnlyList<int>))]
 [JsonSerializable(typeof(IReadOnlyList<string>))]
 internal sealed partial class ApiJsonSerializerContext : JsonSerializerContext;

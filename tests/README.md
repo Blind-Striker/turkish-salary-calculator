@@ -70,7 +70,7 @@ tests/
 dotnet test
 
 # Or using dotnet run for more options
-dotnet run --project tests/Turkish.HRSolutions.SalaryCalculator.Tests
+dotnet run --project tests/Turkish.HRSolutions.SalaryCalculator.Tests -f net11.0
 ```
 
 ### Reference data
@@ -79,7 +79,7 @@ dotnet run --project tests/Turkish.HRSolutions.SalaryCalculator.Tests
 `external/maas-hesaplama`, record it again and read the diff before you commit it:
 
 ```bash
-dotnet run --project tests/Turkish.HRSolutions.SalaryCalculator.Tests -- --treenode-filter "/*/*/AngularRecorder/*"
+dotnet run --project tests/Turkish.HRSolutions.SalaryCalculator.Tests -f net11.0 -- --treenode-filter "/*/*/AngularRecorder/*"
 ```
 
 `Reference/calculator-references.tsv` holds the results of two public calculators. The differences that are known
