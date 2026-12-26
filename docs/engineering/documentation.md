@@ -86,6 +86,10 @@ live Git and GitHub, then deleted when the follow-up ships or a newer handoff su
   request. A released section is the delta from the previous published package: it states the
   status quo a consumer upgrading from that package meets, never the order of intermediate commits.
   A breaking change stands under `### 💥 Breaking changes`. A change of an amount names the rule of the law behind it.
+- The README shows the project's status through BadgeSmith (`api.localstackfor.net`): one test-result badge per CI operating
+  system, and one nuget.org badge. CI posts each operating system's test counts from `master` pushes through BadgeSmith's pinned
+  `update-test-badge` action, and a failed post never fails CI; the workflow's comments own the mechanics. Each badge URL is
+  checked live before it is committed.
 - Consumer documentation names the law where its rule matters, but never sends a
   reader to the law, to another calculator or to the Angular project to learn how the library behaves; what a consumer
   needs is stated here.
@@ -107,4 +111,4 @@ live Git and GitHub, then deleted when the follow-up ships or a newer handoff su
 | The marker for a deliberate fragment of code | `ReadmeExamplesTests` compares every example and knows no exception |
 | `docs/guide/` | The README is short enough to hold everything. A guide begins when it is not |
 | The private companion repository and citations from it | There is none |
-| Status through BadgeSmith | The rule binds the repositories of the opencode-dotnet organization |
+| The badge for GitHub Packages | Only trials of the publish workflow go there; users install from nuget.org |

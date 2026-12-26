@@ -96,7 +96,53 @@ jobs:
         run: dotnet build --configuration Release -p:RunAnalyzers=false
 
       - name: Test
-        run: dotnet test --configuration Release --no-build
+        run: dotnet test --configuration Release --no-build --report-trx --results-directory "${{ github.workspace }}/test-results"
+
+      # Writes the summary page of the run, so it needs no permission. The badge links that page.
+      - name: Publish test results
+        id: test-results
+        uses: dorny/test-reporter@a43b3a5f7366b97d083190328d2c652e1a8b6aa2 # v3.0.0
+        if: success() || failure()
+        with:
+          name: "Test Results (${{ runner.os }})"
+          path: "test-results/*.trx"
+          reporter: dotnet-trx
+          path-replace-backslashes: true
+          fail-on-error: true
+
+      # A failed post never fails CI, and a failed test run on master is posted too, so that the badge does not stay green.
+      # GitHub takes a remote action under .github/workflows/ for a reusable workflow and refuses it in a step, so the
+      # repository is checked out and its action used from there.
+      - name: Checkout BadgeSmith action
+        if: always() && github.ref == 'refs/heads/master' && github.event_name == 'push'
+        continue-on-error: true
+        uses: actions/checkout@v7
+        with:
+          repository: localstack-dotnet/badge-smith
+          # The commit that api.localstackfor.net runs.
+          ref: bc7ed07860ec4b0e702add6370c2636daccb2adf
+          path: .badge-smith
+
+      # Without a count there was no test run, for example after a failed build; BadgeSmith would show it as a green "0 passed".
+      - name: Update test badge via BadgeSmith API
+        if: >-
+          always() && github.ref == 'refs/heads/master' && github.event_name == 'push' &&
+          (steps.test-results.outputs.passed != '0' && steps.test-results.outputs.passed != '' ||
+           steps.test-results.outputs.failed != '0' && steps.test-results.outputs.failed != '' ||
+           steps.test-results.outputs.skipped != '0' && steps.test-results.outputs.skipped != '')
+        continue-on-error: true
+        uses: ./.badge-smith/.github/workflows/update-test-badge
+        with:
+          platform: ${{ runner.os }}
+          test_passed: '${{ steps.test-results.outputs.passed || 0 }}'
+          test_failed: '${{ steps.test-results.outputs.failed || 0 }}'
+          test_skipped: '${{ steps.test-results.outputs.skipped || 0 }}'
+          commit_sha: '${{ github.sha }}'
+          run_id: '${{ github.run_id }}'
+          repository: '${{ github.repository }}'
+          server_url: '${{ github.server_url }}'
+          api_base_url: 'https://api.localstackfor.net'
+          hmac_secret: '${{ secrets.TESTDATASECRET }}'
 
   # The recorded outputs run in every leg above. This job compares the library with the Angular project itself.
   angular:
