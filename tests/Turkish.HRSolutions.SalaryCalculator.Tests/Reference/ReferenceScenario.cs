@@ -23,6 +23,7 @@ public sealed record ReferenceScenario(string Name, SalaryCalculationRequest Req
     private static readonly Dictionary<int, decimal> NetMinimumWages = new()
     {
         [2016] = 1_300.99m,
+        [2017] = 1_404.06m,
         [2018] = 1_603.12m,
         [2019] = 2_020.90m,
         [2020] = 2_324.70m,
@@ -33,7 +34,8 @@ public sealed record ReferenceScenario(string Name, SalaryCalculationRequest Req
 
     /// <summary>
     /// Reads the results that were taken from verginet.net and muhasebenews.com on 2026-12-26.
-    /// Verginet's 2017 results are left out: they cap the SGK base at the minimum wage instead of 7.5 times it.
+    /// Verginet's 2017 results are left out, except at the minimum wage: they cap the SGK base there instead of at 7.5 times it.
+    /// Left out too: months whose unrounded tax base ends exactly on a bracket limit, because it reports no income tax for them.
     /// </summary>
     public static IEnumerable<Func<ReferenceScenario>> All() => ReferenceFile
         .ReadScenarios("calculator-references.tsv", InputColumns)
@@ -48,7 +50,7 @@ public sealed record ReferenceScenario(string Name, SalaryCalculationRequest Req
 
     /// <summary>
     /// The sites leave out the additional AGI. In these years it makes up the net wage of a full month to the net minimum
-    /// wage (Income Tax Communiqués 294 and 303); <see cref="LawExamples"/> has the examples of the law.
+    /// wage (Income Tax Communiqués 294, 299 and 303); <see cref="LawExamples"/> has the examples of the law.
     /// </summary>
     private ReferenceMonth WithAdditionalAgi(ReferenceMonth month)
     {
@@ -97,7 +99,7 @@ public sealed record ReferenceScenario(string Name, SalaryCalculationRequest Req
         var request = new SalaryCalculationRequest(
             row[2] is "netToGross" ? CalculationMode.NetToGross : CalculationMode.GrossToNet,
             year,
-            MonthlyInput.Uniform(ReferenceFile.Amount(row[3])),
+            Wages(row[3]),
             Disability: disability == 0 ? DisabilityDegreeId.None : DisabilityDegreeId.FromDegree(disability),
             IsPensioner: row[7] is "yes",
             EmployerDiscount: Sector(row[4]),
@@ -105,6 +107,17 @@ public sealed record ReferenceScenario(string Name, SalaryCalculationRequest Req
 
         return new ReferenceScenario(name, request, [.. rows.Select(static month => ReferenceFile.ReadMonth(month, InputColumns))]);
     }
+
+    /// <summary>
+    /// Reads "50000" as twelve equal months and "1:40000,7:75000.5" as a wage from January and another one from July.
+    /// A month with a wage of 0 is a month without work.
+    /// </summary>
+    private static IReadOnlyList<MonthlyInput> Wages(string value) => !value.Contains(':', StringComparison.Ordinal)
+        ? MonthlyInput.Uniform(ReferenceFile.Amount(value))
+        : MonthlyInput.FillForward([.. value.Split(',').Select(static entry => entry.Split(':')).Select(static entry => FromMonth(entry[0], ReferenceFile.Amount(entry[1])))]).Value;
+
+    private static (MonthsOfYear Month, decimal Salary, int WorkedDays, int RnDDays) FromMonth(string month, decimal wage)
+        => (MonthsOfYear.AllMonths[ReferenceFile.Integer(month) - 1], wage, wage == 0m ? 0 : 30, 0);
 
     private static EmployerSector? Sector(string discount) => discount switch
     {
