@@ -48,7 +48,7 @@ independent calculator confirms it, not when it equals our own output.
 dotnet test
 
 # One class, or one test
-dotnet run --project tests/Turkish.HRSolutions.SalaryCalculator.Tests -f net11.0 -- --treenode-filter "/*/*/YearTests/*"
+dotnet run --project tests/Turkish.HRSolutions.SalaryCalculator.Tests -f net11.0 -- --treenode-filter "/*/*/ValidationEngineTests/*"
 
 # The live comparison: needs Bun and the submodule (git submodule update --init)
 dotnet run --project tests/Turkish.HRSolutions.SalaryCalculator.Tests -f net11.0 -- --treenode-filter "/*/*/AngularParityTests/*"
