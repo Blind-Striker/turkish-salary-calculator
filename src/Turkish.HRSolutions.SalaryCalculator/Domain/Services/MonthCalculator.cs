@@ -362,6 +362,12 @@ internal readonly struct MonthCalculator
             steps++;
         }
 
+        // An answer below the minimum wage is raised to it and misses the desired amount. The plain search may know a better one.
+        if (upper < _minGrossWage.Amount)
+        {
+            return 0;
+        }
+
         if (AmountAt(lower, isTotalCost) >= desired - SearchTolerance || AmountAt(upper, isTotalCost) <= desired + SearchTolerance)
         {
             return 0;

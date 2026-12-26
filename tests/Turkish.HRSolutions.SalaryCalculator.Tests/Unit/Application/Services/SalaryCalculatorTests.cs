@@ -171,19 +171,23 @@ public sealed class SalaryCalculatorTests
     }
 
     /// <summary>
-    /// Premiums of 98 % leave almost nothing of the minimum wage, so a line through the first two points aims far outside every range.
+    /// Premiums of 98 % leave almost nothing of the minimum wage, so a line through the first two points aims far outside every
+    /// range. With a stamp tax of 75 % two gross wages give the same net, and one of them is below the minimum wage.
     /// </summary>
     [Test]
-    public async Task Calculate_Should_FindTheGross_When_TheRatesOfAFileAreExtreme()
+    [Arguments("\"SGKDeductionRate\": 0.14", "\"SGKDeductionRate\": 0.9810705876", 250_000, false)]
+    [Arguments("\"stampTaxRate\": 0.00759", "\"stampTaxRate\": 0.75", 19_800, true)]
+    public async Task Calculate_Should_FindTheGross_When_TheRatesOfAFileAreExtreme(string rate, string extremeRate, decimal net, bool hasExemption)
     {
         var constants = new EmbeddedParameterSource("calculation-constants.json").ReadText().Value;
-        using var file = await TemporaryFile.CreateAsync(constants.Replace("\"SGKDeductionRate\": 0.14", "\"SGKDeductionRate\": 0.9810705876", StringComparison.Ordinal));
+        using var file = await TemporaryFile.CreateAsync(constants.Replace(rate, extremeRate, StringComparison.Ordinal));
         var calculator = SalaryCalculatorBuilder.Create(config => config
             .UseEmbeddedResources()
             .WithCustomConstantsProvider(CalculationConstantsProvider.FromFile(file.Path)));
+        var months = MonthlyInput.FillForward((MonthsOfYear.January, net), (MonthsOfYear.February, 0m)).Value;
 
-        var month = calculator.UseNetToGross.ForYear(2026).WithMinWageExemption(false).Calculate(250_000m).Value.MonthlyBreakdowns[0];
+        var january = calculator.UseNetToGross.ForYear(2026).WithMinWageExemption(hasExemption).Calculate(months).Value.MonthlyBreakdowns[0];
 
-        await Assert.That(month.NetSalary).IsEqualTo(250_000m).Within(0.001m);
+        await Assert.That(january.NetSalary).IsEqualTo(net).Within(0.001m);
     }
 }
