@@ -35,13 +35,15 @@ public sealed class AllocationTests
         await Assert.That(AllocatedBytes(researcher)).IsLessThanOrEqualTo(BudgetInBytes);
     }
 
-    private static long AllocatedBytes(SalaryCalculationRequest request)
+    /// <summary>
+    /// The smallest of several measurements. A garbage collection in between, which another test can cause, counts memory that
+    /// the thread had reserved and not used.
+    /// </summary>
+    private static long AllocatedBytes(SalaryCalculationRequest request) => Enumerable.Range(0, 10).Min(_ =>
     {
-        _ = Calculator.Calculate(request);
-
         var before = GC.GetAllocatedBytesForCurrentThread();
-        _ = Calculator.Calculate(request);
+        GC.KeepAlive(Calculator.Calculate(request));
 
         return GC.GetAllocatedBytesForCurrentThread() - before;
-    }
+    });
 }
