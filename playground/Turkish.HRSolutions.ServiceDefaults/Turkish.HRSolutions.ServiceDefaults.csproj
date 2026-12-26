@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>$(CurrentNetVersion)</TargetFramework>
+    <TargetFramework>$(LatestTargetFramework)</TargetFramework>
     <IsAspireSharedProject>true</IsAspireSharedProject>
   </PropertyGroup>
 

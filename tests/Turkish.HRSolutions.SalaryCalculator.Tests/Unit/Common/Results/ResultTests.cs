@@ -256,7 +256,7 @@ public class ResultTests
 
         // Assert
         await Assert.That(success).IsFalse();
-        await Assert.That(value).IsEqualTo(default(decimal));
+        await Assert.That(value).IsEqualTo(default);
     }
 
     [Test]
@@ -361,7 +361,7 @@ public class ResultTests
 
         // Assert
         await Assert.That(isSuccess).IsFalse();
-        await Assert.That(value).IsEqualTo(default(decimal)); // Value is default for struct types
+        await Assert.That(value).IsEqualTo(default); // Value is default for struct types
         await Assert.That(errors).Count().IsEqualTo(1);
     }
 

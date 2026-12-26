@@ -267,7 +267,7 @@ public static class ParityScenarios
 
         // Get a sample education type for exemption rate (Master's degree)
         var mastersDegree = AllEducationTypes.FirstOrDefault(e => e.Id == 4);
-        var educationRate = mastersDegree?.ExemptionRate ?? 0.23;
+        var educationRate = mastersDegree?.ExemptionRate ?? 0.23m;
 
         foreach (var rndDays in new[] { 10, 15, 20, 30 })
         {
@@ -282,7 +282,7 @@ public static class ParityScenarios
                     salaryAmount: 50000m,
                     workedDays: 30,
                     rndDays: rndDays,
-                    educationExemptionRate: (decimal)educationRate);
+                    educationExemptionRate: educationRate);
             }
         }
     }
@@ -384,7 +384,7 @@ public static class ParityScenarios
                     standardType.Id,
                     salaryAmount: 50000m,
                     workedDays: 30,
-                    agiRate: (decimal)agi.Rate,
+                    agiRate: agi.Rate,
                     isAgiCalculationEnabled: true);
             }
         }
@@ -412,7 +412,7 @@ public static class ParityScenarios
                 salaryAmount: 50000m,
                 workedDays: 30,
                 rndDays: 30,
-                educationExemptionRate: (decimal)eduType.ExemptionRate);
+                educationExemptionRate: eduType.ExemptionRate);
         }
     }
 
@@ -463,7 +463,7 @@ public static class ParityScenarios
         }
 
         var mastersDegree = AllEducationTypes.FirstOrDefault(e => e.Id == 4);
-        var educationRate = mastersDegree?.ExemptionRate ?? 0.23;
+        var educationRate = mastersDegree?.ExemptionRate ?? 0.23m;
 
         // Various worked/RnD combinations
         var daysCombinations = new[]
@@ -486,7 +486,7 @@ public static class ParityScenarios
                 salaryAmount: 50000m,
                 workedDays: workedDays,
                 rndDays: rndDays,
-                educationExemptionRate: (decimal)educationRate);
+                educationExemptionRate: educationRate);
 
             // Also test NetToGross with mixed days
             yield return CreateScenario(
@@ -498,7 +498,7 @@ public static class ParityScenarios
                 salaryAmount: 35000m,
                 workedDays: workedDays,
                 rndDays: rndDays,
-                educationExemptionRate: (decimal)educationRate);
+                educationExemptionRate: educationRate);
         }
     }
 
@@ -561,7 +561,7 @@ public static class ParityScenarios
         if (rndType is not null)
         {
             var mastersDegree = AllEducationTypes.FirstOrDefault(e => e.Id == 4);
-            var educationRate = mastersDegree?.ExemptionRate ?? 0.23;
+            var educationRate = mastersDegree?.ExemptionRate ?? 0.23m;
 
             yield return CreateScenario(
                 year + "-" + rndType.Text.ToLowerInvariant() + "-grosstonet-50000-rnd20-disability1",
@@ -573,7 +573,7 @@ public static class ParityScenarios
                 workedDays: 30,
                 rndDays: 20,
                 disabilityDegree: 1,
-                educationExemptionRate: (decimal)educationRate);
+                educationExemptionRate: educationRate);
         }
 
         // Pensioner + 5746 Discount

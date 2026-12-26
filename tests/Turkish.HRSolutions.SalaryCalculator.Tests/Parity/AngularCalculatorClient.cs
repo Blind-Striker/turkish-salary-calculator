@@ -193,7 +193,7 @@ public sealed class AngularCalculatorClient : IAsyncInitializer, IAsyncDisposabl
 
         while (current is not null)
         {
-            var slnPath = fileSystem.Path.Combine(current.FullName, "TurkishHRSolutions.sln");
+            var slnPath = fileSystem.Path.Combine(current.FullName, "TurkishHRSolutions.slnx");
             if (fileSystem.File.Exists(slnPath))
             {
                 return current.FullName;
@@ -203,7 +203,7 @@ public sealed class AngularCalculatorClient : IAsyncInitializer, IAsyncDisposabl
         }
 
         throw new InvalidOperationException(
-            "Could not locate repository root (TurkishHRSolutions.sln).");
+            "Could not locate repository root (TurkishHRSolutions.slnx).");
     }
 
     /// <summary>

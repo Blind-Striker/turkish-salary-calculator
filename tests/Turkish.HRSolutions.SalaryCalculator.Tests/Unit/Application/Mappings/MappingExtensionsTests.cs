@@ -31,8 +31,8 @@ public class MappingExtensionsTests
             EmployeeTypeConstant: employeeType,
             StandardEmployeeTypeConstant: employeeType,
             CalculationConstants: ConstantsProvider.Constants,
-            EmployeeEducationExemptionRate: 0.0,
-            AgiRate: 0.0,
+            EmployeeEducationExemptionRate: 0.0m,
+            AgiRate: 0.0m,
             DisabilityDegree: 0,
             IsPensioner: false
         );
@@ -316,22 +316,22 @@ public class MappingExtensionsTests
     [Test]
     public async Task ToSnapshot_Should_Map_TaxSlice_With_Ceil()
     {
-        var taxSlice = new TaxSlice(0.15, 110_000m);
+        var taxSlice = new TaxSlice(0.15m, 110_000m);
 
         var snapshot = taxSlice.ToSnapshot();
 
-        await Assert.That(snapshot.Rate).IsEqualTo(0.15);
+        await Assert.That(snapshot.Rate).IsEqualTo(0.15m);
         await Assert.That(snapshot.Ceil).IsEqualTo(110_000m);
     }
 
     [Test]
     public async Task ToSnapshot_Should_Map_TaxSlice_Without_Ceil()
     {
-        var taxSlice = new TaxSlice(0.40, null);
+        var taxSlice = new TaxSlice(0.40m, null);
 
         var snapshot = taxSlice.ToSnapshot();
 
-        await Assert.That(snapshot.Rate).IsEqualTo(0.40);
+        await Assert.That(snapshot.Rate).IsEqualTo(0.40m);
         await Assert.That(snapshot.Ceil).IsNull();
     }
 
@@ -374,8 +374,8 @@ public class MappingExtensionsTests
             EmployeeTypeConstant: employeeType,
             StandardEmployeeTypeConstant: employeeType,
             CalculationConstants: ConstantsProvider.Constants,
-            EmployeeEducationExemptionRate: 0.0,
-            AgiRate: 0.0,
+            EmployeeEducationExemptionRate: 0.0m,
+            AgiRate: 0.0m,
             DisabilityDegree: 0,
             IsPensioner: false
         );

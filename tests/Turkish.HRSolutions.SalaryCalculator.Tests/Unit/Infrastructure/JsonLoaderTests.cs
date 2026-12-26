@@ -9,11 +9,7 @@ namespace Turkish.HRSolutions.SalaryCalculator.Tests.Unit.Infrastructure;
 
 public sealed partial class JsonLoaderTests
 {
-    private sealed record TestObject
-    {
-        public string Name { get; init; } = "";
-        public int Value { get; init; }
-    }
+    private sealed record TestObject(string Name, int Value);
 
     [JsonSourceGenerationOptions(WriteIndented = true)]
     [JsonSerializable(typeof(TestObject))]
@@ -37,7 +33,7 @@ public sealed partial class JsonLoaderTests
         // Assert
         await Assert.That(result.IsSuccess).IsTrue();
         await Assert.That(result.Value).IsNotNull();
-        await Assert.That(result.Value!.Name).IsEqualTo("Test");
+        await Assert.That(result.Value.Name).IsEqualTo("Test");
         await Assert.That(result.Value.Value).IsEqualTo(123);
     }
 

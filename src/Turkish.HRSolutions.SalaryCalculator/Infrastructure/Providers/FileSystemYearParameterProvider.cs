@@ -78,9 +78,7 @@ public sealed class FileSystemYearParameterProvider : IYearParameterProvider
 
         try
         {
-#pragma warning disable MA0045 // Synchronous file read is intentional for lazy loading
             var json = _fileSystem.File.ReadAllText(_filePath);
-#pragma warning restore MA0045
 
             if (string.IsNullOrWhiteSpace(json))
             {

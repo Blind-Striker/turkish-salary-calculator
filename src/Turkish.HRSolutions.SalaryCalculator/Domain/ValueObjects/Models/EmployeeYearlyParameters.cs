@@ -8,7 +8,7 @@ internal record EmployeeYearlyParameters(
     EmployeeTypeConstant EmployeeTypeConstant,
     EmployeeTypeConstant StandardEmployeeTypeConstant,
     CalculationConstant CalculationConstants,
-    double EmployeeEducationExemptionRate,
-    double AgiRate,
+    decimal EmployeeEducationExemptionRate,
+    decimal AgiRate,
     int DisabilityDegree,
     bool IsPensioner = false);

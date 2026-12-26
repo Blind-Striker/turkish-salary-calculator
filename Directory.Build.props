@@ -1,8 +1,11 @@
 <Project>
   <PropertyGroup>
-    <CurrentNetVersion>net10.0</CurrentNetVersion>
-    <LangVersion>14.0</LangVersion>
-    <AnalysisLevel>latest</AnalysisLevel>
+    <!-- The library and its tests build for both; the playground, the sandbox and the tools for the latest only. -->
+    <DefaultTargetFramework>net10.0</DefaultTargetFramework>
+    <LatestTargetFramework>net11.0</LatestTargetFramework>
+    <!-- Pinned: "latest" means something else on every machine and SDK. -->
+    <LangVersion>15.0</LangVersion>
+    <AnalysisLevel>11.0</AnalysisLevel>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <RunAnalyzersDuringBuild>true</RunAnalyzersDuringBuild>
     <RunAnalyzersDuringLiveAnalysis>true</RunAnalyzersDuringLiveAnalysis>

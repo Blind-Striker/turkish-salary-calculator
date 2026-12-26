@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Turkish.HRSolutions.SalaryCalculator.Application.Configuration;
@@ -28,7 +29,7 @@ public interface IServiceCollectionCalculatorConfigurator : ISalaryCalculatorCon
     /// </summary>
     /// <typeparam name="TImplementation">The provider implementation type.</typeparam>
     /// <param name="lifetime">The service lifetime (default: Singleton).</param>
-    public IServiceCollectionCalculatorConfigurator WithCustomYearProvider<TImplementation>(ServiceLifetime lifetime = ServiceLifetime.Singleton)
+    public IServiceCollectionCalculatorConfigurator WithCustomYearProvider<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicConstructors)] TImplementation>(ServiceLifetime lifetime = ServiceLifetime.Singleton)
         where TImplementation : class, IYearParameterProvider;
 
     /// <summary>
@@ -44,7 +45,7 @@ public interface IServiceCollectionCalculatorConfigurator : ISalaryCalculatorCon
     /// </summary>
     /// <typeparam name="TImplementation">The provider implementation type.</typeparam>
     /// <param name="lifetime">The service lifetime (default: Singleton).</param>
-    public IServiceCollectionCalculatorConfigurator WithCustomConstantsProvider<TImplementation>(ServiceLifetime lifetime = ServiceLifetime.Singleton)
+    public IServiceCollectionCalculatorConfigurator WithCustomConstantsProvider<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicConstructors)] TImplementation>(ServiceLifetime lifetime = ServiceLifetime.Singleton)
         where TImplementation : class, ICalculationConstantsProvider;
 
     /// <summary>
@@ -89,7 +90,7 @@ internal sealed class ServiceCollectionCalculatorConfigurator(IServiceCollection
         => UseFileSystem(yearParametersPath, calculationConstantsPath);
 
     /// <inheritdoc />
-    public IServiceCollectionCalculatorConfigurator WithCustomYearProvider<TImplementation>(ServiceLifetime lifetime = ServiceLifetime.Singleton)
+    public IServiceCollectionCalculatorConfigurator WithCustomYearProvider<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicConstructors)] TImplementation>(ServiceLifetime lifetime = ServiceLifetime.Singleton)
         where TImplementation : class, IYearParameterProvider
     {
         Services.Replace(new ServiceDescriptor(typeof(IYearParameterProvider), typeof(TImplementation), lifetime));
@@ -105,7 +106,7 @@ internal sealed class ServiceCollectionCalculatorConfigurator(IServiceCollection
     }
 
     /// <inheritdoc />
-    public IServiceCollectionCalculatorConfigurator WithCustomConstantsProvider<TImplementation>(ServiceLifetime lifetime = ServiceLifetime.Singleton)
+    public IServiceCollectionCalculatorConfigurator WithCustomConstantsProvider<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicConstructors)] TImplementation>(ServiceLifetime lifetime = ServiceLifetime.Singleton)
         where TImplementation : class, ICalculationConstantsProvider
     {
         Services.Replace(new ServiceDescriptor(typeof(ICalculationConstantsProvider), typeof(TImplementation), lifetime));

@@ -90,7 +90,7 @@ internal static class ParityComparison
         }
 
         var educationType = dotNet.ConstantsProvider.AllEducationTypes
-            .OrderBy(e => Math.Abs(e.ExemptionRate - (double)input.EducationExemptionRate))
+            .OrderBy(e => Math.Abs(e.ExemptionRate - input.EducationExemptionRate))
             .FirstOrDefault();
 
         return educationType is null

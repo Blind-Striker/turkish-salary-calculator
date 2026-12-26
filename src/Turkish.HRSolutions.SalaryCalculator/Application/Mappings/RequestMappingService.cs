@@ -34,8 +34,8 @@ internal static class RequestMappingService
         EmployeeTypeConstant standardEmployeeType,
         CalculationConstant constants,
         int disabilityDegree,
-        double educationExemptionRate,
-        double agiRate)
+        decimal educationExemptionRate,
+        decimal agiRate)
     {
         // Convert MonthlyInput[] → MonthlySalary[]
         var monthlySalaries = MapMonthlyInputs(context.Months);

@@ -1,4 +1,3 @@
-using System.Collections.Immutable;
 using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Enums;
 using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Models;
 using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Parameters;
@@ -67,7 +66,7 @@ internal sealed class YearCalculationModel
     /// Exposes the underlying MonthCalculationModel list
     /// if needed by a UI or something else.
     /// </summary>
-    public ImmutableList<MonthCalculationModel> Months => [.. _months];
+    public IReadOnlyList<MonthCalculationModel> Months => _months;
 
     /// <summary>
     /// Sum of all months' WorkedDays.

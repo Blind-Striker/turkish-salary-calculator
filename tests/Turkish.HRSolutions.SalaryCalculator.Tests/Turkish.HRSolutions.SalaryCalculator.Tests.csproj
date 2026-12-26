@@ -2,7 +2,7 @@
 
   <PropertyGroup>
     <OutputType>Exe</OutputType>
-    <TargetFramework>$(CurrentNetVersion)</TargetFramework>
+    <TargetFrameworks>$(DefaultTargetFramework);$(LatestTargetFramework)</TargetFrameworks>
     <NoWarn>
       $(NoWarn);CA1707
     </NoWarn>
