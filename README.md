@@ -217,7 +217,8 @@ services.AddSalaryCalculator(parameters);
 
 ## What it does not do
 
-It is not legal or tax advice, and it does not file or store anything. The employment incentives have examples checked
+It is not legal or tax advice, and it does not file or store anything. It has no input yet for bonuses, the tax base of an earlier
+employer, meal and transport allowances or private insurance. The employment incentives have examples checked
 against the law; the public calculators we compared with do not cover them. The
 [roadmap](https://github.com/Blind-Striker/turkish-salary-calculator/blob/master/docs/ROADMAP.md) lists every known gap.
 
