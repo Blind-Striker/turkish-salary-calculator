@@ -54,8 +54,9 @@ dotnet publish tests/Turkish.HRSolutions.SalaryCalculator.AotConsumer -c Release
 **Memory is a gate.** `allocation-baseline.tsv` holds the bytes of every benchmark on both runtimes. The CI job "Memory" measures all of
 them and `check-allocations` fails on more than 16 bytes in either direction, and on a benchmark that only one side knows. A gain is
 recorded too, so that it stays. A dry run (`--job dry`) is no evidence: its single call counts the warm-up. After a renamed or
-removed benchmark, delete its line. `AllocationTests` and the native program say the same without BenchmarkDotNet: a year stays below 6,000
-bytes.
+removed benchmark, delete its line. `AllocationTests` and the native program say the same without BenchmarkDotNet for
+their employees: a year stays below 6,000 bytes. Work that stops and starts again in many brackets costs a few lists more. Give every
+run a folder of its own, because a report of an earlier run would count too.
 
 ```bash
 dotnet run --project tests/Turkish.HRSolutions.SalaryCalculator.Performance.Tests -c Release -f net11.0 -- \

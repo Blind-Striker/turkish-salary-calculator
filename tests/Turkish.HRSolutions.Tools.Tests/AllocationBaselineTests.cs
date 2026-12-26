@@ -11,7 +11,7 @@ public sealed class AllocationBaselineTests
 
     [Test]
     [Arguments(5_760, 214_000)]
-    [Arguments(5_762, 214_100)]
+    [Arguments(5_762, 213_990)]
     public async Task Compare_Should_FindNothing_When_OnlyNoiseDiffers(long year, long file)
     {
         await Assert.That(AllocationBaseline.Compare(Baseline, [Year with { Bytes = year }, File with { Bytes = file }])).IsEmpty();
@@ -41,11 +41,11 @@ public sealed class AllocationBaselineTests
         await Assert.That(updated).IsEqualTo(AllocationBaseline.Format([Year with { Bytes = 5_000 }, File, otherRuntime]));
     }
 
-    /// <summary>One small object more, one small object less, and a tenth more in the large case.</summary>
+    /// <summary>One small object more, one small object less, and one more in the large case.</summary>
     [Test]
     [Arguments(5_784, 214_000, "Year")]
     [Arguments(5_736, 214_000, "Year")]
-    [Arguments(5_760, 235_400, "File")]
+    [Arguments(5_760, 214_024, "File")]
     public async Task Compare_Should_NameTheCase_When_ItsBytesChanged(long year, long file, string expected)
     {
         var differences = AllocationBaseline.Compare(Baseline, [Year with { Bytes = year }, File with { Bytes = file }]);

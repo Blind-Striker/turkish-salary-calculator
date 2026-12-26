@@ -38,6 +38,16 @@ public sealed class BenchmarkRunTests
         await Assert.That(() => new BenchmarkRun(new MockFileSystem()).ReadAsync("run", CancellationToken.None)).Throws<ToolRefusalException>();
     }
 
+    [Test]
+    public async Task ReadAsync_Should_Refuse_When_ACaseIsThereTwice()
+    {
+        var files = new MockFileSystem();
+        files.AddFile(files.Path.Combine("run", "results", "One-report-full.json"), new MockFileData(Good));
+        files.AddFile(files.Path.Combine("run", "results", "Two-report-full.json"), new MockFileData(Good));
+
+        await Assert.That(() => new BenchmarkRun(files).ReadAsync("run", CancellationToken.None)).Throws<ToolRefusalException>();
+    }
+
     private static Task<IReadOnlyList<BenchmarkCase>> ReadAsync(string report)
     {
         var files = new MockFileSystem();

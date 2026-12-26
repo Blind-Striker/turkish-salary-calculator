@@ -311,7 +311,7 @@ internal readonly struct MonthCalculator
 
     /// <summary>
     /// Halves the range until the middle gives the desired amount. <see cref="SkipAhead"/> takes most of the steps without a
-    /// calculation, and never another path.
+    /// calculation.
     /// </summary>
     private decimal Search(decimal desired, decimal left, decimal right, bool isTotalCost, out bool isFound)
     {
@@ -336,8 +336,9 @@ internal readonly struct MonthCalculator
 
     /// <summary>
     /// Estimates the answer, walks the halving steps towards it and returns how many it took. The estimate only says where each
-    /// step turns. A higher gross salary never pays or costs less, so when both ends of the last range lie on their side of
-    /// the desired amount, every step before turned right. Otherwise the range stays as it was.
+    /// step turns. With the rates of the law a higher gross salary never pays or costs less, so when both ends of the last range
+    /// lie on their side of the desired amount, every step before turned right. Otherwise the range stays as it was.
+    /// With other parameters several gross salaries can give the desired amount, and this may lead to another one of them.
     /// </summary>
     private int SkipAhead(decimal desired, bool isTotalCost, ref decimal left, ref decimal right)
     {
@@ -346,7 +347,7 @@ internal readonly struct MonthCalculator
             return 0;
         }
 
-        var estimate = Estimate(desired, start: isTotalCost ? right / 2m : _input.Amount, isTotalCost);
+        var estimate = Estimate(desired, start: isTotalCost ? right / 2m : _input.Amount, highest: right, isTotalCost);
 
         // Near the estimate a step could turn either way, or be the answer. The search takes over there.
         var margin = 4m * SearchTolerance * _parameters.Constants.MonthDayCount / _input.WorkedDays;
@@ -374,7 +375,7 @@ internal readonly struct MonthCalculator
     /// <summary>
     /// Follows the line through the last two points. The amounts are straight lines between the brackets, so few steps are enough.
     /// </summary>
-    private decimal Estimate(decimal desired, decimal start, bool isTotalCost)
+    private decimal Estimate(decimal desired, decimal start, decimal highest, bool isTotalCost)
     {
         var previous = 0m;
         var previousAmount = AmountAt(previous, isTotalCost);
@@ -388,7 +389,7 @@ internal readonly struct MonthCalculator
                 break;
             }
 
-            var next = Math.Max(estimate + ((desired - amount) * (estimate - previous) / (amount - previousAmount)), 0m);
+            var next = Math.Clamp(estimate + ((desired - amount) * (estimate - previous) / (amount - previousAmount)), 0m, highest);
             previous = estimate;
             previousAmount = amount;
             estimate = next;

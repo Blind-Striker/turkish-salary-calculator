@@ -95,7 +95,7 @@ beside each minimum wage.
 ## The search
 
 Net to gross and total cost to gross halve a range until the result is within 0.0001 TRY, about thirty steps. An estimate
-predicts most of them, and two calculations prove the prediction. Every calculation runs the same formulas as gross to net, so
+predicts most of them, and two calculations check the prediction. Every calculation runs the same formulas as gross to net, so
 there is one implementation of every rule.
 
 - **Net:** the entered net belongs to a full month. Where the net wage jumps over it, the closest gross wage is the answer.

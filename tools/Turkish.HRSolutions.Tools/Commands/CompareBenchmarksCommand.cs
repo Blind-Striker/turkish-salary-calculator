@@ -13,25 +13,29 @@ internal sealed class CompareBenchmarksCommand(BenchmarkRun run) : AsyncCommand<
     public override async Task<int> ExecuteAsync(CommandContext context, Settings settings, CancellationToken cancellationToken)
     {
         var before = (await run.ReadAsync(settings.Before, cancellationToken).ConfigureAwait(false)).ToDictionary(static each => (each.Runtime, each.Name));
-        var after = await run.ReadAsync(settings.After, cancellationToken).ConfigureAwait(false);
+        var after = (await run.ReadAsync(settings.After, cancellationToken).ConfigureAwait(false)).ToDictionary(static each => (each.Runtime, each.Name));
 
         // Not through Spectre: the table must arrive unchanged when it is copied or redirected.
         var output = Console.Out;
         await output.WriteLineAsync("| Runtime | Benchmark | Time | | Memory | |\n|---|---|---:|---:|---:|---:|".AsMemory(), cancellationToken).ConfigureAwait(false);
-        foreach (var each in after.OrderBy(static each => each.Runtime, StringComparer.Ordinal).ThenBy(static each => each.Name, StringComparer.Ordinal))
+        foreach (var key in before.Keys.Union(after.Keys).OrderBy(static key => key.Runtime, StringComparer.Ordinal).ThenBy(static key => key.Name, StringComparer.Ordinal))
         {
-            var row = before.TryGetValue((each.Runtime, each.Name), out var old)
-                ? $"{Time(old.Nanoseconds)} → {Time(each.Nanoseconds)} | {Change(old.Nanoseconds, each.Nanoseconds)} | {Bytes(old.Bytes)} → {Bytes(each.Bytes)} | {Change(old.Bytes, each.Bytes)}"
-                : $"{Time(each.Nanoseconds)} | new | {Bytes(each.Bytes)} | new";
-            await output.WriteLineAsync($"| {each.Runtime} | {each.Name} | {row} |".AsMemory(), cancellationToken).ConfigureAwait(false);
+            var row = (before.GetValueOrDefault(key), after.GetValueOrDefault(key)) switch
+            {
+                ({ } old, { } now) => $"{Time(old)} → {Time(now)} | {Change(old.Nanoseconds, now.Nanoseconds)} | {Bytes(old)} → {Bytes(now)} | {Change(old.Bytes, now.Bytes)}",
+                (null, { } now) => $"{Time(now)} | new | {Bytes(now)} | new",
+                ({ } old, _) => $"{Time(old)} | gone | {Bytes(old)} | gone",
+                _ => "",
+            };
+            await output.WriteLineAsync($"| {key.Runtime} | {key.Name} | {row} |".AsMemory(), cancellationToken).ConfigureAwait(false);
         }
 
         return 0;
     }
 
-    private static string Time(double nanoseconds) => string.Create(CultureInfo.InvariantCulture, $"{nanoseconds / 1_000:N1} µs");
+    private static string Time(BenchmarkCase each) => string.Create(CultureInfo.InvariantCulture, $"{each.Nanoseconds / 1_000:N1} µs");
 
-    private static string Bytes(long bytes) => string.Create(CultureInfo.InvariantCulture, $"{bytes:N0} B");
+    private static string Bytes(BenchmarkCase each) => string.Create(CultureInfo.InvariantCulture, $"{each.Bytes:N0} B");
 
     private static string Change(double before, double after)
         => before <= 0 ? "" : string.Create(CultureInfo.InvariantCulture, $"{(after - before) / before * 100:+0;-0;0} %");

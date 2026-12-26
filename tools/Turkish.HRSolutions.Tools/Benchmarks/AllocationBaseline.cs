@@ -62,8 +62,7 @@ public static class AllocationBaseline
         .ToDictionary(static columns => (Runtime: columns[0], Name: columns[1]), static columns => long.Parse(columns[2], CultureInfo.InvariantCulture));
 
     /// <summary>
-    /// Runtimes round and pad small objects, so 16 bytes are never a finding. A large case may move by a thousandth, because the
-    /// runtime grows its own buffers now and then.
+    /// Runtimes round and pad small objects, so 16 bytes are never a finding.
     /// </summary>
-    private static bool IsSame(long recorded, long measured) => Math.Abs(measured - recorded) <= Math.Max(16, recorded / 1_000);
+    private static bool IsSame(long recorded, long measured) => Math.Abs(measured - recorded) <= 16;
 }

@@ -24,6 +24,11 @@ public sealed partial class BenchmarkRun(IFileSystem fileSystem)
             cases.AddRange(report.RootElement.GetProperty("Benchmarks").EnumerateArray().Select(Read));
         }
 
+        if (cases.GroupBy(static each => (each.Runtime, each.Name)).FirstOrDefault(static group => group.Skip(1).Any()) is { Key: var twice })
+        {
+            throw new ToolRefusalException($"'{results}' has '{twice.Name}' on {twice.Runtime} twice. Give every run a folder of its own.");
+        }
+
         return cases.Count > 0 ? cases : throw new ToolRefusalException($"'{results}' has no full JSON report of a benchmark run.");
     }
 

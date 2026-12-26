@@ -23,16 +23,8 @@ public class EntryPointBenchmarks
         CalculationMode.NetToGross, 2021, MonthlyInput.Uniform(6_000m), Agi: AgiSettings.MarriedSpouseNotWorking(2), IsAgiIncludedInNet: true);
 
     private readonly SalaryCalculationRequest _invalid = new(CalculationMode.GrossToNet, 1900, MonthlyInput.Uniform(-1m));
-    private string _yearsPath = "";
-    private string _constantsPath = "";
-
-    /// <summary>Finds the parameter files beside the program.</summary>
-    [GlobalSetup]
-    public void FindFiles()
-    {
-        _yearsPath = Files.Path.Combine(AppContext.BaseDirectory, "year-constants.json");
-        _constantsPath = Files.Path.Combine(AppContext.BaseDirectory, "calculation-constants.json");
-    }
+    private readonly string _yearsPath = Files.Path.Combine(AppContext.BaseDirectory, "year-constants.json");
+    private readonly string _constantsPath = Files.Path.Combine(AppContext.BaseDirectory, "calculation-constants.json");
 
     /// <summary>A calculator with the embedded parameters, which the process has read before.</summary>
     [Benchmark]

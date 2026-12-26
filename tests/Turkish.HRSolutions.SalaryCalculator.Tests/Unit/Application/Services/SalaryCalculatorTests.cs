@@ -3,6 +3,8 @@ using Turkish.HRSolutions.SalaryCalculator.Application.Requests;
 using Turkish.HRSolutions.SalaryCalculator.Application.Services;
 using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Enums;
 using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Identifiers;
+using Turkish.HRSolutions.SalaryCalculator.Infrastructure.Providers;
+using Turkish.HRSolutions.SalaryCalculator.Tests.Unit.Infrastructure.Providers;
 
 namespace Turkish.HRSolutions.SalaryCalculator.Tests.Unit.Application.Services;
 
@@ -166,5 +168,22 @@ public sealed class SalaryCalculatorTests
         var back = Calculator.UseNetToGross.ForYear(2021).WithAgi(agi => agi.Unmarried()).WithAgiIncludedInNet().Calculate(months).Value;
 
         await Assert.That(back.MonthlyBreakdowns.Select(month => month.CalculatedGrossSalary).Distinct().Single()).IsEqualTo(minimumWage2021);
+    }
+
+    /// <summary>
+    /// Premiums of 98 % leave almost nothing of the minimum wage, so a line through the first two points aims far outside every range.
+    /// </summary>
+    [Test]
+    public async Task Calculate_Should_FindTheGross_When_TheRatesOfAFileAreExtreme()
+    {
+        var constants = new EmbeddedParameterSource("calculation-constants.json").ReadText().Value;
+        using var file = await TemporaryFile.CreateAsync(constants.Replace("\"SGKDeductionRate\": 0.14", "\"SGKDeductionRate\": 0.9810705876", StringComparison.Ordinal));
+        var calculator = SalaryCalculatorBuilder.Create(config => config
+            .UseEmbeddedResources()
+            .WithCustomConstantsProvider(CalculationConstantsProvider.FromFile(file.Path)));
+
+        var month = calculator.UseNetToGross.ForYear(2026).WithMinWageExemption(false).Calculate(250_000m).Value.MonthlyBreakdowns[0];
+
+        await Assert.That(month.NetSalary).IsEqualTo(250_000m).Within(0.001m);
     }
 }
