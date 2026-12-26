@@ -1,6 +1,4 @@
-using Turkish.HRSolutions.SalaryCalculator.Application.Responses;
-using Turkish.HRSolutions.SalaryCalculator.Application.Validation;
-using Turkish.HRSolutions.SalaryCalculator.Common.Results;
+using Turkish.HRSolutions.SalaryCalculator;
 using Turkish.HRSolutions.SalaryCalculatorApi.Contracts;
 
 namespace Turkish.HRSolutions.SalaryCalculatorApi.Extensions;

@@ -1,7 +1,4 @@
-using Turkish.HRSolutions.SalaryCalculator.Application.Requests;
-using Turkish.HRSolutions.SalaryCalculator.Common.Results;
-using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Enums;
-using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Identifiers;
+using Turkish.HRSolutions.SalaryCalculator;
 
 namespace Turkish.HRSolutions.SalaryCalculatorApi.Contracts;
 

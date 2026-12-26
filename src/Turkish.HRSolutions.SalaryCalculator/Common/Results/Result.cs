@@ -1,4 +1,4 @@
-namespace Turkish.HRSolutions.SalaryCalculator.Common.Results;
+namespace Turkish.HRSolutions.SalaryCalculator;
 
 /// <summary>
 /// Represents the result of an operation that has no return value.

@@ -1,7 +1,7 @@
 using System.Collections.Immutable;
 using System.Text.Json.Serialization;
 
-namespace Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Parameters;
+namespace Turkish.HRSolutions.SalaryCalculator;
 
 /// <summary>
 /// What the law fixes for one calendar year.

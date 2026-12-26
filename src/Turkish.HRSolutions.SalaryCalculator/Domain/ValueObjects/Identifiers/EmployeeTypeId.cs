@@ -1,4 +1,4 @@
-namespace Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Identifiers;
+namespace Turkish.HRSolutions.SalaryCalculator;
 
 /// <summary>
 /// Identifies an employee type for salary calculation.

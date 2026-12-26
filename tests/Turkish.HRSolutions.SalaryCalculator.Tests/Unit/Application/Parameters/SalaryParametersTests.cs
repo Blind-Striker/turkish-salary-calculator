@@ -1,8 +1,4 @@
 using TUnit.Assertions.Enums;
-using Turkish.HRSolutions.SalaryCalculator.Application.Parameters;
-using Turkish.HRSolutions.SalaryCalculator.Common.Exceptions;
-using Turkish.HRSolutions.SalaryCalculator.Common.Results;
-using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Parameters;
 using Turkish.HRSolutions.SalaryCalculator.Tests.Support;
 
 namespace Turkish.HRSolutions.SalaryCalculator.Tests.Unit.Application.Parameters;

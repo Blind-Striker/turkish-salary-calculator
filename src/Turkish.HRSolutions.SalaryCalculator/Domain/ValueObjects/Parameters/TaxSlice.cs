@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Parameters;
+namespace Turkish.HRSolutions.SalaryCalculator;
 
 /// <summary>
 /// One income tax bracket.

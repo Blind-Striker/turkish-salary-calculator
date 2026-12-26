@@ -1,8 +1,6 @@
 using System.Collections.Immutable;
-using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Enums;
-using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Identifiers;
 
-namespace Turkish.HRSolutions.SalaryCalculator.Application.Requests;
+namespace Turkish.HRSolutions.SalaryCalculator;
 
 /// <summary>
 /// Unified salary calculation request that supports all calculation modes.
@@ -16,14 +14,12 @@ namespace Turkish.HRSolutions.SalaryCalculator.Application.Requests;
 /// <b>Usage via fluent builder:</b>
 /// <code>
 /// // Gross to Net
-/// var request = SalaryCalculationRequest.For(2024)
-///     .WithMode(CalculationMode.GrossToNet)
+/// var request = SalaryCalculationRequest.For(2024, CalculationMode.GrossToNet)
 ///     .WithMonths(MonthlyInput.Uniform(50000m))
 ///     .Build();
 ///
 /// // Net to Gross with AGI included
-/// var request = SalaryCalculationRequest.For(2021)
-///     .WithMode(CalculationMode.NetToGross)
+/// var request = SalaryCalculationRequest.For(2021, CalculationMode.NetToGross)
 ///     .WithMonths(MonthlyInput.Uniform(5000m))
 ///     .WithAgi(AgiSettings.MarriedSpouseNotWorking(numberOfChildren: 2))
 ///     .WithAgiIncludedInNet()
@@ -31,8 +27,8 @@ namespace Turkish.HRSolutions.SalaryCalculator.Application.Requests;
 /// </code>
 /// </para>
 /// <para>
-/// <b>Alternative:</b> Use the mode-specific fluent builders
-/// (<see cref="Builders.GrossToNetBuilder"/>, etc.) for a more guided API.
+/// <b>Alternative:</b> Use the fluent calls of a calculator (<c>UseGrossToNet</c>, <c>UseNetToGross</c>,
+/// <c>UseTotalToGross</c>) for a more guided API.
 /// </para>
 /// </remarks>
 /// <param name="Mode">The calculation mode determining how the salary amount is interpreted.</param>
@@ -68,7 +64,20 @@ public sealed record SalaryCalculationRequest(
     /// <summary>
     /// Gets the monthly inputs. The request keeps its own copy, so a later change to a list or an array does not reach it.
     /// </summary>
-    public IReadOnlyList<MonthlyInput> Months { get; init => field = Freeze(value); } = Freeze(Months);
+    public IReadOnlyList<MonthlyInput> Months
+    {
+        get;
+        init
+        {
+            field = Freeze(value);
+
+            // New months in a copy take the place of the ones that could not be made.
+            MonthErrors = [];
+        }
+    } = Freeze(Months);
+
+    /// <summary>The errors that kept the months from being made. The calculation reports them together with those of the other input.</summary>
+    internal IReadOnlyList<Error> MonthErrors { get; init; } = [];
 
     /// <summary>
     /// Gets the employee type, defaulting to Standard if not specified.
@@ -85,16 +94,17 @@ public sealed record SalaryCalculationRequest(
         : Disability;
 
     /// <summary>
-    /// Starts building a salary calculation request for the specified year.
+    /// Starts building a salary calculation request for the specified year and direction.
     /// </summary>
     /// <param name="year">The calculation year.</param>
+    /// <param name="mode">What the entered salary means.</param>
     /// <returns>A builder to configure the request.</returns>
-    public static SalaryCalculationRequestBuilder For(int year) => new(year);
+    public static SalaryCalculationRequestBuilder For(int year, CalculationMode mode) => new(year, mode);
 
     /// <summary>
     /// Copies the months unless nobody can change them. A null list stays null, so that the calculation can answer with an error.
     /// </summary>
-    private static IReadOnlyList<MonthlyInput> Freeze(IReadOnlyList<MonthlyInput> months) => months switch
+    internal static IReadOnlyList<MonthlyInput> Freeze(IReadOnlyList<MonthlyInput> months) => months switch
     {
         null => null!,
         ImmutableArray<MonthlyInput> { IsDefault: true } => (ImmutableArray<MonthlyInput>)[],

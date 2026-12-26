@@ -1,7 +1,5 @@
 using System.Globalization;
 using System.Text.Json.Nodes;
-using Turkish.HRSolutions.SalaryCalculator.Application.Parameters;
-using Turkish.HRSolutions.SalaryCalculator.Common.Exceptions;
 using Turkish.HRSolutions.SalaryCalculator.Tests.Support;
 
 namespace Turkish.HRSolutions.SalaryCalculator.Tests.Reference;

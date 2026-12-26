@@ -1,5 +1,3 @@
-using Turkish.HRSolutions.SalaryCalculator.Common.Results;
-
 namespace Turkish.HRSolutions.SalaryCalculator.Tests.Unit.Common.Results;
 
 public sealed class ErrorTests

@@ -3,16 +3,6 @@ using System.Text.RegularExpressions;
 using Microsoft.Extensions.DependencyInjection;
 using Testably.Abstractions;
 using TUnit.Assertions.Enums;
-using Turkish.HRSolutions.SalaryCalculator.Application.Extensions;
-using Turkish.HRSolutions.SalaryCalculator.Application.Parameters;
-using Turkish.HRSolutions.SalaryCalculator.Application.Requests;
-using Turkish.HRSolutions.SalaryCalculator.Application.Responses;
-using Turkish.HRSolutions.SalaryCalculator.Application.Services;
-using Turkish.HRSolutions.SalaryCalculator.Application.Validation;
-using Turkish.HRSolutions.SalaryCalculator.Common.Results;
-using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Enums;
-using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Identifiers;
-using Turkish.HRSolutions.SalaryCalculator.Infrastructure.DependencyInjection;
 
 namespace Turkish.HRSolutions.SalaryCalculator.Tests.Documentation;
 
@@ -79,8 +69,8 @@ public sealed partial class ReadmeExamplesTests
         var calculator = SalaryCalculatorBuilder.Create();
         var result = calculator.UseGrossToNet.ForYear(2026).Calculate(60_000m);
 
-        var january = result.Value.MonthlyBreakdowns[0];
-        var december = result.Value.MonthlyBreakdowns[11];
+        var january = result.Value[MonthsOfYear.January];
+        var december = result.Value[MonthsOfYear.December];
         // end
 
         await Assert.That(january.EmployeeSgkDeduction + january.EmployeeUnemploymentInsuranceDeduction).IsEqualTo(9_000.00m).Within(0.005m);
@@ -105,6 +95,23 @@ public sealed partial class ReadmeExamplesTests
 
         await Assert.That(netToGross.Value.MonthlyBreakdowns[0].CalculatedGrossSalary).IsEqualTo(63_697.50m).Within(0.005m);
         await Assert.That(costToGross.Value.MonthlyBreakdowns[0].CalculatedGrossSalary).IsEqualTo(80_808.08m).Within(0.005m);
+    }
+
+    [Test]
+    public async Task Month_plan()
+    {
+        var calculator = Calculator;
+
+        // README
+        var plan = MonthPlan.All(60_000m)
+            .From(MonthsOfYear.July, 75_000m)
+            .Only(MonthsOfYear.March, workedDays: 20);
+
+        var planned = calculator.UseGrossToNet.ForYear(2026).Calculate(plan);
+        // end
+
+        await Assert.That(planned.Value.MonthlyBreakdowns[2].CalculatedGrossSalary).IsEqualTo(40_000m).Within(0.005m);
+        await Assert.That(planned.Value.MonthlyBreakdowns[11].CalculatedGrossSalary).IsEqualTo(75_000m).Within(0.005m);
     }
 
     [Test]
@@ -154,7 +161,7 @@ public sealed partial class ReadmeExamplesTests
         var researcher = calculator.UseGrossToNet
             .ForYear(2026)
             .WithEmployeeType(EmployeeTypeId.RnD5746)
-            .WithRnDSettings(rnd => rnd.WithEducation(EducationTypeId.Doctorate))
+            .WithEducation(EducationTypeId.Doctorate)
             .WithEmployerDiscount(EmployerSector.Other)
             .Calculate(MonthlyInput.Uniform(150_000m, workedDays: 30, rndDays: 25));
 
@@ -163,7 +170,7 @@ public sealed partial class ReadmeExamplesTests
 
         var family2021 = calculator.UseGrossToNet
             .ForYear(2021)
-            .WithAgi(agi => agi.SpouseNotWorking().WithChildren(2))
+            .WithAgi(AgiSettings.MarriedSpouseNotWorking(2))
             .Calculate(10_000m);
         // end
 
@@ -196,7 +203,7 @@ public sealed partial class ReadmeExamplesTests
         var calculator = Calculator;
 
         // README
-        var ignored = calculator.UseGrossToNet.ForYear(2026).WithAgi(agi => agi.Unmarried()).Calculate(60_000m);
+        var ignored = calculator.UseGrossToNet.ForYear(2026).WithAgi(AgiSettings.Unmarried()).Calculate(60_000m);
 
         var succeeded = ignored.IsSuccess;
         var warnings = ignored.Warnings.ToList();

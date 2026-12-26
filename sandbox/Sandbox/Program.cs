@@ -1,9 +1,6 @@
 using System.Globalization;
 using Spectre.Console;
 using Turkish.HRSolutions.SalaryCalculator;
-using Turkish.HRSolutions.SalaryCalculator.Application.Extensions;
-using Turkish.HRSolutions.SalaryCalculator.Application.Requests;
-using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Identifiers;
 
 var turkishCulture = CultureInfo.CreateSpecificCulture("tr-TR");
 

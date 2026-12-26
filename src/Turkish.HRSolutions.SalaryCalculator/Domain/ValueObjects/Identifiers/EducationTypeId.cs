@@ -1,4 +1,4 @@
-namespace Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Identifiers;
+namespace Turkish.HRSolutions.SalaryCalculator;
 
 /// <summary>
 /// Identifies an education type for R&amp;D (Law 5746) exemption calculation.

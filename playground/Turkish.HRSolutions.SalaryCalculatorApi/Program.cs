@@ -1,9 +1,6 @@
 using Microsoft.AspNetCore.Diagnostics;
 using Scalar.AspNetCore;
-using Turkish.HRSolutions.SalaryCalculator.Application.Services;
-using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Enums;
-using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Identifiers;
-using Turkish.HRSolutions.SalaryCalculator.Infrastructure.DependencyInjection;
+using Turkish.HRSolutions.SalaryCalculator;
 using Turkish.HRSolutions.SalaryCalculatorApi;
 using Turkish.HRSolutions.SalaryCalculatorApi.Contracts;
 using Turkish.HRSolutions.SalaryCalculatorApi.Extensions;

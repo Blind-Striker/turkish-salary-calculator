@@ -1,7 +1,7 @@
 using System.Text.Json.Serialization;
-using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Enums;
+using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Parameters;
 
-namespace Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Parameters;
+namespace Turkish.HRSolutions.SalaryCalculator;
 
 /// <summary>
 /// The premium rates that the employer pays from a given month on, until the next period starts.

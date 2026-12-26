@@ -1,10 +1,3 @@
-using Turkish.HRSolutions.SalaryCalculator.Application.Extensions;
-using Turkish.HRSolutions.SalaryCalculator.Application.Requests;
-using Turkish.HRSolutions.SalaryCalculator.Application.Services;
-using Turkish.HRSolutions.SalaryCalculator.Common.Results;
-using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Enums;
-using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Identifiers;
-
 namespace Turkish.HRSolutions.SalaryCalculator.Tests.Unit.Application.Builders;
 
 public sealed class NetToGrossBuilderTests
@@ -93,13 +86,13 @@ public sealed class NetToGrossBuilderTests
 
         var withoutAgi = calculator.UseNetToGross
             .ForYear(2021)
-            .WithAgi(a => a.SpouseNotWorking().WithChildren(2))
+            .WithAgi(AgiSettings.MarriedSpouseNotWorking(2))
             .WithAgiIncludedInNet(false)
             .Calculate(25_000m);
 
         var withAgi = calculator.UseNetToGross
             .ForYear(2021)
-            .WithAgi(a => a.SpouseNotWorking().WithChildren(2))
+            .WithAgi(AgiSettings.MarriedSpouseNotWorking(2))
             .WithAgiIncludedInNet(true)
             .Calculate(25_000m);
 
@@ -169,19 +162,5 @@ public sealed class NetToGrossBuilderTests
             .Build(MonthlyInput.Uniform(30_000m));
 
         await Assert.That(request.IsPensioner).IsTrue();
-    }
-
-    [Test]
-    public async Task Calculate_With_ResultMonths_Should_PropagateFailure()
-    {
-        var calculator = CreateCalculator();
-        var failedMonths = Result<IReadOnlyList<MonthlyInput>>.Failure(
-            ErrorCode.InvalidMonthCount, "Test failure");
-
-        var result = calculator.UseNetToGross
-            .ForYear(2024)
-            .Calculate(failedMonths);
-
-        await Assert.That(result.IsFailure).IsTrue();
     }
 }

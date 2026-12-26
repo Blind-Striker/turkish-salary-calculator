@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Parameters;
+namespace Turkish.HRSolutions.SalaryCalculator;
 
 /// <summary>
 /// A gross minimum wage and the month from which it applies.

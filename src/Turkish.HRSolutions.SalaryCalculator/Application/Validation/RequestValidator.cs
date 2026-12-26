@@ -1,8 +1,4 @@
 using System.Globalization;
-using Turkish.HRSolutions.SalaryCalculator.Application.Parameters;
-using Turkish.HRSolutions.SalaryCalculator.Application.Requests;
-using Turkish.HRSolutions.SalaryCalculator.Common.Results;
-using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Identifiers;
 using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Parameters;
 
 namespace Turkish.HRSolutions.SalaryCalculator.Application.Validation;
@@ -28,7 +24,15 @@ internal sealed class RequestValidator(SalaryParameters parameters)
         CheckYear(request.Year, year, issues);
         CheckEmployeeType(request.EmployeeType, employeeType, issues);
         CheckChoices(request, issues);
-        CheckMonths(request.Months, issues);
+
+        if (request.MonthErrors.Count > 0)
+        {
+            issues.AddRange(request.MonthErrors);
+        }
+        else
+        {
+            CheckMonths(request.Months, issues);
+        }
 
         if (year is not null && employeeType is not null && request.Months is not null)
         {

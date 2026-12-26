@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Parameters;
+namespace Turkish.HRSolutions.SalaryCalculator;
 
 /// <summary>
 /// An education type of R&amp;D personnel and its income tax exemption.

@@ -1,117 +1,89 @@
-using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Enums;
-using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Identifiers;
+using System.Diagnostics.Contracts;
+using System.Runtime.InteropServices;
+using Turkish.HRSolutions.SalaryCalculator.Application.Builders;
 
-namespace Turkish.HRSolutions.SalaryCalculator.Application.Requests;
+namespace Turkish.HRSolutions.SalaryCalculator;
 
 /// <summary>
-/// Fluent builder for <see cref="SalaryCalculationRequest"/>.
+/// Fluent builder for <see cref="SalaryCalculationRequest"/>. Every step returns a new value and leaves this one as it is.
 /// </summary>
-public sealed class SalaryCalculationRequestBuilder
+[StructLayout(LayoutKind.Auto)]
+public readonly record struct SalaryCalculationRequestBuilder
 {
-    private readonly int _year;
-    private CalculationMode _mode = CalculationMode.GrossToNet;
-    private IReadOnlyList<MonthlyInput>? _months;
-    private EmployeeTypeId _employeeType;
-    private DisabilityDegreeId _disability;
-    private bool _isPensioner;
-    private bool _applyMinWageExemption = true;
-    private EmployerSector? _employerDiscount;
-    private AgiSettings? _agi;
-    private RnDSettings? _rnd;
-    private bool _isAgiIncludedInNet;
+    internal SalaryCalculationRequestBuilder(int year, CalculationMode mode) => Settings = new CalculationSettings(mode, year);
 
-    internal SalaryCalculationRequestBuilder(int year) => _year = year;
+    private CalculationSettings Settings { get; init; }
+
+    private IReadOnlyList<MonthlyInput>? Months { get; init; }
+
+    private IReadOnlyList<Error> MonthErrors { get; init; } = [];
 
     /// <summary>
-    /// Sets the calculation mode.
+    /// Sets the monthly input data. The builder keeps its own copy.
     /// </summary>
-    public SalaryCalculationRequestBuilder WithMode(CalculationMode mode)
-    {
-        _mode = mode;
-        return this;
-    }
+    [Pure]
+    public SalaryCalculationRequestBuilder WithMonths(IReadOnlyList<MonthlyInput> months) => this with { Months = SalaryCalculationRequest.Freeze(months), MonthErrors = [] };
 
     /// <summary>
-    /// Sets the monthly input data.
+    /// Sets the months from a plan. The calculation, not <see cref="Build"/>, reports the errors of the plan.
     /// </summary>
-    public SalaryCalculationRequestBuilder WithMonths(IReadOnlyList<MonthlyInput> months)
+    [Pure]
+    public SalaryCalculationRequestBuilder WithMonths(MonthPlan plan)
     {
-        _months = months;
-        return this;
+        ArgumentNullException.ThrowIfNull(plan);
+
+        var months = plan.ToMonths();
+        return this with { Months = months.GetValueOrDefault([]), MonthErrors = months.Errors };
     }
 
     /// <summary>
     /// Sets the employee type.
     /// </summary>
-    public SalaryCalculationRequestBuilder WithEmployeeType(EmployeeTypeId employeeType)
-    {
-        _employeeType = employeeType;
-        return this;
-    }
+    [Pure]
+    public SalaryCalculationRequestBuilder WithEmployeeType(EmployeeTypeId employeeType) => this with { Settings = Settings with { EmployeeType = employeeType } };
 
     /// <summary>
     /// Sets the disability degree.
     /// </summary>
-    public SalaryCalculationRequestBuilder WithDisability(DisabilityDegreeId disability)
-    {
-        _disability = disability;
-        return this;
-    }
+    [Pure]
+    public SalaryCalculationRequestBuilder WithDisability(DisabilityDegreeId disability) => this with { Settings = Settings with { Disability = disability } };
 
     /// <summary>
     /// Sets the pensioner flag.
     /// </summary>
-    public SalaryCalculationRequestBuilder AsPensioner(bool isPensioner = true)
-    {
-        _isPensioner = isPensioner;
-        return this;
-    }
+    [Pure]
+    public SalaryCalculationRequestBuilder AsPensioner(bool isPensioner = true) => this with { Settings = Settings with { IsPensioner = isPensioner } };
 
     /// <summary>
     /// Sets whether to apply minimum wage tax exemption (2022+).
     /// </summary>
-    public SalaryCalculationRequestBuilder WithMinWageExemption(bool apply = true)
-    {
-        _applyMinWageExemption = apply;
-        return this;
-    }
+    [Pure]
+    public SalaryCalculationRequestBuilder WithMinWageExemption(bool apply = true) => this with { Settings = Settings with { IsMinWageExemptionOff = !apply } };
 
     /// <summary>
     /// Applies the employer discount on the SGK premium (Law 5510, article 81) for the sector of the workplace; null leaves it out.
     /// </summary>
-    public SalaryCalculationRequestBuilder WithEmployerDiscount(EmployerSector? sector)
-    {
-        _employerDiscount = sector;
-        return this;
-    }
+    [Pure]
+    public SalaryCalculationRequestBuilder WithEmployerDiscount(EmployerSector? sector) => this with { Settings = Settings with { EmployerDiscount = sector } };
 
     /// <summary>
-    /// Sets AGI settings for years before 2022.
+    /// Sets AGI settings for years before 2022; null leaves the allowance out.
     /// </summary>
-    public SalaryCalculationRequestBuilder WithAgi(AgiSettings agi)
-    {
-        _agi = agi;
-        return this;
-    }
+    [Pure]
+    public SalaryCalculationRequestBuilder WithAgi(AgiSettings? agi) => this with { Settings = Settings with { Agi = agi } };
 
     /// <summary>
-    /// Sets R&amp;D settings for 5746 employee types.
+    /// Sets R&amp;D settings for 5746 employee types; null means other personnel.
     /// </summary>
-    public SalaryCalculationRequestBuilder WithRnD(RnDSettings rnd)
-    {
-        _rnd = rnd;
-        return this;
-    }
+    [Pure]
+    public SalaryCalculationRequestBuilder WithRnD(RnDSettings? rnd) => this with { Settings = Settings with { Education = rnd?.Education } };
 
     /// <summary>
     /// Sets whether the desired net salary includes AGI amount.
     /// Only applicable for <see cref="CalculationMode.NetToGross"/> calculations.
     /// </summary>
-    public SalaryCalculationRequestBuilder WithAgiIncludedInNet(bool include = true)
-    {
-        _isAgiIncludedInNet = include;
-        return this;
-    }
+    [Pure]
+    public SalaryCalculationRequestBuilder WithAgiIncludedInNet(bool include = true) => this with { Settings = Settings with { IsAgiIncludedInNet = include } };
 
     /// <summary>
     /// Builds the request. Throws if required fields are missing.
@@ -119,22 +91,11 @@ public sealed class SalaryCalculationRequestBuilder
     /// <exception cref="InvalidOperationException">Thrown if months are not specified.</exception>
     public SalaryCalculationRequest Build()
     {
-        if (_months is null || _months.Count == 0)
+        if (Months is null || (Months.Count == 0 && MonthErrors.Count == 0))
         {
             throw new InvalidOperationException("Monthly input data is required. Use WithMonths() to specify.");
         }
 
-        return new SalaryCalculationRequest(
-            _mode,
-            _year,
-            _months,
-            _employeeType,
-            _disability,
-            _isPensioner,
-            _applyMinWageExemption,
-            _employerDiscount,
-            _agi,
-            _rnd,
-            _isAgiIncludedInNet);
+        return Settings.ToRequest(Months, MonthErrors);
     }
 }

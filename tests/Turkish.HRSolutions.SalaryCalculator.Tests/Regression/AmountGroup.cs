@@ -1,11 +1,6 @@
 using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
-using Turkish.HRSolutions.SalaryCalculator.Application.Parameters;
-using Turkish.HRSolutions.SalaryCalculator.Application.Requests;
-using Turkish.HRSolutions.SalaryCalculator.Application.Responses;
-using Turkish.HRSolutions.SalaryCalculator.Application.Services;
-using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Enums;
 using Turkish.HRSolutions.SalaryCalculator.Tests.Reference;
 
 namespace Turkish.HRSolutions.SalaryCalculator.Tests.Regression;

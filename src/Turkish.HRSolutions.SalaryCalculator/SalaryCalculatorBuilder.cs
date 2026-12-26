@@ -1,4 +1,3 @@
-using Turkish.HRSolutions.SalaryCalculator.Application.Parameters;
 using Turkish.HRSolutions.SalaryCalculator.Application.Services;
 
 namespace Turkish.HRSolutions.SalaryCalculator;

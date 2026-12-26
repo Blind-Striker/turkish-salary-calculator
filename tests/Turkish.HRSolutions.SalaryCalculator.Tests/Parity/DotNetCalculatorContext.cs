@@ -1,7 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
 using TUnit.Core.Interfaces;
-using Turkish.HRSolutions.SalaryCalculator.Application.Services;
-using Turkish.HRSolutions.SalaryCalculator.Infrastructure.DependencyInjection;
 
 namespace Turkish.HRSolutions.SalaryCalculator.Tests.Parity;
 

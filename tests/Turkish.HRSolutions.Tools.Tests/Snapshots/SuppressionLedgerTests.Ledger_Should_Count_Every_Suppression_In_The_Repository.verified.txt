@@ -2,7 +2,7 @@
 A change that adds, removes or alters a suppression updates this file in the same commit.
 
 build-switch: 14
-editorconfig: 74
+editorconfig: 76
 globalconfig: 1
 
 build-switch .github/workflows/ci.yml [command line] RunAnalyzers = false x4
@@ -80,6 +80,8 @@ editorconfig .editorconfig [*.cs] dotnet_diagnostic.VSTHRD200.severity = suggest
 editorconfig .editorconfig [*.{cs,vb}] dotnet_code_quality_unused_parameters = all
 editorconfig .editorconfig [*.{g.cs,generated.cs,designer.cs}] generated_code = true
 editorconfig .editorconfig [playground/Turkish.HRSolutions.ServiceDefaults/ServiceConfigurationExtensions.cs] dotnet_diagnostic.IDE0130.severity = none
+editorconfig .editorconfig [src/Turkish.HRSolutions.SalaryCalculator/**/*.cs] dotnet_diagnostic.IDE0130.severity = none
+editorconfig .editorconfig [src/Turkish.HRSolutions.SalaryCalculator/Application/Responses/YearlySalarySnapshot.cs] dotnet_diagnostic.CA1043.severity = none
 editorconfig .editorconfig [src/Turkish.HRSolutions.SalaryCalculator/Common/Results/Error.cs] dotnet_diagnostic.CA1716.severity = none
 editorconfig .editorconfig [src/Turkish.HRSolutions.SalaryCalculator/Common/Results/Result.cs] dotnet_diagnostic.CA1000.severity = none
 editorconfig .editorconfig [src/Turkish.HRSolutions.SalaryCalculator/Common/Results/Result.cs] dotnet_diagnostic.CA1024.severity = none

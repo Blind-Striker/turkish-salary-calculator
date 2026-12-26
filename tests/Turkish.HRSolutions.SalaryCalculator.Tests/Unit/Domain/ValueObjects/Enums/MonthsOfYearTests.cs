@@ -1,5 +1,3 @@
-using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Enums;
-
 namespace Turkish.HRSolutions.SalaryCalculator.Tests.Unit.Domain.ValueObjects.Enums;
 
 public sealed class MonthsOfYearTests

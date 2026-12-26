@@ -1,9 +1,7 @@
 using System.Globalization;
 using System.Runtime.InteropServices;
-using Turkish.HRSolutions.SalaryCalculator.Common.Results;
-using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Enums;
 
-namespace Turkish.HRSolutions.SalaryCalculator.Application.Requests;
+namespace Turkish.HRSolutions.SalaryCalculator;
 
 /// <summary>
 /// Represents a single month's input for salary calculation.

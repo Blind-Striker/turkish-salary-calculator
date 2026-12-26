@@ -1,5 +1,3 @@
-using Turkish.HRSolutions.SalaryCalculator.Application.Services;
-
 namespace Turkish.HRSolutions.SalaryCalculator.Tests.Reference;
 
 /// <summary>

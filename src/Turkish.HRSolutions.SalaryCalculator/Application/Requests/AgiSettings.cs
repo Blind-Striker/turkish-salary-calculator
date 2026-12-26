@@ -1,6 +1,4 @@
-using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Identifiers;
-
-namespace Turkish.HRSolutions.SalaryCalculator.Application.Requests;
+namespace Turkish.HRSolutions.SalaryCalculator;
 
 /// <summary>
 /// AGI (Asgari Geçim İndirimi / Minimum Living Allowance) settings.

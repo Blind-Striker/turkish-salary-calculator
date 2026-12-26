@@ -1,11 +1,9 @@
 using System.Collections.Immutable;
-using Turkish.HRSolutions.SalaryCalculator.Common.Exceptions;
+using Turkish.HRSolutions.SalaryCalculator.Application.Parameters;
 using Turkish.HRSolutions.SalaryCalculator.Domain.Services;
-using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Identifiers;
-using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Parameters;
 using Turkish.HRSolutions.SalaryCalculator.Infrastructure;
 
-namespace Turkish.HRSolutions.SalaryCalculator.Application.Parameters;
+namespace Turkish.HRSolutions.SalaryCalculator;
 
 /// <summary>
 /// The wages, brackets and rates that a calculator uses: those that ship with the library, your own, or both.

@@ -1,4 +1,4 @@
-namespace Turkish.HRSolutions.SalaryCalculator.Common.Results;
+namespace Turkish.HRSolutions.SalaryCalculator;
 
 /// <summary>
 /// Indicates whether an error is blocking or can be safely ignored.

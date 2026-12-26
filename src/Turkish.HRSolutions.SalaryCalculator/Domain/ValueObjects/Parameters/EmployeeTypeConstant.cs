@@ -1,6 +1,7 @@
 using System.Text.Json.Serialization;
+using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Parameters;
 
-namespace Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Parameters;
+namespace Turkish.HRSolutions.SalaryCalculator;
 
 /// <summary>
 /// An employee type and the rules that apply to it.

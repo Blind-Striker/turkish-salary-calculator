@@ -1,6 +1,4 @@
-using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Identifiers;
-
-namespace Turkish.HRSolutions.SalaryCalculator.Application.Requests;
+namespace Turkish.HRSolutions.SalaryCalculator;
 
 /// <summary>
 /// R&amp;D (Law 5746) exemption settings for education-based income tax exemption.

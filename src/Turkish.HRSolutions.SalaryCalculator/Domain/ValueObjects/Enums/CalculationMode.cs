@@ -1,4 +1,4 @@
-namespace Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Enums;
+namespace Turkish.HRSolutions.SalaryCalculator;
 
 /// <summary>
 /// The amount that is known and the one that is searched.

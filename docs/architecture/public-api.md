@@ -8,29 +8,42 @@ What a user of the library sees, and the rules behind it. The [README](../../REA
 
 ```text
 UseGrossToNet / UseNetToGross / UseTotalToGross ─┐
-SalaryCalculationRequest.For(year)… ─────────────┼─► SalaryCalculationRequest ─► ISalaryCalculator.Calculate ─► Result<YearlySalarySnapshot>
+SalaryCalculationRequest.For(year, mode)… ───────┼─► SalaryCalculationRequest ─► ISalaryCalculator.Calculate ─► Result<YearlySalarySnapshot>
 new SalaryCalculationRequest(…) ─────────────────┘
 ```
 
 The request record is the contract, builders only fill it ([ADR-0002](../adr/0002-the-request-is-the-contract.md)). A new
-setting is an optional `init` property of the record, a method on `SalaryCalculationBuilder<TBuilder>` and one on
-`SalaryCalculationRequestBuilder`. A setting for one mode belongs to the builder of that mode, as `WithAgiIncludedInNet`.
+setting is an optional `init` property of the record, a property of the internal `CalculationSettings`, a method on
+`Calculation<TDirection>` and one on `SalaryCalculationRequestBuilder`. A setting for one direction is an extension method for that
+direction, as `WithAgiIncludedInNet`.
 
+- **The direction comes first, then the year.** An entry point returns a `YearStep<TDirection>` that offers only `ForYear`, so the
+  compiler refuses a calculation without a year. `SalaryCalculationRequest.For` asks for both at once.
+- **A fluent step is a new value.** `Calculation<TDirection>` and `SalaryCalculationRequestBuilder` are immutable structs and allocate
+  nothing. Setting something twice
+  replaces it as a whole. Every step carries `[Pure]`, so that an analyzer can warn about a step whose result nobody uses.
 - **Requests are immutable and unchecked.** A request copies its months, so a later change to the array does not reach it ([ADR-0006](../adr/0006-requests-do-not-check-themselves.md)).
 - **A year always has twelve months, January to December in order.** A month without work has salary 0 or 0 days.
-  `MonthlyInput.Uniform`, `FillForward` and `FillBackward` make them. `FillForward` insists on January, because a guess for
+  `MonthPlan`, `MonthlyInput.Uniform`, `FillForward` and `FillBackward` make them. In a plan `Only` wins over `From`, and nothing is
+  reduced in silence: more R&D days than worked days are an error. `FillForward` insists on January, because a guess for
   the months before would change the cumulative tax base: a person hired in March starts with zero, not with the minimum wage.
 - **Identifiers are open values** ([ADR-0004](../adr/0004-identifiers-are-open-values.md)): `EmployeeTypeId.FromId(42)` is
   valid when the caller's own parameters define type 42.
 - **The snapshot is immutable and not rounded.** Totals are stored. Averages and sums within a month are computed when read, so
   each has one definition. An average divides by the months with a salary. The half-year totals and averages are there for the
-  half-yearly cost reports of TÜBİTAK projects.
+  half-yearly cost reports of TÜBİTAK projects. `snapshot[MonthsOfYear.March]` is a month by its name.
+
+## One namespace
+
+Every public type declares `Turkish.HRSolutions.SalaryCalculator`, also `AddSalaryCalculator`, so one `using` finds the whole
+library. Internal types keep the namespace of their folder. `NamespacePolicyTests` checks both.
 
 ## Errors and warnings
 
 `Calculate` returns all errors at once and never throws for input
-([ADR-0003](../adr/0003-results-instead-of-exceptions.md)). The rule for a new check: input that would give wrong amounts is
-an error; a setting that has no effect is a warning.
+([ADR-0003](../adr/0003-results-instead-of-exceptions.md)). Months that could not be made give their own errors in
+place of the check of the months. Only a `default` value of `Calculation<TDirection>`, which has no calculator, throws. The rule for
+a new check: input that would give wrong amounts is an error; a setting that has no effect is a warning.
 
 | Code | Meaning |
 |---|---|

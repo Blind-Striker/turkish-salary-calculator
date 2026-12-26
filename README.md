@@ -21,13 +21,12 @@ the minimum living allowance (_AGI_), disability, pensioners and the R&D incenti
 
 ```csharp
 using Turkish.HRSolutions.SalaryCalculator;
-using Turkish.HRSolutions.SalaryCalculator.Application.Extensions;
 
 var calculator = SalaryCalculatorBuilder.Create();
 var result = calculator.UseGrossToNet.ForYear(2026).Calculate(60_000m);
 
-var january = result.Value.MonthlyBreakdowns[0];
-var december = result.Value.MonthlyBreakdowns[11];
+var january = result.Value[MonthsOfYear.January];
+var december = result.Value[MonthsOfYear.December];
 ```
 
 The same gross wage gives another net wage later in the year, because the income tax brackets apply to the sum since January:
@@ -42,18 +41,7 @@ The same gross wage gives another net wage later in the year, because the income
 
 Create the calculator once and share it. It is thread-safe and keeps no state between calculations.
 
-The examples below continue with this `calculator` and use these namespaces:
-
-```csharp
-using Turkish.HRSolutions.SalaryCalculator;
-using Turkish.HRSolutions.SalaryCalculator.Application.Extensions;
-using Turkish.HRSolutions.SalaryCalculator.Application.Parameters;
-using Turkish.HRSolutions.SalaryCalculator.Application.Requests;
-using Turkish.HRSolutions.SalaryCalculator.Application.Validation;
-using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Enums;
-using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Identifiers;
-using Turkish.HRSolutions.SalaryCalculator.Infrastructure.DependencyInjection;
-```
+The examples below continue with this `calculator`. They need no other `using`: every type of the library is in this one namespace.
 
 ## The other two directions
 
@@ -69,7 +57,22 @@ worked.
 
 ## Months that differ
 
-`FillForward` holds a value until the next entry; here, a raise in July. A person hired in March starts with zero.
+A `MonthPlan` starts with twelve equal months and changes some of them. `From` holds until December or the next `From`, and
+`Only` is for one month:
+
+```csharp
+var plan = MonthPlan.All(60_000m)
+    .From(MonthsOfYear.July, 75_000m)
+    .Only(MonthsOfYear.March, workedDays: 20);
+
+var planned = calculator.UseGrossToNet.ForYear(2026).Calculate(plan);
+```
+
+What you do not name keeps its value. The order of the calls matters only when two of them set the same thing for the same month:
+the last one counts. A person hired in March starts with zero:
+`MonthPlan.All(0m).From(MonthsOfYear.March, 60_000m)`.
+
+`FillForward` does the same for a list of months and salaries. It holds a value until the next entry:
 
 ```csharp
 var raise = MonthlyInput.FillForward(
@@ -84,7 +87,7 @@ var withRaise = calculator.UseGrossToNet.ForYear(2026).Calculate(raise);
 var newHire = calculator.UseGrossToNet.ForYear(2026).Calculate(hiredInMarch);
 ```
 
-For worked days and R&D days, write the months yourself:
+Months that come from somewhere else, such as a database, you can write yourself:
 
 ```csharp
 var months = MonthsOfYear.AllMonths
@@ -96,11 +99,14 @@ var withAbsence = calculator.UseGrossToNet.ForYear(2026).Calculate(months);
 
 ## The situation of the employee
 
+Every step returns a new calculation and leaves the one before as it is. So you can keep a calculation and use it for many
+salaries, and a step whose result you do not use has no effect.
+
 ```csharp
 var researcher = calculator.UseGrossToNet
     .ForYear(2026)
     .WithEmployeeType(EmployeeTypeId.RnD5746)
-    .WithRnDSettings(rnd => rnd.WithEducation(EducationTypeId.Doctorate))
+    .WithEducation(EducationTypeId.Doctorate)
     .WithEmployerDiscount(EmployerSector.Other)
     .Calculate(MonthlyInput.Uniform(150_000m, workedDays: 30, rndDays: 25));
 
@@ -109,7 +115,7 @@ var disabled = calculator.UseGrossToNet.ForYear(2026).WithDisability(DisabilityD
 
 var family2021 = calculator.UseGrossToNet
     .ForYear(2021)
-    .WithAgi(agi => agi.SpouseNotWorking().WithChildren(2))
+    .WithAgi(AgiSettings.MarriedSpouseNotWorking(2))
     .Calculate(10_000m);
 ```
 
@@ -120,8 +126,8 @@ var family2021 = calculator.UseGrossToNet
 | `WithDisability` | none | Deducts the amount of the degree from the income tax base |
 | `AsPensioner` | no | SGDP instead of the SGK premium, no unemployment insurance |
 | `WithMinWageExemption` | on | The exemption of 2022 and later. Switch it off for a second employer. Before 2022 it matters only for 17103 and 27103 |
-| `WithAgi` | none | The minimum living allowance, until 2021 |
-| `WithRnDSettings` | other personnel | The education that decides the income tax share of Law 5746 |
+| `WithAgi` | none | The minimum living allowance, until 2021: an `AgiSettings` with the spouse and the children |
+| `WithEducation` | other personnel | The education that decides the income tax share of Law 5746 |
 | `WithAgiIncludedInNet` | no | Net to gross only: the entered net wage contains AGI |
 
 | `EmployeeTypeId` | For |
@@ -134,7 +140,7 @@ var family2021 = calculator.UseGrossToNet
 
 ## Results, errors and warnings
 
-`Calculate` does not throw for wrong input. It returns every mistake at once:
+`Calculate` does not throw for wrong input. It returns every mistake at once, also those of the months:
 
 ```csharp
 var wrong = calculator.UseGrossToNet.ForYear(1999).Calculate(-1m);
@@ -147,7 +153,7 @@ var messages = wrong.IsFailure
 A setting that has no effect, such as AGI in 2026, does not stop the calculation. It adds a warning:
 
 ```csharp
-var ignored = calculator.UseGrossToNet.ForYear(2026).WithAgi(agi => agi.Unmarried()).Calculate(60_000m);
+var ignored = calculator.UseGrossToNet.ForYear(2026).WithAgi(AgiSettings.Unmarried()).Calculate(60_000m);
 
 var succeeded = ignored.IsSuccess;
 var warnings = ignored.Warnings.ToList();

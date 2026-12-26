@@ -1,10 +1,3 @@
-using Turkish.HRSolutions.SalaryCalculator.Application.Extensions;
-using Turkish.HRSolutions.SalaryCalculator.Application.Requests;
-using Turkish.HRSolutions.SalaryCalculator.Application.Services;
-using Turkish.HRSolutions.SalaryCalculator.Common.Results;
-using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Enums;
-using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Identifiers;
-
 namespace Turkish.HRSolutions.SalaryCalculator.Tests.Unit.Application.Builders;
 
 public sealed class GrossToNetBuilderTests
@@ -107,7 +100,7 @@ public sealed class GrossToNetBuilderTests
 
         var request = calculator.UseGrossToNet
             .ForYear(2021)
-            .WithAgi(a => a.SpouseNotWorking().WithChildren(3))
+            .WithAgi(AgiSettings.MarriedSpouseNotWorking(3))
             .Build(MonthlyInput.Uniform(30_000m));
 
         await Assert.That(request.Agi).IsNotNull();
@@ -116,14 +109,14 @@ public sealed class GrossToNetBuilderTests
     }
 
     [Test]
-    public async Task WithRnDSettings_Should_SetRnDSettings()
+    public async Task WithEducation_Should_SetRnDSettings()
     {
         var calculator = CreateCalculator();
 
         var request = calculator.UseGrossToNet
             .ForYear(2024)
             .WithEmployeeType(EmployeeTypeId.RnD5746)
-            .WithRnDSettings(r => r.WithEducation(EducationTypeId.Doctorate))
+            .WithEducation(EducationTypeId.Doctorate)
             .Build(MonthlyInput.Uniform(80_000m));
 
         await Assert.That(request.RnD).IsNotNull();
@@ -154,20 +147,6 @@ public sealed class GrossToNetBuilderTests
             .Calculate(months);
 
         await Assert.That(result.IsSuccess).IsTrue();
-    }
-
-    [Test]
-    public async Task Calculate_With_ResultMonths_Should_PropagateFailure()
-    {
-        var calculator = CreateCalculator();
-        var failedMonths = Result<IReadOnlyList<MonthlyInput>>.Failure(
-            ErrorCode.InvalidMonthCount, "Test failure");
-
-        var result = calculator.UseGrossToNet
-            .ForYear(2024)
-            .Calculate(failedMonths);
-
-        await Assert.That(result.IsFailure).IsTrue();
     }
 
     [Test]

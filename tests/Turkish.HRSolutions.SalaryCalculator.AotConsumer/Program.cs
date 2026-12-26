@@ -1,11 +1,6 @@
 using System.Globalization;
 using Microsoft.Extensions.DependencyInjection;
 using Turkish.HRSolutions.SalaryCalculator;
-using Turkish.HRSolutions.SalaryCalculator.Application.Parameters;
-using Turkish.HRSolutions.SalaryCalculator.Application.Requests;
-using Turkish.HRSolutions.SalaryCalculator.Application.Services;
-using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Enums;
-using Turkish.HRSolutions.SalaryCalculator.Infrastructure.DependencyInjection;
 
 // Uses the library as a native program does: calculators from every source, every mode, and the memory of one year.
 // The exit code is the number of faults.
@@ -49,6 +44,12 @@ foreach (var (name, calculator) in calculators)
         Console.WriteLine(string.Create(CultureInfo.InvariantCulture, $"{(isRight ? "ok   " : "FAULT")} {name}, {mode}: gross {gross:F2}, {bytes} bytes"));
     }
 }
+
+// The fluent calls are generic over the direction, and a native program holds only the directions that it uses.
+var fluentGross = calculators[0].Calculator.UseNetToGross.ForYear(2026).WithAgiIncludedInNet(false).Calculate(47_356.62m).Value.MonthlyBreakdowns[0].CalculatedGrossSalary;
+var isFluentRight = Math.Abs(fluentGross - 60_000m) <= 0.01m;
+faults += isFluentRight ? 0 : 1;
+Console.WriteLine(string.Create(CultureInfo.InvariantCulture, $"{(isFluentRight ? "ok   " : "FAULT")} fluent calls: gross {fluentGross:F2}"));
 
 // The version comes from an attribute and the hash from JSON that is written, which a trimmed program can lose.
 var embedded = SalaryParameters.Embedded.Revision;

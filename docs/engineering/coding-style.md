@@ -146,8 +146,9 @@ for a pile of static steps.
   that one concept uses lives in that concept's folder, and `Common/` holds only what several layers share.
   `Internal/` holds a concept's implementation where its folder also has public types, and a file under any
   `Internal/` folder is internal.
-- **In the library a folder is a namespace, and a namespace is API surface.** Moving a public type to another folder changes
-  its namespace and breaks callers, so it is a change of the public API and not of the layout.
+- **In the library a folder is placement, and a namespace is API surface.** A public type declares
+  `Turkish.HRSolutions.SalaryCalculator`, wherever its file stands, so moving it breaks no caller. An internal type declares the
+  namespace of its folder. `NamespacePolicyTests` checks both in place of IDE0130.
 - **A test project mirrors the layout of the project under test**: the folder path of a
   SUT predicts the folder path of its tests (`testing.md` owns the rule). In the library's test project the mirrored tree
   stands below `Unit/`.
@@ -216,5 +217,5 @@ preferences.
 | Generated output and wire models (introduction, §3) | Nothing is generated |
 | Native interop holders as a static home (§2) | No native call |
 | The SDK takes no DI dependency (§2) | One package with interfaces only, so that `AddSalaryCalculator` does not need a second package. The roadmap holds the split |
-| The shipped library in vertical slices with flat namespaces, `Models/` and `Abstractions/` groups, a root `Internal/`, `Hosting/`, and the namespace-policy test (§4) | The maintainer chose layers in February 2026. A move now would change the namespace of every public type |
-| DI extension methods in the namespace of Microsoft.Extensions.DependencyInjection (§4) | `AddSalaryCalculator` lives in the library's own namespace, which the README names |
+| The shipped library in vertical slices with `Models/` and `Abstractions/` groups, a root `Internal/` and `Hosting/` (§4) | The maintainer chose layers in February 2026. The flat public namespace and its test are here too, but internal types keep the namespace of their folder |
+| DI extension methods in the namespace of Microsoft.Extensions.DependencyInjection (§4) | `AddSalaryCalculator` lives in the library's own namespace, so that one `using` finds everything |

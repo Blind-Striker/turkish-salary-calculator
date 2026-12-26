@@ -1,12 +1,5 @@
 using System.Globalization;
 using TUnit.Assertions.Enums;
-using Turkish.HRSolutions.SalaryCalculator.Application.Extensions;
-using Turkish.HRSolutions.SalaryCalculator.Application.Parameters;
-using Turkish.HRSolutions.SalaryCalculator.Application.Requests;
-using Turkish.HRSolutions.SalaryCalculator.Application.Responses;
-using Turkish.HRSolutions.SalaryCalculator.Application.Services;
-using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Enums;
-using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Identifiers;
 
 namespace Turkish.HRSolutions.SalaryCalculator.Tests.Unit.Application.Responses;
 
@@ -32,6 +25,18 @@ public sealed class YearlySalarySnapshotTests
         Calculate(2024, EmployeeTypeId.RnD5746, agi: null),
         Calculate(2020, EmployeeTypeId.Personnel27103, AgiSettings.Default),
     ];
+
+    [Test]
+    public async Task Indexer_Should_Give_The_Month_By_Its_Name()
+    {
+        await Assert.That(PartialYear[MonthsOfYear.March]).IsSameReferenceAs(PartialYear.MonthlyBreakdowns[2]);
+    }
+
+    [Test]
+    public async Task Indexer_Should_Refuse_A_Month_That_Is_Not_Set()
+    {
+        await Assert.That(() => PartialYear[default]).Throws<ArgumentOutOfRangeException>();
+    }
 
     [Test]
     [MethodDataSource(nameof(Totals))]

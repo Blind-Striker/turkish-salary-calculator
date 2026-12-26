@@ -1,9 +1,3 @@
-using Turkish.HRSolutions.SalaryCalculator.Application.Extensions;
-using Turkish.HRSolutions.SalaryCalculator.Application.Parameters;
-using Turkish.HRSolutions.SalaryCalculator.Application.Requests;
-using Turkish.HRSolutions.SalaryCalculator.Application.Services;
-using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Enums;
-using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Identifiers;
 using Turkish.HRSolutions.SalaryCalculator.Tests.Support;
 
 namespace Turkish.HRSolutions.SalaryCalculator.Tests.Unit.Application.Services;
@@ -40,7 +34,7 @@ public sealed class SalaryCalculatorTests
     [Test]
     public async Task Calculate_Should_CostWhatWasEntered_When_AgiIsPaidToo()
     {
-        var year = Calculator.UseTotalToGross.ForYear(2020).WithAgi(agi => agi.SpouseNotWorking().WithChildren(2)).Calculate(10_000m).Value;
+        var year = Calculator.UseTotalToGross.ForYear(2020).WithAgi(AgiSettings.MarriedSpouseNotWorking(2)).Calculate(10_000m).Value;
 
         await Assert.That(year.MonthlyBreakdowns[0].AgiAmount).IsGreaterThan(0m);
         await Assert.That(year.MonthlyBreakdowns[0].EmployerTotalCost).IsEqualTo(10_000m).Within(0.001m);
@@ -162,10 +156,10 @@ public sealed class SalaryCalculatorTests
     public async Task Calculate_Should_FindTheLowestGross_When_SeveralGiveTheDesiredNet()
     {
         const decimal minimumWage2021 = 3_577.50m;
-        var gross = Calculator.UseGrossToNet.ForYear(2021).WithAgi(agi => agi.Unmarried()).Calculate(minimumWage2021).Value;
+        var gross = Calculator.UseGrossToNet.ForYear(2021).WithAgi(AgiSettings.Unmarried()).Calculate(minimumWage2021).Value;
         var months = gross.MonthlyBreakdowns.Select(month => new MonthlyInput(month.Month, month.FinalNetSalary));
 
-        var back = Calculator.UseNetToGross.ForYear(2021).WithAgi(agi => agi.Unmarried()).WithAgiIncludedInNet().Calculate(months).Value;
+        var back = Calculator.UseNetToGross.ForYear(2021).WithAgi(AgiSettings.Unmarried()).WithAgiIncludedInNet().Calculate(months).Value;
 
         await Assert.That(back.MonthlyBreakdowns.Select(month => month.CalculatedGrossSalary).Distinct().Single()).IsEqualTo(minimumWage2021);
     }

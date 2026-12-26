@@ -1,9 +1,4 @@
-using Turkish.HRSolutions.SalaryCalculator.Application.Parameters;
-using Turkish.HRSolutions.SalaryCalculator.Application.Requests;
-using Turkish.HRSolutions.SalaryCalculator.Application.Responses;
-using Turkish.HRSolutions.SalaryCalculator.Common.Results;
-
-namespace Turkish.HRSolutions.SalaryCalculator.Application.Services;
+namespace Turkish.HRSolutions.SalaryCalculator;
 
 /// <summary>
 /// Primary interface for the Turkish Salary Calculator service.
@@ -39,7 +34,7 @@ public interface ISalaryCalculator
     /// <see cref="SalaryCalculationRequest.Mode"/> property.
     /// </para>
     /// <para>
-    /// Use the fluent builders (<see cref="Builders.GrossToNetBuilder"/>, etc.)
+    /// Use the fluent calls (<c>UseGrossToNet</c>, <c>UseNetToGross</c>, <c>UseTotalToGross</c>)
     /// for a more guided API experience, or construct <see cref="SalaryCalculationRequest"/>
     /// directly for full control.
     /// </para>

@@ -1,7 +1,5 @@
 using System.Globalization;
 using Testably.Abstractions;
-using Turkish.HRSolutions.SalaryCalculator.Application.Responses;
-using Turkish.HRSolutions.SalaryCalculator.Common.Results;
 
 namespace Turkish.HRSolutions.SalaryCalculator.Tests.Reference;
 
