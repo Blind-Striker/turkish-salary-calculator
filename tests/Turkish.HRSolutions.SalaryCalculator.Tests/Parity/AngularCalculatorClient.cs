@@ -13,12 +13,6 @@ namespace Turkish.HRSolutions.SalaryCalculator.Tests.Parity;
 /// </summary>
 public sealed class AngularCalculatorClient : IAsyncInitializer, IAsyncDisposable
 {
-    private static readonly JsonSerializerOptions JsonOptions = new()
-    {
-        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
-        PropertyNameCaseInsensitive = true,
-    };
-
     private readonly IFileSystem _fileSystem;
     private string? _cliDirectory;
     private bool _initialized;
@@ -98,7 +92,7 @@ public sealed class AngularCalculatorClient : IAsyncInitializer, IAsyncDisposabl
             throw new InvalidOperationException("Client not initialized. Call InitializeAsync() first.");
         }
 
-        var inputJson = JsonSerializer.Serialize(input, JsonOptions);
+        var inputJson = JsonSerializer.Serialize(input, ParityJsonContext.Default.TestInput);
 
         var stopwatch = Stopwatch.StartNew();
 
@@ -130,7 +124,7 @@ public sealed class AngularCalculatorClient : IAsyncInitializer, IAsyncDisposabl
                 };
             }
 
-            var response = JsonSerializer.Deserialize<AngularCliResponse>(result.StandardOutput, JsonOptions);
+            var response = JsonSerializer.Deserialize(result.StandardOutput, ParityJsonContext.Default.AngularCliResponse);
             if (response is null)
             {
                 return new AngularCliResponse
@@ -193,7 +187,7 @@ public sealed class AngularCalculatorClient : IAsyncInitializer, IAsyncDisposabl
 
         while (current is not null)
         {
-            var slnPath = fileSystem.Path.Combine(current.FullName, "TurkishHRSolutions.sln");
+            var slnPath = fileSystem.Path.Combine(current.FullName, "TurkishHRSolutions.slnx");
             if (fileSystem.File.Exists(slnPath))
             {
                 return current.FullName;
@@ -203,7 +197,7 @@ public sealed class AngularCalculatorClient : IAsyncInitializer, IAsyncDisposabl
         }
 
         throw new InvalidOperationException(
-            "Could not locate repository root (TurkishHRSolutions.sln).");
+            "Could not locate repository root (TurkishHRSolutions.slnx).");
     }
 
     /// <summary>

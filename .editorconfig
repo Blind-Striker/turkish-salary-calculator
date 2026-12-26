@@ -628,3 +628,8 @@ dotnet_diagnostic.S6602.severity = none        # Find vs FirstOrDefault
 # SECTION 13: COMPILER DIAGNOSTICS (CSxxxx)
 # =============================================================================
 dotnet_diagnostic.CS1591.severity = none  # Missing XML comment
+
+# The parameter providers answer synchronously, because a calculation is synchronous: the embedded JSON is memory,
+# and a parameter file is read once. Winner: the synchronous provider contract; MA0045 stays on everywhere else.
+[src/Turkish.HRSolutions.SalaryCalculator/Infrastructure/{JsonLoader.cs,Providers/*.cs}]
+dotnet_diagnostic.MA0045.severity = none

@@ -2,7 +2,7 @@
 
   <PropertyGroup>
     <OutputType>Exe</OutputType>
-    <TargetFramework>$(CurrentNetVersion)</TargetFramework>
+    <TargetFramework>$(LatestTargetFramework)</TargetFramework>
     <AssemblyName>TurkHRSolutions.Sandbox</AssemblyName>
     <RootNamespace>TurkHRSolutions.Sandbox</RootNamespace>
   </PropertyGroup>

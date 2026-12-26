@@ -15,31 +15,31 @@ public record ConstantParameters(
 
 public record CalculationConstant(
     [property: JsonPropertyName("monthDayCount")] int MonthDayCount,
-    [property: JsonPropertyName("stampTaxRate")] double StampTaxRate,
+    [property: JsonPropertyName("stampTaxRate")] decimal StampTaxRate,
     [property: JsonPropertyName("employee")] EmployeeConstant Employee,
     [property: JsonPropertyName("employer")] EmployerConstant Employer
 );
 
 public record EmployeeConstant(
-    [property: JsonPropertyName("SGKDeductionRate")] double SgkDeductionRate,
-    [property: JsonPropertyName("SGDPDeductionRate")] double SgdpDeductionRate,
-    [property: JsonPropertyName("unemploymentInsuranceRate")] double UnemploymentInsuranceRate,
-    [property: JsonPropertyName("pensionerUnemploymentInsuranceRate")] double PensionerUnemploymentInsuranceRate
+    [property: JsonPropertyName("SGKDeductionRate")] decimal SgkDeductionRate,
+    [property: JsonPropertyName("SGDPDeductionRate")] decimal SgdpDeductionRate,
+    [property: JsonPropertyName("unemploymentInsuranceRate")] decimal UnemploymentInsuranceRate,
+    [property: JsonPropertyName("pensionerUnemploymentInsuranceRate")] decimal PensionerUnemploymentInsuranceRate
 );
 
 public record EmployerConstant(
-    [property: JsonPropertyName("SGKDeductionRate")] double SgkDeductionRate,
-    [property: JsonPropertyName("SGDPDeductionRate")] double SgdpDeductionRate,
-    [property: JsonPropertyName("employerDiscount5746")] double EmployerDiscount5746,
-    [property: JsonPropertyName("unemploymentInsuranceRate")] double UnemploymentInsuranceRate,
-    [property: JsonPropertyName("pensionerUnemploymentInsuranceRate")] double PensionerUnemploymentInsuranceRate,
-    [property: JsonPropertyName("SGK5746AdditionalDiscount")] double Sgk5746AdditionalDiscount
+    [property: JsonPropertyName("SGKDeductionRate")] decimal SgkDeductionRate,
+    [property: JsonPropertyName("SGDPDeductionRate")] decimal SgdpDeductionRate,
+    [property: JsonPropertyName("employerDiscount5746")] decimal EmployerDiscount5746,
+    [property: JsonPropertyName("unemploymentInsuranceRate")] decimal UnemploymentInsuranceRate,
+    [property: JsonPropertyName("pensionerUnemploymentInsuranceRate")] decimal PensionerUnemploymentInsuranceRate,
+    [property: JsonPropertyName("SGK5746AdditionalDiscount")] decimal Sgk5746AdditionalDiscount
 );
 
 public record EmployeeEducationTypeConstant(
     [property: JsonPropertyName("id")] int Id,
     [property: JsonPropertyName("text")] string Text,
-    [property: JsonPropertyName("exemptionRate")] double ExemptionRate
+    [property: JsonPropertyName("exemptionRate")] decimal ExemptionRate
 );
 
 public record DisabilityConstant(
@@ -79,5 +79,5 @@ public record AgiConstant(
     [property: JsonPropertyName("type")] string Type,
     [property: JsonPropertyName("children")] int Children,
     [property: JsonPropertyName("equality")] string Equality,
-    [property: JsonPropertyName("rate")] double Rate
+    [property: JsonPropertyName("rate")] decimal Rate
 );

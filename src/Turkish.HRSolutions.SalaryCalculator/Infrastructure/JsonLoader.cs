@@ -88,9 +88,7 @@ internal static class JsonLoader
         ArgumentException.ThrowIfNullOrWhiteSpace(resourceName);
         ArgumentNullException.ThrowIfNull(typeInfo);
 
-#pragma warning disable MA0045 // Synchronous method with synchronous stream disposal
         using var stream = assembly.GetManifestResourceStream(resourceName);
-#pragma warning restore MA0045
 
         if (stream is null)
         {

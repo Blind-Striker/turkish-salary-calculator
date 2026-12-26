@@ -64,7 +64,7 @@ internal sealed class SalaryCalculatorService : ISalaryCalculator
         var standardType = ConstantsProvider.GetEmployeeType(EmployeeTypeId.Standard)!;
         var disability = ConstantsProvider.GetDisability(context.Disability)!;
         var educationType = context.RnD?.Education ?? EducationTypeId.OtherRnDPersonnel;
-        var educationRate = ConstantsProvider.GetEducationType(educationType)?.ExemptionRate ?? 0d;
+        var educationRate = ConstantsProvider.GetEducationType(educationType)?.ExemptionRate ?? 0m;
         var agiRate = ConstantsProvider.GetAgiRate(
             context.Agi?.SpouseStatus ?? SpouseStatus.Unmarried,
             context.Agi?.NumberOfChildren ?? 0);

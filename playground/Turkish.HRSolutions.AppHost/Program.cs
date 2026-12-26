@@ -1,5 +1,5 @@
 var builder = DistributedApplication.CreateBuilder(args);
 
-builder.AddProject<Projects.Turkish_HRSolutions_SalaryCalculatorApi>("salary-calculator-api");
+builder.AddDotnetProject("salary-calculator-api", "../Turkish.HRSolutions.SalaryCalculatorApi/Turkish.HRSolutions.SalaryCalculatorApi.csproj");
 
 await builder.Build().RunAsync().ConfigureAwait(false);

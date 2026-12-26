@@ -20,7 +20,7 @@ public record MinGrossWage(
     [property: JsonPropertyName("SGKCeil")] decimal SgkCeil);
 
 public record TaxSlice(
-    [property: JsonPropertyName("rate")] double Rate,
+    [property: JsonPropertyName("rate")] decimal Rate,
     [property: JsonPropertyName("ceil")] decimal? Ceil);
 
 public record DisabledMonthlyIncomeTaxDiscountBase(

@@ -1,15 +1,17 @@
-<Project Sdk="Aspire.AppHost.Sdk/13.1.0">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>$(CurrentNetVersion)</TargetFramework>
-    <UserSecretsId>aca7dd17-f58a-42ea-a2de-389f03ec7622</UserSecretsId>
     <OutputType>Exe</OutputType>
-    <GenerateDocumentationFile>false</GenerateDocumentationFile>
-    <NoWarn>$(NoWarn);CA1812;EnableGenerateDocumentationFile</NoWarn>
+    <TargetFramework>$(LatestTargetFramework)</TargetFramework>
+    <IsPackable>false</IsPackable>
+    <UserSecretsId>aca7dd17-f58a-42ea-a2de-389f03ec7622</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Turkish.HRSolutions.SalaryCalculatorApi\Turkish.HRSolutions.SalaryCalculatorApi.csproj" />
+    <PackageReference Include="Aspire.Hosting.AppHost"/>
+    <PackageReference Include="Aspire.Hosting.Dotnet"/>
+    <!-- Aspire.Hosting still asks for 18.1.0, which has GHSA-r5w3-c3gf-w53h. Remove this once Aspire asks for 18.1.2 or later. -->
+    <PackageReference Include="YamlDotNet"/>
   </ItemGroup>
 
 </Project>

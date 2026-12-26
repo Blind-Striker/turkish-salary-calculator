@@ -13,7 +13,7 @@ public sealed record TaxSliceSnapshot
     /// <summary>
     /// The tax rate for this slice (e.g., 0.15 for 15%).
     /// </summary>
-    public required double Rate { get; init; }
+    public required decimal Rate { get; init; }
 
     /// <summary>
     /// The ceiling amount for this slice (null for the highest bracket).

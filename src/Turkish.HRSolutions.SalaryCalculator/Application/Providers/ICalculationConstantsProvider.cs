@@ -92,12 +92,12 @@ public interface ICalculationConstantsProvider
     /// <param name="spouseStatus">The spouse/marital status.</param>
     /// <param name="numberOfChildren">The number of children.</param>
     /// <returns>The AGI rate (typically 0.0 to 0.5 range).</returns>
-    public double GetAgiRate(SpouseStatus spouseStatus, int numberOfChildren)
+    public decimal GetAgiRate(SpouseStatus spouseStatus, int numberOfChildren)
     {
         var agiOptions = AllAgiOptions;
         if (agiOptions.Count == 0)
         {
-            return 0d;
+            return 0m;
         }
 
         // Use SpouseStatus.EffectiveAgiTypeKey directly
@@ -106,7 +106,7 @@ public interface ICalculationConstantsProvider
         var filtered = agiOptions.Where(a => a.Type.Equals(typeFilter, StringComparison.OrdinalIgnoreCase)).ToList();
         if (filtered.Count == 0)
         {
-            return 0d;
+            return 0m;
         }
 
         // Unmarried has a single entry (no children matching)

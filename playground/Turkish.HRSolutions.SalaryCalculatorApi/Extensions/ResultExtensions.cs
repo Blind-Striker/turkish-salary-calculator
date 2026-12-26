@@ -79,7 +79,7 @@ public static class ResultExtensions
             Detail: errors.Count == 1 ? firstError.Message : null,
             Errors: [.. errors.Select(ToErrorDetail)]);
 
-        return Results.Json(errorResponse, statusCode: statusCode);
+        return Results.Json(errorResponse, ApiJsonSerializerContext.Default.ErrorResponse, statusCode: statusCode);
     }
 
     private static int GetStatusCode(ErrorCode code)

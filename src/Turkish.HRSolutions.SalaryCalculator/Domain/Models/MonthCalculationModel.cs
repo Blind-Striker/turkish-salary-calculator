@@ -139,7 +139,7 @@ internal sealed class MonthCalculationModel
         var calcConstants = _parameters.CalculationConstants;
         var disabilityDegree = _parameters.DisabilityDegree;
         var isPensioner = _parameters.IsPensioner;
-        var agiRate = (decimal)_parameters.AgiRate;
+        var agiRate = _parameters.AgiRate;
         var employeeEducationExemptionRate = _parameters.EmployeeEducationExemptionRate;
         var applyMinWageTaxExemption = _calculationOptions.ApplyMinWageTaxExemption;
         var isAgiCalculationEnabled = _calculationOptions.IsAgiCalculationEnabled;
