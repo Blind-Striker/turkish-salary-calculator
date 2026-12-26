@@ -6,7 +6,8 @@ Calculates a Turkish payroll (_bordro_) for a whole year: gross to net (_brütte
 total employer cost to gross. It covers 2016 to 2026 and knows premiums, income tax, stamp tax, the minimum wage exemption,
 the minimum living allowance (_AGI_), disability, pensioners and the R&D incentives.
 
-- **.NET 10 and .NET 11**, native AOT included. One dependency: `Microsoft.Extensions.DependencyInjection.Abstractions`.
+- **.NET 10, .NET 11 and .NET Framework 4.7.2** or later. On .NET 10 and 11 with native AOT and one dependency,
+  `Microsoft.Extensions.DependencyInjection.Abstractions`. [Older versions](#older-net-and-older-compilers) work too.
 - **Checked** against the law, two public calculators and the project it was ported from.
 - **Small.** A year allocates about 6 KB, in every mode.
 
@@ -220,6 +221,17 @@ services.AddSalaryCalculator(parameters);
 - **Everything is checked at once, when the parameters are made.** A file that is missing or incomplete, or a rate that cannot be
   right, throws `SalaryCalculatorConfigurationException`, and its `Errors` name every fault with its place.
 - **A file is read once.** After a change, make new parameters and a new calculator.
+
+## Older .NET and older compilers
+
+| Your project runs on | What you get |
+|---|---|
+| .NET 10 or .NET 11 | Supported and tested |
+| .NET Framework 4.7.2 or later | Supported and tested on Windows. It also needs `System.Text.Json` and `System.Collections.Immutable`, which come with the package |
+| Something else that knows .NET Standard 2.0, such as .NET 8 | The .NET Standard file. It is not tested or supported there |
+
+A .NET Framework project uses C# 7.3 unless it says otherwise. C# before version 9 cannot set the `init` properties of a record and has
+no `with`. Give a `SalaryCalculationRequest` its values in the constructor, or use `SalaryCalculationRequest.For(year, mode)`.
 
 ## What it does not do
 

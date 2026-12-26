@@ -1,11 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project>
   <PropertyGroup>
-    <!-- Every target framework of the repository. The library and its tests build for both; the playground, the sandbox
-         and the tools build for the latest only. -->
+    <!-- Every target-framework literal of the repository lives here (ADR-0007). The library builds for all of them, and its
+         tests add net472 on Windows; the playground, the sandbox and the tools build for the latest only. -->
     <DefaultTargetFramework>net10.0</DefaultTargetFramework>
     <LatestTargetFramework>net11.0</LatestTargetFramework>
-    <!-- Pinned: "latest" means something else on every machine and SDK. -->
+    <AllTargetFrameworks>netstandard2.0;net472;$(DefaultTargetFramework);$(LatestTargetFramework)</AllTargetFrameworks>
+    <TestTargetFrameworks>$(DefaultTargetFramework);$(LatestTargetFramework)</TestTargetFrameworks>
+    <!-- Pinned: "latest" means something else on every machine and SDK. C# 15 on net472 is
+         unsupported-but-standard practice via polyfills (Polly/Serilog do the same). -->
     <LangVersion>15.0</LangVersion>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
@@ -95,5 +98,25 @@
 
   <ItemGroup Condition="'$(MSBuildProjectName)' == 'Turkish.HRSolutions.SalaryCalculator'">
     <AdditionalFiles Include="$(MSBuildThisFileDirectory)BannedSymbols.Clock.txt" Link="Properties/BannedSymbols.Clock.txt"/>
+  </ItemGroup>
+
+  <!-- Downlevel support: Polyfill (source-only, internal) supplies the compiler attributes
+       C# 15 needs on netstandard2.0/net472 plus BCL API polyfills. Only the downlevel targets take it:
+       on a modern target it makes the library larger and adds nothing (ADR-0007). -->
+  <PropertyGroup>
+    <PolyArgumentExceptions>true</PolyArgumentExceptions>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(TargetFramework)' == 'net472' Or '$(TargetFramework)' == 'netstandard2.0'">
+    <PackageReference Include="Polyfill">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <!-- Lets net472 build without an installed targeting pack (required on Linux/macOS,
+       hermetic everywhere). -->
+  <ItemGroup Condition="'$(TargetFramework)' == 'net472'">
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" PrivateAssets="all"/>
   </ItemGroup>
 </Project>

@@ -24,7 +24,8 @@ Nothing has been published yet. This is what the first release contains.
 - Parameter files name their format version. Another version, an unknown name and a name that stands twice are refused.
 - Registration for dependency injection, also with parameters from a scoped service.
 - One namespace for every public type: `using Turkish.HRSolutions.SalaryCalculator;` is enough.
-- .NET 10 and .NET 11, native AOT.
+- .NET 10 and .NET 11 with native AOT, .NET Framework 4.7.2, and a .NET Standard 2.0 file for everything else. The amounts and the public API
+  are the same on all of them.
 
 ### Different from maas-hesaplama
 

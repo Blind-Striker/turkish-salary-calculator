@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Testably.Abstractions;
+using Turkish.HRSolutions.SalaryCalculator.Tests.Support;
 
 namespace Turkish.HRSolutions.SalaryCalculator.Tests.Parity;
 
@@ -43,7 +44,7 @@ internal static class AngularRecording
 
         var root = AngularCalculatorClient.ResolveRepoRoot(FileSystem);
         var path = FileSystem.Path.Combine(root, "tests", "Turkish.HRSolutions.SalaryCalculator.Tests", "Parity", FileName);
-        await FileSystem.File.WriteAllTextAsync(path, string.Join('\n', lines) + '\n').ConfigureAwait(false);
+        await TextFile.WriteAsync(path, string.Join('\n', lines) + '\n').ConfigureAwait(false);
     }
 
     private static string ToLine(RecordedScenario scenario)

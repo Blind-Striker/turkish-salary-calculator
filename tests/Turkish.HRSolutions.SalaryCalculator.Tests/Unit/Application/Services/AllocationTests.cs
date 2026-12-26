@@ -1,3 +1,4 @@
+#if NET // GC.GetAllocatedBytesForCurrentThread is missing on .NET Framework, so this test stays on modern .NET.
 namespace Turkish.HRSolutions.SalaryCalculator.Tests.Unit.Application.Services;
 
 /// <summary>
@@ -54,3 +55,4 @@ public sealed class AllocationTests
         return GC.GetAllocatedBytesForCurrentThread() - before;
     });
 }
+#endif

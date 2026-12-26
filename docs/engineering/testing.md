@@ -284,7 +284,7 @@ amounts: a plain `dotnet test` does not run them, and CI runs the comparison by 
 ### Commands
 
 ```bash
-# Everything but the live comparison, on both frameworks. The tests of the tools need Bun and the installed clone detector
+# Everything but the live comparison, on every framework that runs here (net472 on Windows only). The tests of the tools need Bun and the installed clone detector
 dotnet test
 
 # One class, or one test

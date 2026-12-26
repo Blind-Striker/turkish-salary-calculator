@@ -46,7 +46,6 @@ Nothing here has a date.
 **For users of the library**
 - Names and descriptions in English beside Turkish, outside the parameter files.
 - An employee type without a default, for customers with their own parameter files.
-- Older frameworks after the first release: .NET 8, .NET Standard 2.0 and .NET Framework.
 - `Validate(request)`: the errors and warnings of a request without a calculation.
 - Requests and results that go through `System.Text.Json` and back.
 - A separate package for the dependency injection extensions, if the dependency turns out to bother anybody.

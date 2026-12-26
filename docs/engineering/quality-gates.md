@@ -45,7 +45,9 @@ kind follows the suppression policy in [slop-review.md](slop-review.md#suppressi
   file-scoped `.editorconfig` severity hides the diagnostic, but the analyzer still runs: Roslyn
   skips an analyzer only when all its diagnostics are off for the whole compilation.
 - `LangVersion=15.0` and `AnalysisLevel=11.0` are deliberate numeric pins. Never replace either
-  with `latest`. Future language changes move the numeric pin intentionally.
+  with `latest`.
+- C# 15 on net472 is unsupported by the platform documentation but deliberate repository practice,
+  enabled by source polyfills. Future language changes move the numeric pin intentionally.
 - `GenerateDocumentationFile=true` is load-bearing because CLI builds do not report IDE0005
   consistently without it. Keep the adjacent guard comment in `Directory.Build.props`.
 - Analyzer package currency is manual. Since SDK 9, the build does not warn reliably when the
@@ -119,8 +121,10 @@ the hook, and in a linked worktree it reads the hook from the main checkout.
 The build is the semantic analyzer wall: compiler diagnostics, build-enforceable IDE rules, SDK CA
 rules, third-party analyzers, and source-generator diagnostics run there for every target
 compilation. The local gate builds with the wall on. CI runs it once, in the lint job's Linux
-build; the three OS legs build with `RunAnalyzers=false`. Every OS compiles the same LF-normalized
-sources for the same targets, so running them again in each leg would find nothing new and cost most of its build time.
+build, which sets `IncludeNet472Tests` so the Windows-only net472 test target is analyzed too;
+the three OS legs build with `RunAnalyzers=false`. Every OS compiles the same LF-normalized
+sources for the same targets, apart from that net472 test target, so running the analyzers again in each leg would find
+nothing new and cost most of its build time.
 The whitespace pass separately retains UTF-8, LF, final-newline, trailing-whitespace, and
 syntax-whitespace enforcement. The warning-level style pass retains deterministic import
 organization and every configured Roslyn style error, including rules classified
@@ -246,7 +250,6 @@ On Windows the publish needs the C++ linker: [developing-on-windows.md](developi
 | Rule of opencode-sdk-dotnet | Why not here |
 |---|---|
 | A second validator for constraints that the server owns | No server |
-| C# 15 on net472 | Comes with that target framework |
 | Reuse of a tested tree in the merge queue | No merge queue, by decision of the maintainer |
 | The pinned server, its Bun and ripgrep, and the switch for another Bun | No server. Bun runs only the clone detector and the live comparison |
 | The passes for service elections and native AOT in the test suite; the measured number of test modules | No test here loads a machine for minutes. The native program is a CI job of its own |

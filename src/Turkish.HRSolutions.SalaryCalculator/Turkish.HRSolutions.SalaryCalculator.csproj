@@ -1,7 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFrameworks>$(DefaultTargetFramework);$(LatestTargetFramework)</TargetFrameworks>
-    <IsAotCompatible>true</IsAotCompatible>
+    <TargetFrameworks>$(AllTargetFrameworks)</TargetFrameworks>
+    <IsAotCompatible Condition="$([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net8.0'))">true</IsAotCompatible>
+    <!-- Keep source-only polyfills hidden from friend test assemblies, which compile their own copy. -->
+    <PolyUseEmbeddedAttribute>true</PolyUseEmbeddedAttribute>
     <IsPackable>true</IsPackable>
     <EnablePackageValidation>true</EnablePackageValidation>
     <!-- Keeps [Pure] in the compiled library, so that CA1806 can warn a caller who drops the result of a fluent step. -->
@@ -17,6 +19,14 @@
 
   <ItemGroup>
     <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions"/>
+  </ItemGroup>
+
+  <!-- Inbox on every modern target, so only the downlevel targets take the packages. ImmutableArray is on the public
+       surface, and the parameter files are read with System.Text.Json. -->
+  <ItemGroup Condition="'$(TargetFramework)' == 'net472' Or '$(TargetFramework)' == 'netstandard2.0'">
+    <PackageReference Include="System.Collections.Immutable"/>
+    <PackageReference Include="System.Text.Json"/>
+    <Using Include="Turkish.HRSolutions.SalaryCalculator.Common"/>
   </ItemGroup>
 
   <ItemGroup>

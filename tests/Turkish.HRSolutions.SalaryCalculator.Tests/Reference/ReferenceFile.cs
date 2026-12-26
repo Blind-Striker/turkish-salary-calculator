@@ -15,9 +15,9 @@ internal static class ReferenceFile
         .ReadLines(FileSystem.Path.Combine(AppContext.BaseDirectory, "Reference", fileName))
         .Skip(1)
         .Select(static line => line.Split('\t'))
-        .GroupBy(row => string.Join(' ', row[..inputColumns]), StringComparer.Ordinal);
+        .GroupBy(row => string.Join(' ', row.Take(inputColumns)), StringComparer.Ordinal);
 
-    public static ReferenceMonth ReadMonth(string[] row, int inputColumns) => new(Integer(row[inputColumns]), [.. row[(inputColumns + 1)..].Select(Amount)]);
+    public static ReferenceMonth ReadMonth(string[] row, int inputColumns) => new(Integer(row[inputColumns]), [.. row.Skip(inputColumns + 1).Select(Amount)]);
 
     /// <summary>Compares every month of the file with the answer, or says why there is no answer.</summary>
     public static IEnumerable<string> Differences(

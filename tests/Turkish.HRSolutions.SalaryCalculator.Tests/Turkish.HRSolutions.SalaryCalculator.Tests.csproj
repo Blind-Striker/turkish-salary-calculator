@@ -2,9 +2,15 @@
 
   <PropertyGroup>
     <OutputType>Exe</OutputType>
-    <TargetFrameworks>$(DefaultTargetFramework);$(LatestTargetFramework)</TargetFrameworks>
+    <TargetFrameworks>$(TestTargetFrameworks)</TargetFrameworks>
+    <!-- net472 tests run on Windows only; adding the TFM conditionally keeps Linux/macOS legs green.
+         IncludeNet472Tests adds it elsewhere for a build that only compiles, such as the CI lint
+         job's analyzer build. -->
+    <TargetFrameworks Condition="$([MSBuild]::IsOsPlatform('Windows')) Or '$(IncludeNet472Tests)' == 'true'">net472;$(TargetFrameworks)</TargetFrameworks>
     <!-- JSON goes through source generation everywhere; a reflection-based call fails instead of working by accident. -->
     <JsonSerializerIsReflectionEnabledByDefault>false</JsonSerializerIsReflectionEnabledByDefault>
+    <!-- .NET Framework reads feature switches from App.config rather than runtimeconfig.json. -->
+    <AppConfig Condition="'$(TargetFramework)' == 'net472'">App.net472.config</AppConfig>
   </PropertyGroup>
 
   <ItemGroup>
@@ -16,6 +22,11 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\Turkish.HRSolutions.SalaryCalculator\Turkish.HRSolutions.SalaryCalculator.csproj"/>
+  </ItemGroup>
+
+  <!-- The old targets of the library have their own string.Create, and the tests use it there too. -->
+  <ItemGroup Condition="'$(TargetFramework)' == 'net472'">
+    <Using Include="Turkish.HRSolutions.SalaryCalculator.Common"/>
   </ItemGroup>
 
   <ItemGroup>
