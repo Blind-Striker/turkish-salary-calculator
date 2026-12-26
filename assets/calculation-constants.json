@@ -313,7 +313,7 @@
     },
     {
       "id": 10,
-      "text": "Ev Hizmetleri (10 günden fazla)",
+      "text": "Ev Hizmetleri (10 gün ve daha fazla)",
       "desc": "Temizlik, Çocuk bakımı, Yaşlı bakımı, Hasta bakımı, Bahçıvan",
       "order": 13,
       "show": true,

@@ -1,0 +1,126 @@
+# How a payroll is calculated
+
+Date: 2026-12-26
+
+The path of one request, the rules with their sources, and what to do for a new year. Terms are in the
+[glossary](../../GLOSSARY.md).
+
+## The path
+
+| Step | Code | What it does |
+|---|---|---|
+| 1 | `RequestValidator` | Refuses wrong input, collects warnings |
+| 2 | `SalaryCalculatorService` | Looks up the parameters of the year and the employee type |
+| 3 | `YearCalculator` | Goes through the twelve months and carries three running totals |
+| 4 | `MonthCalculator` | Calculates one month, or searches its gross wage |
+| 5 | `SnapshotComposer` | Builds the result and adds up the months |
+
+`CalculationFormulasDomainService` holds the formulas of the law as pure functions. Parameters are data in `assets/`:
+`year-constants.json` for wages, brackets and disability deductions of each year, `calculation-constants.json` for premium
+rates by period, stamp tax, employee types, AGI and education.
+
+## One month, from gross to net
+
+1. **Gross.** The entered wage, but at least the minimum wage, then the share of the worked days (a month has 30).
+2. **SGK base.** The gross wage up to the SGK ceiling, for the worked days.
+3. **Employee's premiums.** 14 % SGK and 1 % unemployment insurance. A pensioner pays 7.5 % SGDP and nothing else.
+4. **Income tax base.** Gross minus these premiums minus the disability deduction.
+5. **Income tax.** The brackets apply to the sum of the bases since January, so the month pays the part it adds.
+6. **Stamp tax.** 0.759 % of the gross wage.
+7. **Exemption.** Since 2022, the taxes on the minimum wage are given back. Before, AGI does something similar.
+8. **Net.** Gross minus premiums and taxes plus the exemption.
+
+The employer pays premiums on the same SGK base and passes the withheld taxes on to the state. Discounts and incentives
+reduce that. The sum with the net wage and AGI is the total cost.
+
+**R&D days, law 4691 and 5746.** The income tax and stamp tax of the R&D days stay with the employer (for 5746, a share that
+depends on the education), and half of the SGK premium that remains after the discount is paid by the state. Since 2022 the
+stamp tax exemption of these days counts in the net wage.
+
+## The minimum wage exemption
+
+Income Tax Communiqué 319 (Official Gazette 31732, 27 January 2022) says how to compute it, and its details surprise:
+
+- The exempt base is the minimum wage minus 14 % and 1 %, **for everybody**. Neither disability nor a pensioner's premium
+  changes it (articles 5 and 6, examples 4 and 6).
+- It has its own cumulative base and its own bracket, so it grows during the year (example 6).
+- It is not divided by worked days.
+- A person hired during the year starts at zero (examples 7 and 15).
+- The exemption can never be larger than the tax itself.
+- With two employers it applies only at the one that pays more. The library sees one employer; the caller switches the
+  exemption off for the other.
+
+## Employer rates by period
+
+| From | SGK | SGDP | Discount, manufacturing | Discount, other sectors | Source |
+|---|---:|---:|---:|---:|---|
+| 2016 | 20.5 % | 24.5 % | 5 | 5 | Law 5510, articles 30 and 81 |
+| September 2024 | 20.75 % | 24.75 % | 5 | 5 | Law 7524, Official Gazette 32620, 2 August 2024 |
+| February 2025 | 20.75 % | 24.75 % | 5 | 4 | Law 7538, 15 January 2025 |
+| January 2026 | 21.75 % | 24.75 % | 5 | 2 | Law 7566, Official Gazette 33112, 19 December 2025 |
+
+Manufacturing keeps its 5 points until the end of 2027 (Presidential Decision 12145, Official Gazette 33470, 24 December
+2026). The discount is not for pensioners.
+
+The SGK ceiling is 6.5 times the minimum wage in 2016, 7.5 times from 2017 and 9 times from 2026. It is written as an amount
+beside each minimum wage.
+
+## The search
+
+Net to gross and total cost to gross halve a range until the result is within 0.0001 TRY, about thirty steps. Each step
+runs the same formulas as gross to net, so there is one implementation of every rule.
+
+- **Net:** the entered net belongs to a full month. Where the net wage jumps over it, the closest gross wage is the answer.
+- **Total cost:** the entered cost belongs to the worked days. When no gross wage gives it, the calculation fails.
+
+A result below the minimum wage is raised to it, so the net or the cost can then be higher than what was entered.
+
+A step works on `readonly struct` values and allocates nothing ([ADR-0008](../adr/0008-allocate-only-the-result.md)). Do
+not reorder an expression: the last digits of a `decimal` depend on the order.
+
+## Employee types
+
+The flags in `calculation-constants.json` decide which rules apply. `EmployeeTypeConstant` explains each one.
+
+| Id | Type | Different from a standard employee |
+|---:|---|---|
+| 1 | Standard | |
+| 2 | Teknokent (4691) | R&D days: taxes stay with the employer, half of the employer's SGK premium is paid by the state |
+| 3 | R&D (5746) | As 2, with an income tax share by education: 80, 90 or 95 % |
+| 4 | 6111 | The state pays the employer's whole SGK premium |
+| 5 | Employer | No premiums |
+| 6 | 27103 | The state pays premiums, and before 2022 taxes, on the minimum wage |
+| 7 | 17103 | As 6, up to the minimum wage divided by the sum of all premium rates |
+| 8, 9 | Employer with 4691 or 5746 | No premiums; taxes of R&D days as 2 and 3 |
+| 10 | Domestic worker | No income tax and no stamp tax |
+
+## Where the result differs from Angular
+
+On purpose, and only here:
+
+- employer rates and the discount by period; the original has one value for every year;
+- the exemption of disabled employees and pensioners since 2022;
+- a search in a month with few worked days, where the original ends too early.
+
+The comparison tests give the library Angular's employer rates and expect the exact effect of the other exemption. Every field
+must then match to one kuruş.
+
+## A new year
+
+Three publications are needed, and a year is not added before all three are out. Never use figures from the press.
+
+| What | Where | When |
+|---|---|---|
+| Gross minimum wage, and the SGK ceiling derived from it | Decision of the minimum wage commission, Official Gazette | End of December |
+| Income tax brackets **for wages** | Income tax communiqué, Official Gazette | 30 or 31 December |
+| Disability deductions | The same communiqué | The same |
+
+1. Add the year to `assets/year-constants.json`. The bracket limits for wages differ from the general ones in the upper
+   brackets.
+2. Look for a change of premium rates, of the ceiling factor or of the discount. The laws of July and December are the usual
+   place. A change is a new period in `calculation-constants.json`, first in the list, and new rows in
+   `CalculationConstantsProviderTests`.
+3. Read results for the new year from a public calculator and add them to `Reference/calculator-references.tsv`: a wage at
+   the minimum, in the middle and above the ceiling, a pensioner, and each disability degree.
+4. A raise in July is a second entry in `minGrossWages`, latest first.
+5. Update the README, the changelog and, when Angular follows, the submodule, the recording and `LatestAngularYear`.

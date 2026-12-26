@@ -1,0 +1,61 @@
+# Roadmap
+
+Date: 2026-12-26
+
+What is next, what waits, and what is known to be wrong. Finished work leaves this page; `CHANGELOG.md` keeps it.
+
+## Next
+
+1. **2027.** The minimum wage is known: 42,966 TRY gross, SGK ceiling 386,694 TRY (Official Gazette 33471, 25 December 2026).
+   The income tax brackets and the disability deductions are not published yet. The amounts for 2026 came out on
+   31 December 2025, so expect them around New Year. Then follow
+   [A new year](architecture/calculation.md#a-new-year). Until then the library refuses 2027 instead of guessing.
+2. **License.** Ask the author of maas-hesaplama for written permission, then add `LICENSE`
+   ([ADR-0009](adr/0009-no-package-before-the-license.md)). Nothing is published before.
+3. **First release**, `0.1.0`, on nuget.org with Trusted Publishing.
+
+## Known gaps
+
+- **The wage cap for R&D since August 2025.** Law 7555 limits the tax incentive of 4691 and 5746 to forty times the gross
+  minimum wage (Official Gazette 33007, 4 September 2025). The library does not apply the cap, so an R&D wage above
+  1,321,200 TRY in 2026 shows too little tax.
+- **R&D, 6111, 17103 and 27103 have one witness only.** No public calculator was found that covers these employee types, so
+  apart from the employer rates their amounts follow the Angular project and are not confirmed by a second source.
+- **17103 and 27103** applied to people hired until the end of 2022, for 12 or 18 months. The library still offers them for
+  later years. There they follow the current premium rates, which no declaration confirms.
+- **Pensioners from March 2023 to August 2024.** Law 7438 gave the employers of some new pensioners 5 points off the SGDP
+  premium. The library has no setting for it.
+- **Custom providers are checked only roughly.** A year without a wage or a month without rates is found by the calculation
+  (`CalculationFailed`), not when the calculator is created. A check of plausible ranges, for example a rate above 100 %, does
+  not exist.
+- **Two employers in one year, carried-over premium bases (_devreden matrah_), bonuses and private insurance** are not
+  modelled.
+- **A person hired during the year:** the exemption restarts at zero (Communiqué 319, example 15). A month without wage
+  gives that result here; a move from one employer to another inside one month does not.
+
+## Later
+
+Nothing here has a date.
+
+**For users of the library**
+- Names and descriptions in English beside Turkish, outside the parameter files.
+- An employee type without a default, for customers with their own parameter files.
+- Own values for one year on top of the embedded ones, without a full file.
+- Older frameworks after the first release: .NET 8, .NET Standard 2.0 and .NET Framework.
+- `Validate(request)`: the errors and warnings of a request without a calculation.
+- Requests and results that go through `System.Text.Json` and back.
+- A separate package for the dependency injection extensions, if the dependency turns out to bother anybody.
+
+**Around the library**
+- A web interface that shows the API: the Angular original, or Blazor.
+- A command line tool, for example with RazorConsole.
+- A sandbox with more and better examples.
+- The unit tests as a native AOT program; TUnit supports it.
+- A container image of the sample API and a way to deploy it, for example AWS CDK.
+
+**Ideas that need a reason first**
+- Logging and tracing inside the library. A calculation takes microseconds and has no outside call to trace.
+- A gRPC service.
+- `CalculateAsync`. The calculation never waits for anything.
+- A cache of results.
+- Nx or another monorepo tool.

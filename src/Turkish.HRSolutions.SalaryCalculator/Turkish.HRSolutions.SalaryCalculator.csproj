@@ -4,6 +4,7 @@
     <IsAotCompatible>true</IsAotCompatible>
     <IsPackable>true</IsPackable>
     <EnablePackageValidation>true</EnablePackageValidation>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
     <Description>Turkish payroll calculator: gross to net, net to gross and total cost to gross, with social security, income tax, stamp tax, minimum wage exemption, disability and R&amp;D incentives, for 2016 and later.</Description>
     <PackageTags>payroll;turkey;salary;tax;sgk;bordro;maas;brut;net</PackageTags>
   </PropertyGroup>
@@ -19,5 +20,9 @@
   <ItemGroup>
     <EmbeddedResource Include="..\..\assets\year-constants.json" Link="Assets\year-constants.json" LogicalName="Turkish.HRSolutions.SalaryCalculator.Assets.year-constants.json" />
     <EmbeddedResource Include="..\..\assets\calculation-constants.json" Link="Assets\calculation-constants.json" LogicalName="Turkish.HRSolutions.SalaryCalculator.Assets.calculation-constants.json" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="..\..\README.md" Visible="false" Pack="true" PackagePath=""/>
   </ItemGroup>
 </Project>

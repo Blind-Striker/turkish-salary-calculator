@@ -1,0 +1,220 @@
+# Turkish Salary Calculator for .NET
+
+[![CI](https://github.com/Blind-Striker/turkish-salary-calculator/actions/workflows/ci.yml/badge.svg)](https://github.com/Blind-Striker/turkish-salary-calculator/actions/workflows/ci.yml)
+
+Calculates a Turkish payroll (_bordro_) for a whole year: gross to net (_brütten nete_), net to gross (_netten brüte_) and
+total employer cost to gross. It covers 2016 to 2026 and knows premiums, income tax, stamp tax, the minimum wage exemption,
+the minimum living allowance (_AGI_), disability, pensioners and the R&D incentives.
+
+- **.NET 10 and .NET 11**, native AOT included. One dependency: `Microsoft.Extensions.DependencyInjection.Abstractions`.
+- **Checked** against the law, two public calculators and the project it was ported from.
+- **Small.** A year allocates about 6 KB, in every mode.
+
+> **Not on NuGet yet.** The license is not settled
+> ([why](https://github.com/Blind-Striker/turkish-salary-calculator/blob/master/docs/adr/0009-no-package-before-the-license.md)).
+> Until then, build it from source with the .NET 11 SDK:
+>
+> ```bash
+> git clone https://github.com/Blind-Striker/turkish-salary-calculator.git
+> dotnet add YourProject.csproj reference turkish-salary-calculator/src/Turkish.HRSolutions.SalaryCalculator/Turkish.HRSolutions.SalaryCalculator.csproj
+> ```
+
+## First calculation
+
+```csharp
+using Turkish.HRSolutions.SalaryCalculator;
+using Turkish.HRSolutions.SalaryCalculator.Application.Extensions;
+
+var calculator = SalaryCalculatorBuilder.Create();
+var result = calculator.UseGrossToNet.ForYear(2026).Calculate(60_000m);
+
+var january = result.Value.MonthlyBreakdowns[0];
+var december = result.Value.MonthlyBreakdowns[11];
+```
+
+The same gross wage gives another net wage later in the year, because the income tax brackets apply to the sum since January:
+
+| 60,000 TRY gross, 2026 | January | December |
+|---|---:|---:|
+| SGK premium and unemployment insurance | 9,000.00 | 9,000.00 |
+| Income tax before the exemption | 7,650.00 | 13,770.00 |
+| Exempt income tax | 4,211.33 | 5,615.10 |
+| Stamp tax after the exemption | 204.70 | 204.70 |
+| **Net wage** | **47,356.62** | **42,640.40** |
+
+Create the calculator once and share it. It is thread-safe and keeps no state between calculations.
+
+The examples below continue with this `calculator` and use these namespaces:
+
+```csharp
+using Turkish.HRSolutions.SalaryCalculator;
+using Turkish.HRSolutions.SalaryCalculator.Application.Extensions;
+using Turkish.HRSolutions.SalaryCalculator.Application.Requests;
+using Turkish.HRSolutions.SalaryCalculator.Application.Validation;
+using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Enums;
+using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Identifiers;
+using Turkish.HRSolutions.SalaryCalculator.Infrastructure.DependencyInjection;
+```
+
+## The other two directions
+
+```csharp
+var netToGross = calculator.UseNetToGross.ForYear(2026).Calculate(50_000m);
+var costToGross = calculator.UseTotalToGross.ForYear(2026).Calculate(100_000m);
+```
+
+A net of 50,000 TRY needs 63,697.50 TRY gross in January. A budget of 100,000 TRY pays for 80,808.08 TRY gross.
+
+The gross and the net wage that you enter belong to a full month of 30 days. The total cost belongs to the days that were
+worked.
+
+## Months that differ
+
+`FillForward` holds a value until the next entry; here, a raise in July. A person hired in March starts with zero.
+
+```csharp
+var raise = MonthlyInput.FillForward(
+    (MonthsOfYear.January, 60_000m),
+    (MonthsOfYear.July, 75_000m));
+
+var hiredInMarch = MonthlyInput.FillForward(
+    (MonthsOfYear.January, 0m),
+    (MonthsOfYear.March, 60_000m));
+
+var withRaise = calculator.UseGrossToNet.ForYear(2026).Calculate(raise);
+var newHire = calculator.UseGrossToNet.ForYear(2026).Calculate(hiredInMarch);
+```
+
+For worked days and R&D days, write the months yourself:
+
+```csharp
+var months = MonthsOfYear.AllMonths
+    .Select(month => new MonthlyInput(month, 60_000m, workedDays: month == MonthsOfYear.March ? 20 : 30))
+    .ToList();
+
+var withAbsence = calculator.UseGrossToNet.ForYear(2026).Calculate(months);
+```
+
+## The situation of the employee
+
+```csharp
+var researcher = calculator.UseGrossToNet
+    .ForYear(2026)
+    .WithEmployeeType(EmployeeTypeId.RnD5746)
+    .WithRnDSettings(rnd => rnd.WithEducation(EducationTypeId.Doctorate))
+    .WithEmployerDiscount(EmployerSector.Other)
+    .Calculate(MonthlyInput.Uniform(150_000m, workedDays: 30, rndDays: 25));
+
+var pensioner = calculator.UseGrossToNet.ForYear(2026).AsPensioner().Calculate(60_000m);
+var disabled = calculator.UseGrossToNet.ForYear(2026).WithDisability(DisabilityDegreeId.Second).Calculate(60_000m);
+
+var family2021 = calculator.UseGrossToNet
+    .ForYear(2021)
+    .WithAgi(agi => agi.SpouseNotWorking().WithChildren(2))
+    .Calculate(10_000m);
+```
+
+| Setting | Default | What it does |
+|---|---|---|
+| `WithEmployeeType` | `Standard` | Selects the premiums, taxes and incentives, see below |
+| `WithEmployerDiscount` | none | The employer discount of Law 5510: 5 points in manufacturing; in other sectors 5 until January 2025, 4 until December 2025, then 2 |
+| `WithDisability` | none | Deducts the amount of the degree from the income tax base |
+| `AsPensioner` | no | SGDP instead of the SGK premium, no unemployment insurance |
+| `WithMinWageExemption` | on | The exemption of 2022 and later. Switch it off for a second employer. Before 2022 it matters only for 17103 and 27103 |
+| `WithAgi` | none | The minimum living allowance, until 2021 |
+| `WithRnDSettings` | other personnel | The education that decides the income tax share of Law 5746 |
+| `WithAgiIncludedInNet` | no | Net to gross only: the entered net wage contains AGI |
+
+| `EmployeeTypeId` | For |
+|---|---|
+| `Standard` | A normal employee |
+| `Teknokent4691`, `RnD5746` | R&D personnel in a technology development zone, or in an R&D or design centre |
+| `Employer`, `EmployerTeknokent4691`, `EmployerRnD5746` | An owner's own wage, without premiums |
+| `Law6111`, `Personnel17103`, `Personnel27103` | Employment incentives, named as in the premium declaration |
+| `DomesticServices` | Household staff, 10 days a month or more |
+
+## Results, errors and warnings
+
+`Calculate` does not throw for wrong input. It returns every mistake at once:
+
+```csharp
+var wrong = calculator.UseGrossToNet.ForYear(1999).Calculate(-1m);
+
+var messages = wrong.IsFailure
+    ? wrong.Errors.Select(error => $"{error.Code}: {error.Message}").ToList()
+    : [];
+```
+
+A setting that has no effect, such as AGI in 2026, does not stop the calculation. It adds a warning:
+
+```csharp
+var ignored = calculator.UseGrossToNet.ForYear(2026).WithAgi(agi => agi.Unmarried()).Calculate(60_000m);
+
+var succeeded = ignored.IsSuccess;
+var warnings = ignored.Warnings.ToList();
+```
+
+Amounts are not rounded. Round them where you show them.
+
+## Without the fluent calls
+
+Everything goes through one record, which you can also build yourself, for example from a form:
+
+```csharp
+var request = new SalaryCalculationRequest(
+    CalculationMode.NetToGross,
+    Year: 2026,
+    Months: MonthlyInput.Uniform(50_000m),
+    EmployerDiscount: EmployerSector.Manufacturing);
+
+var fromRequest = calculator.Calculate(request);
+```
+
+## Dependency injection
+
+With an `IServiceCollection services`:
+
+```csharp
+services.AddSalaryCalculator();
+```
+
+Then inject `ISalaryCalculator`, or `ISalaryCalculatorMetadata` for a form: it lists years, employee types, disability
+degrees and education types, and says which settings have an effect.
+
+```csharp
+var metadata = SalaryCalculatorMetadataBuilder.Create();
+
+var years = metadata.GetAvailableYears();
+var hasRnDDays = metadata.IsCapabilityAvailable(Capability.RnDDaysInput, 2026, EmployeeTypeId.Teknokent4691);
+```
+
+## Your own rates
+
+The wages, brackets and rates are two JSON files inside the library. To use a year before the next release, copy
+[the files](https://github.com/Blind-Striker/turkish-salary-calculator/tree/master/assets), change them and pass the paths:
+
+```csharp
+var custom = SalaryCalculatorBuilder.Create(config => config.UseFileSystem(yearsPath, constantsPath));
+```
+
+A database or another source works too: implement `IYearParameterProvider` or `ICalculationConstantsProvider` and pass it with
+`WithCustomYearProvider` or `WithCustomConstantsProvider`. With dependency injection, call `UseEmbeddedResources()` before it
+when you replace only one of the two. A file that is missing, broken or incomplete throws
+`SalaryCalculatorConfigurationException` when the calculator is created.
+
+## What it does not do
+
+It is not legal or tax advice, and it does not file or store anything. Apart from the
+employer rates, the R&D types and the employment incentives follow the original project, and no second calculator confirmed
+them. The
+[roadmap](https://github.com/Blind-Striker/turkish-salary-calculator/blob/master/docs/ROADMAP.md) lists every known gap.
+
+## Credits and more
+
+The calculation was ported from the Angular project [maas-hesaplama](https://github.com/nuryagdym/maas-hesaplama) and then
+checked against the law.
+
+- [Terms of Turkish payroll in English](https://github.com/Blind-Striker/turkish-salary-calculator/blob/master/GLOSSARY.md)
+- [How the calculation works, with sources](https://github.com/Blind-Striker/turkish-salary-calculator/blob/master/docs/architecture/calculation.md)
+- [Contributing](https://github.com/Blind-Striker/turkish-salary-calculator/blob/master/CONTRIBUTING.md)
+- [Changes](https://github.com/Blind-Striker/turkish-salary-calculator/blob/master/CHANGELOG.md)

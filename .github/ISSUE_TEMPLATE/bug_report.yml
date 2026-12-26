@@ -1,0 +1,24 @@
+name: Bug report
+description: Anything else that does not work as documented
+body:
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+
+  - type: textarea
+    id: repro
+    attributes:
+      label: The smallest code that shows it
+      render: csharp
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Package version or commit, and target framework
+    validations:
+      required: true
