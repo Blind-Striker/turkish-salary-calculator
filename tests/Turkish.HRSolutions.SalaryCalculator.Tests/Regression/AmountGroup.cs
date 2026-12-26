@@ -21,32 +21,42 @@ internal sealed record AmountGroup(string Key, int Payrolls, string FinalNet, st
 
     private static readonly ISalaryCalculator Calculator = SalaryCalculatorBuilder.Create();
 
-    /// <summary>Every amount of a month, by name, so that a new one is part of the digest without a change here.</summary>
-    private static readonly Func<MonthlyBreakdown, decimal>[] Amounts =
-    [
-        .. typeof(MonthlyBreakdown).GetProperties()
-            .Where(static property => property.PropertyType == typeof(decimal))
-            .OrderBy(static property => property.Name, StringComparer.Ordinal)
-            .Select(static property => property.GetMethod!.CreateDelegate<Func<MonthlyBreakdown, decimal>>()),
-    ];
+    private static readonly Func<MonthlyBreakdown, decimal>[] MonthAmounts = AmountsOf<MonthlyBreakdown>();
+    private static readonly Func<YearlySalarySnapshot, decimal>[] YearAmounts = AmountsOf<YearlySalarySnapshot>();
 
     public static IReadOnlyList<AmountGroup> CalculateAll() =>
     [
         .. SalaryParameters.Embedded.AvailableYears
             .SelectMany(EveryCombinationTests.Requests)
-            .SelectMany(static request => Enum.GetValues<CalculationMode>().Select(mode => InDirection(request, mode)))
+            .SelectMany(InEveryDirection)
             .GroupBy(static request => string.Create(CultureInfo.InvariantCulture, $"{request.Year}\t{request.EmployeeType.Value}\t{request.Mode}"), StringComparer.Ordinal)
             .AsParallel()
             .AsOrdered()
             .Select(static group => Calculate(group.Key, [.. group])),
     ];
 
-    /// <summary>From net to gross, half of the families want the AGI inside the net wage.</summary>
-    private static SalaryCalculationRequest InDirection(SalaryCalculationRequest request, CalculationMode mode) => request with
+    /// <summary>All three directions, the AGI inside the net wage too, and a year with a month without work.</summary>
+    private static IEnumerable<SalaryCalculationRequest> InEveryDirection(SalaryCalculationRequest request)
     {
-        Mode = mode,
-        IsAgiIncludedInNet = mode == CalculationMode.NetToGross && request is { Agi: not null, IsPensioner: false },
-    };
+        yield return request;
+        yield return request with { Months = [.. request.Months.Select(static month => month.Month == MonthsOfYear.June ? new MonthlyInput(month.Month, 0m, 0) : month)] };
+        yield return request with { Mode = CalculationMode.TotalToGross };
+        yield return request with { Mode = CalculationMode.NetToGross };
+
+        if (request.Agi is not null)
+        {
+            yield return request with { Mode = CalculationMode.NetToGross, IsAgiIncludedInNet = true };
+        }
+    }
+
+    /// <summary>Every amount of a type, by name, so that a new one is part of the digest without a change here.</summary>
+    private static Func<T, decimal>[] AmountsOf<T>() =>
+    [
+        .. typeof(T).GetProperties()
+            .Where(static property => property.PropertyType == typeof(decimal))
+            .OrderBy(static property => property.Name, StringComparer.Ordinal)
+            .Select(static property => property.GetMethod!.CreateDelegate<Func<T, decimal>>()),
+    ];
 
     private static AmountGroup Calculate(string key, IReadOnlyList<SalaryCalculationRequest> requests)
     {
@@ -56,23 +66,21 @@ internal sealed record AmountGroup(string Key, int Payrolls, string FinalNet, st
 
         foreach (var request in requests)
         {
-            var result = Calculator.Calculate(request);
-            if (result.IsFailure)
-            {
-                hash.AppendData(Encoding.UTF8.GetBytes(string.Join(' ', result.Errors.Select(static error => error.Code))));
-                continue;
-            }
+            var year = Calculator.Calculate(request).Value;
+            net += year.FinalNetSalary;
+            cost += year.EmployerTotalCost;
+            Append(YearAmounts.Select(amount => amount(year)));
 
-            net += result.Value.FinalNetSalary;
-            cost += result.Value.EmployerTotalCost;
-
-            foreach (var month in result.Value.MonthlyBreakdowns)
+            foreach (var month in year.MonthlyBreakdowns)
             {
-                hash.AppendData(Encoding.UTF8.GetBytes(string.Join(' ', Amounts.Select(amount => Text(amount(month))))));
+                Append(MonthAmounts.Select(amount => amount(month)));
+                Append(month.AppliedTaxSlices.Select(static bracket => bracket.Rate));
             }
         }
 
         return new AmountGroup(key, requests.Count, Text(net), Text(cost), Convert.ToHexStringLower(hash.GetHashAndReset().AsSpan(0, 8)));
+
+        void Append(IEnumerable<decimal> amounts) => hash.AppendData(Encoding.UTF8.GetBytes(string.Join(' ', amounts.Select(Text)) + "\n"));
     }
 
     private static string Text(decimal amount) => amount.ToString(FourDecimals, CultureInfo.InvariantCulture);

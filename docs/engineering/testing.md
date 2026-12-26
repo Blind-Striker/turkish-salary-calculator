@@ -159,7 +159,8 @@ amounts. Documentation states the observed count rather than projecting complete
   `[Before(Test)]`; no state carried between tests, no shared mutable fields.
 - Assertions state intent in the test body — snapshot testing is reserved for its two
   sealed uses (the public API surface lock, and the suppression
-  ledger); behavior tests never snapshot.
+  ledger); behavior tests never snapshot. The one recording of our own amounts is `Regression/`, which says that an amount
+  moved and is never evidence that it is right (section 9).
 - Parallel keys and `[NotInParallel]` order tests inside one host only, while the hosts of one
   run — one per target framework — run at the same time.
 - Parallel tests that start processes or compile carry a `[ParallelLimiter<…>]` of its own
