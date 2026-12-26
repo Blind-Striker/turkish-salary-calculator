@@ -1,4 +1,4 @@
-using System.Collections.Immutable;
+using Turkish.HRSolutions.SalaryCalculator.Domain.Models;
 using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Parameters;
 
 namespace Turkish.HRSolutions.SalaryCalculator.Domain.Services;
@@ -21,30 +21,24 @@ internal static class CalculationFormulasDomainService
 
     public static decimal CalcSgkBase(MinGrossWage minGrossWage, decimal grossSalary, int workedDays, int monthDayCount)
     {
-        ArgumentNullException.ThrowIfNull(minGrossWage);
-
         return Math.Min(grossSalary, minGrossWage.SgkCeil) * workedDays / monthDayCount;
     }
 
     public static decimal CalcDisabledIncomeTaxBaseAmount(YearParameter yearParameter, int disabilityDegree, int workedDays, int monthDayCount)
     {
-        ArgumentNullException.ThrowIfNull(yearParameter);
-
-        var disability = yearParameter.DisabledMonthlyIncomeTaxDiscountBases.FirstOrDefault(option => option.Degree == disabilityDegree);
-        decimal baseAmount = 0;
-        if (disability != null)
+        foreach (var option in yearParameter.DisabledMonthlyIncomeTaxDiscountBases)
         {
-            baseAmount = disability.Amount * workedDays / monthDayCount;
+            if (option.Degree == disabilityDegree)
+            {
+                return option.Amount * workedDays / monthDayCount;
+            }
         }
 
-        return baseAmount;
+        return 0m;
     }
 
     public static decimal CalcEmployeeSgkDeduction(CalculationConstant constants, EmployeeTypeConstant employeeType, decimal sgkBase, bool isPensioner = false)
     {
-        ArgumentNullException.ThrowIfNull(employeeType);
-        ArgumentNullException.ThrowIfNull(constants);
-
         if (!employeeType.SgkApplicable)
         {
             return 0;
@@ -63,10 +57,6 @@ internal static class CalculationFormulasDomainService
         decimal employeeSgkDeduction,
         bool isPensioner = false)
     {
-        ArgumentNullException.ThrowIfNull(constants);
-        ArgumentNullException.ThrowIfNull(employeeType);
-        ArgumentNullException.ThrowIfNull(minGrossWage);
-
         decimal exemption = 0;
         if (!employeeType.SgkApplicable || isPensioner)
         {
@@ -90,17 +80,12 @@ internal static class CalculationFormulasDomainService
 
     public static decimal CalcTotalSgkRate(CalculationConstant constants)
     {
-        ArgumentNullException.ThrowIfNull(constants);
-
         return constants.Employee.SgkDeductionRate + constants.Employee.UnemploymentInsuranceRate + constants.Employer.SgkDeductionRate +
                constants.Employer.UnemploymentInsuranceRate;
     }
 
     public static decimal CalcEmployeeUnemploymentInsuranceDeduction(CalculationConstant constants, EmployeeTypeConstant employeeType, decimal sgkBase, bool isPensioner = false)
     {
-        ArgumentNullException.ThrowIfNull(constants);
-        ArgumentNullException.ThrowIfNull(employeeType);
-
         if (!employeeType.UnemploymentInsuranceApplicable)
         {
             return 0;
@@ -113,12 +98,8 @@ internal static class CalculationFormulasDomainService
         return sgkBase * rate;
     }
 
-    public static decimal CalcStampTax(CalculationConstant constants, EmployeeTypeConstant employeeType, YearParameter yearParameter, decimal grossSalary)
+    public static decimal CalcStampTax(CalculationConstant constants, EmployeeTypeConstant employeeType, decimal grossSalary)
     {
-        ArgumentNullException.ThrowIfNull(constants);
-        ArgumentNullException.ThrowIfNull(employeeType);
-        ArgumentNullException.ThrowIfNull(yearParameter);
-
         return !employeeType.StampTaxApplicable ? 0 : grossSalary * constants.StampTaxRate;
     }
 
@@ -132,11 +113,6 @@ internal static class CalculationFormulasDomainService
         int researchAndDevelopmentWorkedDays,
         decimal employeeStampTaxExemptionAmount)
     {
-        ArgumentNullException.ThrowIfNull(constants);
-        ArgumentNullException.ThrowIfNull(employeeType);
-        ArgumentNullException.ThrowIfNull(yearParameter);
-        ArgumentNullException.ThrowIfNull(minGrossWage);
-
         if (!employeeType.StampTaxApplicable)
         {
             return stampTaxAmount;
@@ -153,7 +129,7 @@ internal static class CalculationFormulasDomainService
         }
 
         var taxBase = CalcGrossSalary(minGrossWage.Amount, workedDays, constants.MonthDayCount);
-        return CalcStampTax(constants, employeeType, yearParameter, taxBase);
+        return CalcStampTax(constants, employeeType, taxBase);
     }
 
     public static decimal CalcEmployeeStampTaxExemption(
@@ -164,11 +140,6 @@ internal static class CalculationFormulasDomainService
         decimal stampTaxAmount,
         bool applyMinWageTaxExemption)
     {
-        ArgumentNullException.ThrowIfNull(constants);
-        ArgumentNullException.ThrowIfNull(employeeType);
-        ArgumentNullException.ThrowIfNull(yearParameter);
-        ArgumentNullException.ThrowIfNull(minGrossWage);
-
         decimal exemption = 0;
         if (!applyMinWageTaxExemption || !yearParameter.MinWageEmployeeTaxExemption)
         {
@@ -176,7 +147,7 @@ internal static class CalculationFormulasDomainService
         }
 
         var minWageTaxBase = CalcGrossSalary(minGrossWage.Amount, constants.MonthDayCount, constants.MonthDayCount);
-        exemption = CalcStampTax(constants, employeeType, yearParameter, minWageTaxBase);
+        exemption = CalcStampTax(constants, employeeType, minWageTaxBase);
         exemption = Math.Min(stampTaxAmount, exemption);
 
         return exemption;
@@ -185,17 +156,11 @@ internal static class CalculationFormulasDomainService
     public static decimal CalcEmployeeUnemploymentInsuranceExemption(
         CalculationConstant constants,
         EmployeeTypeConstant employeeType,
-        YearParameter yearParameter,
         MinGrossWage minGrossWage,
         int workedDays,
         decimal employeeUnemploymentInsuranceDeduction,
         bool isPensioner = false)
     {
-        ArgumentNullException.ThrowIfNull(constants);
-        ArgumentNullException.ThrowIfNull(employeeType);
-        ArgumentNullException.ThrowIfNull(yearParameter);
-        ArgumentNullException.ThrowIfNull(minGrossWage);
-
         decimal exemption = 0;
         if (!employeeType.UnemploymentInsuranceApplicable || isPensioner)
         {
@@ -217,58 +182,45 @@ internal static class CalculationFormulasDomainService
         return Math.Min(employeeUnemploymentInsuranceDeduction, exemption);
     }
 
-    public static (IImmutableList<TaxSlice> appliedTaxSlices, decimal tax) CalcEmployeeIncomeTax(
+    /// <summary>
+    /// Taxes <paramref name="incomeTaxBase"/> on top of the base that the earlier months of the year already used up.
+    /// </summary>
+    public static IncomeTaxResult CalcEmployeeIncomeTax(
         EmployeeTypeConstant employeeType,
         YearParameter yearParameter,
-        decimal cumulativeSalary,
+        decimal cumulativeIncomeTaxBase,
         decimal incomeTaxBase)
     {
-        ArgumentNullException.ThrowIfNull(yearParameter);
-        ArgumentNullException.ThrowIfNull(employeeType);
-
-        var tax = 0m;
-        var appliedTaxSlices = new List<TaxSlice>();
-
-        if (!employeeType.IncomeTaxApplicable)
+        if (!employeeType.IncomeTaxApplicable || incomeTaxBase <= 0)
         {
-            return (appliedTaxSlices.ToImmutableList(), tax);
+            return default;
         }
 
-        var n = yearParameter.TaxSlices.Count - 1;
+        var slices = yearParameter.TaxSlices.AsSpan();
+        var last = slices.Length - 1;
+        var first = last;
+        var tax = 0m;
 
-        for (var i = 0; i < n && incomeTaxBase > 0; i++)
+        for (var i = 0; i < last; i++)
         {
-            var ceil = yearParameter.TaxSlices[i].Ceil;
-            if (!(cumulativeSalary < ceil))
+            if (slices[i].Ceil is not { } ceil || cumulativeIncomeTaxBase >= ceil)
             {
                 continue;
             }
 
-            if (cumulativeSalary + incomeTaxBase <= ceil)
+            first = Math.Min(first, i);
+            var excessAmount = cumulativeIncomeTaxBase + incomeTaxBase - ceil;
+            if (excessAmount <= 0)
             {
-                tax += incomeTaxBase * yearParameter.TaxSlices[i].Rate;
-                incomeTaxBase = 0;
-            }
-            else
-            {
-                var excessAmount = cumulativeSalary + incomeTaxBase - ceil.Value;
-                tax += (incomeTaxBase - excessAmount) * yearParameter.TaxSlices[i].Rate;
-                cumulativeSalary = ceil.Value;
-                incomeTaxBase = excessAmount;
+                return new IncomeTaxResult(tax + (incomeTaxBase * slices[i].Rate), first, i - first + 1);
             }
 
-            appliedTaxSlices.Add(yearParameter.TaxSlices[i]);
+            tax += (incomeTaxBase - excessAmount) * slices[i].Rate;
+            cumulativeIncomeTaxBase = ceil;
+            incomeTaxBase = excessAmount;
         }
 
-        if (incomeTaxBase <= 0)
-        {
-            return (appliedTaxSlices.ToImmutableList(), tax);
-        }
-
-        appliedTaxSlices.Add(yearParameter.TaxSlices[n]);
-        tax += yearParameter.TaxSlices[n].Rate * incomeTaxBase;
-
-        return (appliedTaxSlices.ToImmutableList(), tax);
+        return new IncomeTaxResult(tax + (slices[last].Rate * incomeTaxBase), first, last - first + 1);
     }
 
     public static decimal CalcNetSalary(
@@ -289,9 +241,6 @@ internal static class CalculationFormulasDomainService
 
     public static decimal CalcEmployerSgkDeduction(CalculationConstant constants, EmployeeTypeConstant employeeType, decimal sgkBase, bool isPensioner = false)
     {
-        ArgumentNullException.ThrowIfNull(employeeType);
-        ArgumentNullException.ThrowIfNull(constants);
-
         if (!employeeType.EmployerSgkApplicable)
         {
             return 0;
@@ -305,7 +254,6 @@ internal static class CalculationFormulasDomainService
     public static decimal CalcEmployerSgkExemption(
         CalculationConstant constants,
         EmployeeTypeConstant employeeType,
-        YearParameter yearParameter,
         MinGrossWage minGrossWage,
         int workedDays,
         int researchAndDevelopmentWorkedDays,
@@ -314,11 +262,6 @@ internal static class CalculationFormulasDomainService
         bool applyEmployerDiscount5746,
         bool isPensioner = false)
     {
-        ArgumentNullException.ThrowIfNull(yearParameter);
-        ArgumentNullException.ThrowIfNull(minGrossWage);
-        ArgumentNullException.ThrowIfNull(employeeType);
-        ArgumentNullException.ThrowIfNull(constants);
-
         decimal exemption = 0;
         if (!employeeType.EmployerSgkApplicable || isPensioner)
         {
@@ -367,9 +310,6 @@ internal static class CalculationFormulasDomainService
 
     public static decimal CalcEmployerUnemploymentInsuranceDeduction(CalculationConstant constants, EmployeeTypeConstant employeeType, decimal sgkBase, bool isPensioner = false)
     {
-        ArgumentNullException.ThrowIfNull(constants);
-        ArgumentNullException.ThrowIfNull(employeeType);
-
         if (!employeeType.EmployerUnemploymentInsuranceApplicable)
         {
             return 0;
@@ -390,10 +330,6 @@ internal static class CalculationFormulasDomainService
         decimal employerUnemploymentInsuranceDeduction,
         bool isPensioner = false)
     {
-        ArgumentNullException.ThrowIfNull(constants);
-        ArgumentNullException.ThrowIfNull(employeeType);
-        ArgumentNullException.ThrowIfNull(minGrossWage);
-
         decimal exemption = 0;
         if (!employeeType.EmployerUnemploymentInsuranceApplicable || isPensioner)
         {
@@ -423,10 +359,6 @@ internal static class CalculationFormulasDomainService
         decimal employeeTax,
         bool isAgiCalculationEnabled = false)
     {
-        ArgumentNullException.ThrowIfNull(yearParameter);
-        ArgumentNullException.ThrowIfNull(minGrossWage);
-        ArgumentNullException.ThrowIfNull(employeeType);
-
         if (!isAgiCalculationEnabled || !employeeType.AgiApplicable || yearParameter.MinWageEmployeeTaxExemption)
         {
             return 0;
@@ -437,135 +369,43 @@ internal static class CalculationFormulasDomainService
         return Math.Min(agi, employeeTax);
     }
 
-    public static decimal CalcEmployeeIncomeTaxExemption(
-        YearParameter yearParameter,
-        MinGrossWage minGrossWage,
-        EmployeeTypeConstant employeeType,
-        EmployeeTypeConstant standardEmployeeType,
-        CalculationConstant constants,
-        decimal employeeIncomeTax,
-        int disabilityDegree,
-        decimal cumulativeIncomeTaxBase = 0m,
-        bool applyMinWageTaxExemption = false)
-    {
-        ArgumentNullException.ThrowIfNull(yearParameter);
-        ArgumentNullException.ThrowIfNull(minGrossWage);
-        ArgumentNullException.ThrowIfNull(employeeType);
-        ArgumentNullException.ThrowIfNull(standardEmployeeType);
-        ArgumentNullException.ThrowIfNull(constants);
-
-        const decimal exemption = 0m;
-
-        if (!applyMinWageTaxExemption || !yearParameter.MinWageEmployeeTaxExemption || employeeIncomeTax <= 0)
-        {
-            return exemption;
-        }
-
-        // Compute the min wage based income tax using STANDARD employee type
-        // (the exemption is based on what a standard employee would pay, not the actual employee type)
-        var (_, minWageBasedTax) = CalcEmployeeIncomeTaxOfTheGivenGrossSalary(
-            yearParameter,
-            minGrossWage,
-            standardEmployeeType,
-            constants,
-            grossSalary: minGrossWage.Amount,
-            workedDays: constants.MonthDayCount,
-            isPensioner: false,
-            disabilityDegree: disabilityDegree,
-            cumulativeIncomeTaxBase
-        );
-
-        // Exemption is the lesser of "employeeIncomeTax" or that "minWageBasedTax"
-        return Math.Min(employeeIncomeTax, minWageBasedTax);
-    }
-
+    /// <param name="employeeType">The employee type.</param>
+    /// <param name="educationExemptionRate">The share that law 5746 exempts for the education of the employee.</param>
+    /// <param name="workedDays">The worked days of the month.</param>
+    /// <param name="researchAndDevelopmentWorkedDays">The R&amp;D days of the month.</param>
+    /// <param name="employee">The employee side of the month.</param>
+    /// <param name="minWageIncomeTax">The income tax of the minimum wage when the state pays it for this employee type, otherwise null.</param>
     public static decimal CalcEmployerIncomeTaxExemption(
-        YearParameter yearParameter,
-        MinGrossWage minGrossWage,
         EmployeeTypeConstant employeeType,
-        CalculationConstant constants,
-        decimal employeeEduExemptionRate,
+        decimal educationExemptionRate,
         int workedDays,
         int researchAndDevelopmentWorkedDays,
-        decimal employeeIncomeTax,
-        decimal agiAmount,
-        decimal employeeIncomeTaxExemption,
-        int disabilityDegree,
-        bool applyMinWageTaxExemption,
-        bool isPensioner = false
-    )
+        in EmployeeFigures employee,
+        decimal? minWageIncomeTax)
     {
-        ArgumentNullException.ThrowIfNull(yearParameter);
-        ArgumentNullException.ThrowIfNull(minGrossWage);
-        ArgumentNullException.ThrowIfNull(employeeType);
-        ArgumentNullException.ThrowIfNull(constants);
-
+        var incomeTax = employee.IncomeTax.Amount;
         if (!employeeType.EmployerIncomeTaxApplicable)
         {
-            return employeeIncomeTax;
+            return incomeTax;
         }
 
         if (employeeType.EmployerEducationIncomeTaxExemption)
         {
-            var baseTaxAmount = employeeIncomeTax - agiAmount - employeeIncomeTaxExemption;
-            return employeeEduExemptionRate * baseTaxAmount * (researchAndDevelopmentWorkedDays / (decimal)workedDays);
+            var baseTaxAmount = incomeTax - employee.AgiAmount - employee.IncomeTaxExemption;
+            return educationExemptionRate * baseTaxAmount * (researchAndDevelopmentWorkedDays / (decimal)workedDays);
         }
 
         if (employeeType.ResearchAndDevelopmentTaxExemption)
         {
-            var baseTaxAmount = employeeIncomeTax - agiAmount - employeeIncomeTaxExemption;
+            var baseTaxAmount = incomeTax - employee.AgiAmount - employee.IncomeTaxExemption;
             return baseTaxAmount * (researchAndDevelopmentWorkedDays / (decimal)workedDays);
         }
 
-        if (!applyMinWageTaxExemption || !employeeType.TaxMinWageBasedExemption || yearParameter.MinWageEmployeeTaxExemption)
-        {
-            return 0m;
-        }
-
-        // We only do this if we actually have some leftover tax above AGI
-        var leftoverTaxAfterAgi = employeeIncomeTax - agiAmount;
-
-        if (leftoverTaxAfterAgi <= 0m)
-        {
-            return 0m;
-        }
-
-        var (_, minWageBasedIncomeTax) = CalcEmployeeIncomeTaxOfTheGivenGrossSalary(
-            yearParameter,
-            minGrossWage,
-            employeeType,
-            constants,
-            grossSalary: minGrossWage.Amount,
-            workedDays: workedDays,
-            isPensioner,
-            disabilityDegree
-        );
-
-        var minWageExemption = Math.Max(minWageBasedIncomeTax - agiAmount, 0m);
-        return Math.Min(leftoverTaxAfterAgi, minWageExemption);
-    }
-
-    public static (IImmutableList<TaxSlice> appliedTaxSlices, decimal tax) CalcEmployeeIncomeTaxOfTheGivenGrossSalary(
-        YearParameter yearParameter,
-        MinGrossWage minGrossWage,
-        EmployeeTypeConstant employeeType,
-        CalculationConstant constants,
-        decimal grossSalary,
-        int workedDays,
-        bool isPensioner,
-        int disabilityDegree,
-        decimal cumulativeIncomeTaxBase = 0m
-    )
-    {
-        ArgumentNullException.ThrowIfNull(yearParameter);
-        ArgumentNullException.ThrowIfNull(minGrossWage);
-        ArgumentNullException.ThrowIfNull(employeeType);
-        ArgumentNullException.ThrowIfNull(constants);
-
-        var incomeTaxBase = CalcTaxBaseOfGivenGrossSalary(yearParameter, minGrossWage, employeeType, constants, grossSalary, workedDays, disabilityDegree, isPensioner);
-        var (appliedSlices, tax) = CalcEmployeeIncomeTax(employeeType, yearParameter, cumulativeIncomeTaxBase, incomeTaxBase);
-
-        return (appliedSlices, tax);
+        // AGI is paid out of the tax first, so only the rest can be exempt.
+        var taxAfterAgi = incomeTax - employee.AgiAmount;
+        return minWageIncomeTax is null || taxAfterAgi <= 0m
+            ? 0m
+            : Math.Min(taxAfterAgi, Math.Max(minWageIncomeTax.Value - employee.AgiAmount, 0m));
     }
 
     public static decimal CalcTaxBaseOfGivenGrossSalary(
@@ -579,11 +419,6 @@ internal static class CalculationFormulasDomainService
         bool isPensioner = false
     )
     {
-        ArgumentNullException.ThrowIfNull(yearParameter);
-        ArgumentNullException.ThrowIfNull(minGrossWage);
-        ArgumentNullException.ThrowIfNull(employeeType);
-        ArgumentNullException.ThrowIfNull(constants);
-
         var taxBase = CalcGrossSalary(grossSalary, workedDays, constants.MonthDayCount);
         var sgkBase = CalcSgkBase(minGrossWage, grossSalary, workedDays, constants.MonthDayCount);
         var employeeSgkDeduction = CalcEmployeeSgkDeduction(constants, employeeType, sgkBase, isPensioner);
@@ -592,12 +427,5 @@ internal static class CalculationFormulasDomainService
 
         // final: calcIncomeTaxBase
         return CalcIncomeTaxBase(taxBase, employeeSgkDeduction, employeeUnemploymentInsuranceDeduction, employeeDisabledIncomeTaxBaseAmount);
-    }
-
-    public static decimal CalcEmployerStampTax(EmployeeTypeConstant employeeType, decimal stampTax, decimal stampTaxExemption)
-    {
-        ArgumentNullException.ThrowIfNull(employeeType);
-
-        return !employeeType.EmployerStampTaxApplicable ? 0m : stampTax - stampTaxExemption;
     }
 }

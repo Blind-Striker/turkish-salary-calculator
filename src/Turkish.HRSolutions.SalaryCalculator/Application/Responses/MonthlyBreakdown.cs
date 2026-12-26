@@ -1,4 +1,5 @@
 using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Enums;
+using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Parameters;
 
 namespace Turkish.HRSolutions.SalaryCalculator.Application.Responses;
 
@@ -6,13 +7,8 @@ namespace Turkish.HRSolutions.SalaryCalculator.Application.Responses;
 /// Immutable snapshot of a single month's salary calculation.
 /// </summary>
 /// <remarks>
-/// <para>
-/// This is a pure data record that mirrors <see cref="Domain.Models.MonthCalculationModel"/>.
-/// All values are captured at mapping time — no computed properties.
-/// </para>
-/// <para>
-/// Property names match the domain model exactly for consistency.
-/// </para>
+/// The amounts that the calculation decides are stored; every amount that is only a sum or a difference of those,
+/// such as <see cref="FinalNetSalary"/> or <see cref="EmployerTotalCost"/>, is computed from them. No amount is rounded.
 /// </remarks>
 public sealed record MonthlyBreakdown
 {
@@ -57,7 +53,7 @@ public sealed record MonthlyBreakdown
     /// <summary>
     /// Final net salary including AGI (NetSalary + AgiAmount).
     /// </summary>
-    public required decimal FinalNetSalary { get; init; }
+    public decimal FinalNetSalary => NetSalary + AgiAmount;
 
     // ═══════════════════════════════════════════════════════════════
     // Employee SGK (Social Security)
@@ -76,7 +72,7 @@ public sealed record MonthlyBreakdown
     /// <summary>
     /// Final employee SGK deduction after exemption.
     /// </summary>
-    public required decimal EmployeeFinalSgkDeduction { get; init; }
+    public decimal EmployeeFinalSgkDeduction => EmployeeSgkDeduction - EmployeeSgkExemption;
 
     // ═══════════════════════════════════════════════════════════════
     // Employee Unemployment Insurance
@@ -95,7 +91,7 @@ public sealed record MonthlyBreakdown
     /// <summary>
     /// Final employee unemployment insurance deduction after exemption.
     /// </summary>
-    public required decimal EmployeeFinalUnemploymentInsuranceDeduction { get; init; }
+    public decimal EmployeeFinalUnemploymentInsuranceDeduction => EmployeeUnemploymentInsuranceDeduction - EmployeeUnemploymentInsuranceExemption;
 
     // ═══════════════════════════════════════════════════════════════
     // Income Tax
@@ -129,7 +125,7 @@ public sealed record MonthlyBreakdown
     /// <summary>
     /// Employee minimum wage tax exemption total (income tax + stamp tax exemption).
     /// </summary>
-    public required decimal EmployeeMinWageTaxExemptionAmount { get; init; }
+    public decimal EmployeeMinWageTaxExemptionAmount => EmployeeIncomeTaxExemptionAmount + EmployeeStampTaxExemption;
 
     // ═══════════════════════════════════════════════════════════════
     // Stamp Tax
@@ -158,7 +154,7 @@ public sealed record MonthlyBreakdown
     /// <summary>
     /// Total stamp tax exemption (employee + employer).
     /// </summary>
-    public required decimal TotalStampTaxExemption { get; init; }
+    public decimal TotalStampTaxExemption => EmployerStampTaxExemption + EmployeeStampTaxExemption;
 
     // ═══════════════════════════════════════════════════════════════
     // AGI (Minimum Living Allowance - Pre-2022)
@@ -186,7 +182,7 @@ public sealed record MonthlyBreakdown
     /// <summary>
     /// Final employer SGK deduction after exemption.
     /// </summary>
-    public required decimal EmployerFinalSgkDeduction { get; init; }
+    public decimal EmployerFinalSgkDeduction => EmployerSgkDeduction - EmployerSgkExemption;
 
     // ═══════════════════════════════════════════════════════════════
     // Employer Unemployment Insurance
@@ -205,7 +201,7 @@ public sealed record MonthlyBreakdown
     /// <summary>
     /// Final employer unemployment insurance deduction after exemption.
     /// </summary>
-    public required decimal EmployerFinalUnemploymentInsuranceDeduction { get; init; }
+    public decimal EmployerFinalUnemploymentInsuranceDeduction => EmployerUnemploymentInsuranceDeduction - EmployerUnemploymentInsuranceExemption;
 
     // ═══════════════════════════════════════════════════════════════
     // Employer Income Tax
@@ -219,7 +215,7 @@ public sealed record MonthlyBreakdown
     /// <summary>
     /// Final employer income tax (after all exemptions and AGI).
     /// </summary>
-    public required decimal EmployerFinalIncomeTax { get; init; }
+    public decimal EmployerFinalIncomeTax => EmployeeIncomeTax - EmployerIncomeTaxExemptionAmount - EmployeeIncomeTaxExemptionAmount - AgiAmount;
 
     // ═══════════════════════════════════════════════════════════════
     // Totals
@@ -228,17 +224,19 @@ public sealed record MonthlyBreakdown
     /// <summary>
     /// Total SGK exemption (all employee + employer SGK and unemployment exemptions).
     /// </summary>
-    public required decimal TotalSgkExemption { get; init; }
+    public decimal TotalSgkExemption =>
+        EmployerSgkExemption + EmployerUnemploymentInsuranceExemption + EmployeeSgkExemption + EmployeeUnemploymentInsuranceExemption;
 
     /// <summary>
     /// Total employer SGK cost (all SGK and unemployment after exemptions).
     /// </summary>
-    public required decimal EmployerTotalSgkCost { get; init; }
+    public decimal EmployerTotalSgkCost =>
+        EmployeeFinalSgkDeduction + EmployeeFinalUnemploymentInsuranceDeduction + EmployerFinalSgkDeduction + EmployerFinalUnemploymentInsuranceDeduction;
 
     /// <summary>
     /// Total employer cost for this month.
     /// </summary>
-    public required decimal EmployerTotalCost { get; init; }
+    public decimal EmployerTotalCost => NetSalary + AgiAmount + EmployerTotalSgkCost + EmployerStampTax + EmployerFinalIncomeTax;
 
     // ═══════════════════════════════════════════════════════════════
     // Applied Tax Slices
@@ -247,5 +245,5 @@ public sealed record MonthlyBreakdown
     /// <summary>
     /// Tax slices applied during income tax calculation for this month.
     /// </summary>
-    public required IReadOnlyList<TaxSliceSnapshot> AppliedTaxSlices { get; init; }
+    public required IReadOnlyList<TaxSlice> AppliedTaxSlices { get; init; }
 }

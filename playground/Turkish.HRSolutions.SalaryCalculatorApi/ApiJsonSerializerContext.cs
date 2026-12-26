@@ -20,9 +20,7 @@ namespace Turkish.HRSolutions.SalaryCalculatorApi;
 // Responses
 [JsonSerializable(typeof(YearlySalarySnapshot))]
 [JsonSerializable(typeof(MonthlyBreakdown))]
-[JsonSerializable(typeof(TaxSliceSnapshot))]
 [JsonSerializable(typeof(IReadOnlyList<MonthlyBreakdown>))]
-[JsonSerializable(typeof(IReadOnlyList<TaxSliceSnapshot>))]
 // Metadata info types
 [JsonSerializable(typeof(EmployeeTypeInfo))]
 [JsonSerializable(typeof(EducationTypeInfo))]

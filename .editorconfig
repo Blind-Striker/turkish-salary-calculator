@@ -727,11 +727,6 @@ dotnet_diagnostic.VSTHRD111.severity = none
 [src/Turkish.HRSolutions.SalaryCalculator/Infrastructure/{JsonLoader.cs,Providers/FileSystem*.cs}]
 dotnet_diagnostic.MA0045.severity = none
 
-# ToSnapshot copies every yearly total by name; one flat initializer reads better than three partial ones (MA0051).
-# Winner: the flat mapping. The entry goes when the snapshot computes its totals from its months.
-[src/Turkish.HRSolutions.SalaryCalculator/Application/Mappings/YearCalculationModelExtensions.cs]
-dotnet_diagnostic.MA0051.severity = none
-
 # CA1716 flags Error as a Visual Basic keyword; Visual Basic callers write [Error], C# and F# callers are unaffected.
 # Winner: the name that the Result pattern is known by.
 [src/Turkish.HRSolutions.SalaryCalculator/Common/Results/Error.cs]

@@ -4,20 +4,12 @@ namespace Turkish.HRSolutions.SalaryCalculator.Application.Responses;
 /// Immutable snapshot of a complete year's salary calculation.
 /// </summary>
 /// <remarks>
-/// <para>
-/// This is a pure data record that mirrors <see cref="Domain.Models.YearCalculationModel"/>.
-/// All values are captured at mapping time — no computed properties.
-/// </para>
-/// <para>
-/// Property names match the domain model exactly for consistency.
-/// </para>
-/// <para>
-/// Warnings are not included here — they belong in <c>Result&lt;YearlySalarySnapshot&gt;</c>
-/// to maintain separation of concerns.
-/// </para>
+/// Totals are stored. Averages divide a total by the months with a salary, so a month without work does not lower them.
 /// </remarks>
 public sealed record YearlySalarySnapshot
 {
+    private const int MonthsInHalfYear = 6;
+
     // ═══════════════════════════════════════════════════════════════
     // Metadata
     // ═══════════════════════════════════════════════════════════════
@@ -44,7 +36,7 @@ public sealed record YearlySalarySnapshot
     /// <summary>
     /// Average work days per calculated month.
     /// </summary>
-    public required decimal AvgWorkDays { get; init; }
+    public decimal AvgWorkDays => PerCalculatedMonth(TotalWorkDays);
 
     /// <summary>
     /// Total R&amp;D work days for the year.
@@ -54,7 +46,7 @@ public sealed record YearlySalarySnapshot
     /// <summary>
     /// Average R&amp;D work days per calculated month.
     /// </summary>
-    public required decimal AvgResearchAndDevelopmentWorkedDays { get; init; }
+    public decimal AvgResearchAndDevelopmentWorkedDays => PerCalculatedMonth(TotalResearchAndDevelopmentWorkedDays);
 
     // ═══════════════════════════════════════════════════════════════
     // Gross Salary (Total & Average)
@@ -68,7 +60,7 @@ public sealed record YearlySalarySnapshot
     /// <summary>
     /// Average calculated gross salary per calculated month.
     /// </summary>
-    public required decimal AvgCalculatedGrossSalary { get; init; }
+    public decimal AvgCalculatedGrossSalary => PerCalculatedMonth(CalculatedGrossSalary);
 
     // ═══════════════════════════════════════════════════════════════
     // Employee SGK (Total & Average)
@@ -82,7 +74,7 @@ public sealed record YearlySalarySnapshot
     /// <summary>
     /// Average employee SGK deduction per calculated month.
     /// </summary>
-    public required decimal AvgEmployeeSgkDeduction { get; init; }
+    public decimal AvgEmployeeSgkDeduction => PerCalculatedMonth(EmployeeSgkDeduction);
 
     /// <summary>
     /// Total employee SGK exemption for the year.
@@ -92,7 +84,7 @@ public sealed record YearlySalarySnapshot
     /// <summary>
     /// Average employee SGK exemption per calculated month.
     /// </summary>
-    public required decimal AvgEmployeeSgkExemption { get; init; }
+    public decimal AvgEmployeeSgkExemption => PerCalculatedMonth(EmployeeSgkExemption);
 
     /// <summary>
     /// Total final employee SGK deduction for the year.
@@ -102,7 +94,7 @@ public sealed record YearlySalarySnapshot
     /// <summary>
     /// Average final employee SGK deduction per calculated month.
     /// </summary>
-    public required decimal AvgEmployeeFinalSgkDeduction { get; init; }
+    public decimal AvgEmployeeFinalSgkDeduction => PerCalculatedMonth(EmployeeFinalSgkDeduction);
 
     // ═══════════════════════════════════════════════════════════════
     // Employee Unemployment Insurance (Total & Average)
@@ -116,7 +108,7 @@ public sealed record YearlySalarySnapshot
     /// <summary>
     /// Average employee unemployment insurance deduction per calculated month.
     /// </summary>
-    public required decimal AvgEmployeeUnemploymentInsuranceDeduction { get; init; }
+    public decimal AvgEmployeeUnemploymentInsuranceDeduction => PerCalculatedMonth(EmployeeUnemploymentInsuranceDeduction);
 
     /// <summary>
     /// Total employee unemployment insurance exemption for the year.
@@ -126,7 +118,7 @@ public sealed record YearlySalarySnapshot
     /// <summary>
     /// Average employee unemployment insurance exemption per calculated month.
     /// </summary>
-    public required decimal AvgEmployeeUnemploymentInsuranceExemption { get; init; }
+    public decimal AvgEmployeeUnemploymentInsuranceExemption => PerCalculatedMonth(EmployeeUnemploymentInsuranceExemption);
 
     // ═══════════════════════════════════════════════════════════════
     // Income Tax (Total & Average)
@@ -140,7 +132,7 @@ public sealed record YearlySalarySnapshot
     /// <summary>
     /// Average employee income tax per calculated month.
     /// </summary>
-    public required decimal AvgEmployeeIncomeTax { get; init; }
+    public decimal AvgEmployeeIncomeTax => PerCalculatedMonth(EmployeeIncomeTax);
 
     /// <summary>
     /// Total employee minimum wage tax exemption for the year.
@@ -150,7 +142,7 @@ public sealed record YearlySalarySnapshot
     /// <summary>
     /// Average employee minimum wage tax exemption per calculated month.
     /// </summary>
-    public required decimal AvgEmployeeMinWageTaxExemptionAmount { get; init; }
+    public decimal AvgEmployeeMinWageTaxExemptionAmount => PerCalculatedMonth(EmployeeMinWageTaxExemptionAmount);
 
     // ═══════════════════════════════════════════════════════════════
     // Stamp Tax (Total & Average)
@@ -164,7 +156,7 @@ public sealed record YearlySalarySnapshot
     /// <summary>
     /// Average stamp tax per calculated month.
     /// </summary>
-    public required decimal AvgStampTax { get; init; }
+    public decimal AvgStampTax => PerCalculatedMonth(StampTax);
 
     /// <summary>
     /// Total employer stamp tax for the year.
@@ -174,7 +166,7 @@ public sealed record YearlySalarySnapshot
     /// <summary>
     /// Average employer stamp tax per calculated month.
     /// </summary>
-    public required decimal AvgEmployerStampTax { get; init; }
+    public decimal AvgEmployerStampTax => PerCalculatedMonth(EmployerStampTax);
 
     /// <summary>
     /// Total employer stamp tax exemption for the year.
@@ -184,7 +176,7 @@ public sealed record YearlySalarySnapshot
     /// <summary>
     /// Average employer stamp tax exemption per calculated month.
     /// </summary>
-    public required decimal AvgEmployerStampTaxExemption { get; init; }
+    public decimal AvgEmployerStampTaxExemption => PerCalculatedMonth(EmployerStampTaxExemption);
 
     /// <summary>
     /// Total stamp tax exemption for the year.
@@ -194,7 +186,7 @@ public sealed record YearlySalarySnapshot
     /// <summary>
     /// Average stamp tax exemption per calculated month.
     /// </summary>
-    public required decimal AvgTotalStampTaxExemption { get; init; }
+    public decimal AvgTotalStampTaxExemption => PerCalculatedMonth(TotalStampTaxExemption);
 
     // ═══════════════════════════════════════════════════════════════
     // Net Salary & AGI (Total & Average)
@@ -208,7 +200,7 @@ public sealed record YearlySalarySnapshot
     /// <summary>
     /// Average net salary per calculated month.
     /// </summary>
-    public required decimal AvgNetSalary { get; init; }
+    public decimal AvgNetSalary => PerCalculatedMonth(NetSalary);
 
     /// <summary>
     /// Total AGI amount for the year.
@@ -218,7 +210,7 @@ public sealed record YearlySalarySnapshot
     /// <summary>
     /// Average AGI amount per calculated month.
     /// </summary>
-    public required decimal AvgAgiAmount { get; init; }
+    public decimal AvgAgiAmount => PerCalculatedMonth(AgiAmount);
 
     /// <summary>
     /// Total final net salary for the year.
@@ -228,7 +220,7 @@ public sealed record YearlySalarySnapshot
     /// <summary>
     /// Average final net salary per calculated month.
     /// </summary>
-    public required decimal AvgFinalNetSalary { get; init; }
+    public decimal AvgFinalNetSalary => PerCalculatedMonth(FinalNetSalary);
 
     // ═══════════════════════════════════════════════════════════════
     // Employer SGK (Total & Average)
@@ -242,7 +234,7 @@ public sealed record YearlySalarySnapshot
     /// <summary>
     /// Average employer SGK deduction per calculated month.
     /// </summary>
-    public required decimal AvgEmployerSgkDeduction { get; init; }
+    public decimal AvgEmployerSgkDeduction => PerCalculatedMonth(EmployerSgkDeduction);
 
     /// <summary>
     /// Total employer SGK exemption for the year.
@@ -252,7 +244,7 @@ public sealed record YearlySalarySnapshot
     /// <summary>
     /// Average employer SGK exemption per calculated month.
     /// </summary>
-    public required decimal AvgEmployerSgkExemption { get; init; }
+    public decimal AvgEmployerSgkExemption => PerCalculatedMonth(EmployerSgkExemption);
 
     /// <summary>
     /// Total employer SGK cost for the year.
@@ -262,7 +254,7 @@ public sealed record YearlySalarySnapshot
     /// <summary>
     /// Average employer SGK cost per calculated month.
     /// </summary>
-    public required decimal AvgEmployerTotalSgkCost { get; init; }
+    public decimal AvgEmployerTotalSgkCost => PerCalculatedMonth(EmployerTotalSgkCost);
 
     // ═══════════════════════════════════════════════════════════════
     // Employer Unemployment Insurance (Total & Average)
@@ -276,7 +268,7 @@ public sealed record YearlySalarySnapshot
     /// <summary>
     /// Average employer unemployment insurance deduction per calculated month.
     /// </summary>
-    public required decimal AvgEmployerUnemploymentInsuranceDeduction { get; init; }
+    public decimal AvgEmployerUnemploymentInsuranceDeduction => PerCalculatedMonth(EmployerUnemploymentInsuranceDeduction);
 
     /// <summary>
     /// Total employer unemployment insurance exemption for the year.
@@ -286,7 +278,7 @@ public sealed record YearlySalarySnapshot
     /// <summary>
     /// Average employer unemployment insurance exemption per calculated month.
     /// </summary>
-    public required decimal AvgEmployerUnemploymentInsuranceExemption { get; init; }
+    public decimal AvgEmployerUnemploymentInsuranceExemption => PerCalculatedMonth(EmployerUnemploymentInsuranceExemption);
 
     // ═══════════════════════════════════════════════════════════════
     // Employer Income Tax (Total & Average)
@@ -300,7 +292,7 @@ public sealed record YearlySalarySnapshot
     /// <summary>
     /// Average employer final income tax per calculated month.
     /// </summary>
-    public required decimal AvgEmployerFinalIncomeTax { get; init; }
+    public decimal AvgEmployerFinalIncomeTax => PerCalculatedMonth(EmployerFinalIncomeTax);
 
     /// <summary>
     /// Total employer income tax exemption for the year.
@@ -310,7 +302,7 @@ public sealed record YearlySalarySnapshot
     /// <summary>
     /// Average employer income tax exemption per calculated month.
     /// </summary>
-    public required decimal AvgEmployerIncomeTaxExemptionAmount { get; init; }
+    public decimal AvgEmployerIncomeTaxExemptionAmount => PerCalculatedMonth(EmployerIncomeTaxExemptionAmount);
 
     // ═══════════════════════════════════════════════════════════════
     // Overall Totals (Total & Average)
@@ -324,7 +316,7 @@ public sealed record YearlySalarySnapshot
     /// <summary>
     /// Average SGK exemption per calculated month.
     /// </summary>
-    public required decimal AvgTotalSgkExemption { get; init; }
+    public decimal AvgTotalSgkExemption => PerCalculatedMonth(TotalSgkExemption);
 
     /// <summary>
     /// Total employer cost for the year.
@@ -334,7 +326,7 @@ public sealed record YearlySalarySnapshot
     /// <summary>
     /// Average employer cost per calculated month.
     /// </summary>
-    public required decimal AvgEmployerTotalCost { get; init; }
+    public decimal AvgEmployerTotalCost => PerCalculatedMonth(EmployerTotalCost);
 
     // ═══════════════════════════════════════════════════════════════
     // First Half (January - June) Semester Calculations
@@ -353,12 +345,12 @@ public sealed record YearlySalarySnapshot
     /// <summary>
     /// Average employer cost for first half (skipping non-worked months).
     /// </summary>
-    public required decimal FirstHalfEmployerAvgTotalCostSkipNonWorked { get; init; }
+    public decimal FirstHalfEmployerAvgTotalCostSkipNonWorked => PerMonth(FirstHalfEmployerTotalCost, CountCalculatedMonths(0, MonthsInHalfYear));
 
     /// <summary>
     /// Average employer cost for first half (including non-worked months).
     /// </summary>
-    public required decimal FirstHalfEmployerAvgTotalCostIncludeNonWorked { get; init; }
+    public decimal FirstHalfEmployerAvgTotalCostIncludeNonWorked => FirstHalfEmployerTotalCost / MonthsInHalfYear;
 
     /// <summary>
     /// TUBITAK average cost for first half (prorated for partial work).
@@ -382,15 +374,33 @@ public sealed record YearlySalarySnapshot
     /// <summary>
     /// Average employer cost for the second half (skipping non-worked months).
     /// </summary>
-    public required decimal SecondHalfEmployerAvgTotalCostSkipNonWorked { get; init; }
+    public decimal SecondHalfEmployerAvgTotalCostSkipNonWorked => PerMonth(SecondHalfEmployerTotalCost, CountCalculatedMonths(MonthsInHalfYear, MonthlyBreakdowns.Count));
 
     /// <summary>
     /// Average employer cost for the second half (including non-worked months).
     /// </summary>
-    public required decimal SecondHalfEmployerAvgTotalCostIncludeNonWorked { get; init; }
+    public decimal SecondHalfEmployerAvgTotalCostIncludeNonWorked => SecondHalfEmployerTotalCost / MonthsInHalfYear;
 
     /// <summary>
     /// TUBITAK average cost for the second half (prorated for partial work).
     /// </summary>
     public required decimal SecondHalfTubitakAvgCost { get; init; }
+
+    private decimal PerCalculatedMonth(decimal total) => PerMonth(total, CountCalculatedMonths(0, MonthlyBreakdowns.Count));
+
+    private static decimal PerMonth(decimal total, int months) => months == 0 ? 0m : total / months;
+
+    private int CountCalculatedMonths(int start, int end)
+    {
+        var count = 0;
+        for (var i = start; i < end; i++)
+        {
+            if (MonthlyBreakdowns[i].CalculatedGrossSalary > 0)
+            {
+                count++;
+            }
+        }
+
+        return count;
+    }
 }

@@ -1,12 +1,11 @@
-using Turkish.HRSolutions.SalaryCalculator.Application.Mappings;
 using Turkish.HRSolutions.SalaryCalculator.Application.Providers;
 using Turkish.HRSolutions.SalaryCalculator.Application.Requests;
 using Turkish.HRSolutions.SalaryCalculator.Application.Responses;
 using Turkish.HRSolutions.SalaryCalculator.Application.Validation;
 using Turkish.HRSolutions.SalaryCalculator.Common.Results;
-using Turkish.HRSolutions.SalaryCalculator.Domain.Models;
 using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Enums;
 using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Identifiers;
+using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Models;
 
 namespace Turkish.HRSolutions.SalaryCalculator.Application.Services;
 
@@ -69,37 +68,32 @@ internal sealed class SalaryCalculatorService : ISalaryCalculator
             context.Agi?.SpouseStatus ?? SpouseStatus.Unmarried,
             context.Agi?.NumberOfChildren ?? 0);
 
-        // 3. Map to domain types (pure conversion)
-        var (yearlyParams, options) = RequestMappingService.MapToDomain(
-            context,
-            yearParam,
-            employeeType,
-            standardType,
-            ConstantsProvider.Constants,
-            disability.Degree,
-            educationRate,
-            agiRate);
+        // 3. Gather what stays the same in every month
+        var parameters = new EmployeeYearlyParameters
+        {
+            Year = yearParam,
+            Constants = ConstantsProvider.Constants,
+            EmployeeType = employeeType,
+            StandardEmployeeType = standardType,
+            EducationExemptionRate = educationRate,
+            AgiRate = agiRate,
+            DisabilityDegree = disability.Degree,
+            IsPensioner = context.IsPensioner,
+            ApplyMinWageTaxExemption = context.ApplyMinWageExemption,
+            ApplyEmployerDiscount5746 = context.Apply5746Discount,
+            IsAgiCalculationEnabled = context.Agi is not null,
+            IsAgiIncludedInNet = context.IsAgiIncludedInNet,
+        };
 
         // 4. Execute domain calculation
         try
         {
-            var yearCalc = new YearCalculationModel(yearlyParams, options);
-            yearCalc.Calculate(mode);
-
-            // 5. Map domain result to immutable snapshot
-            var snapshot = yearCalc.ToSnapshot(context.Year);
-
-            // Return success with any warnings from validation
+            var result = YearCalculator.Calculate(parameters, mode, context.Months);
             var warningList = warnings.ToList();
-            return warningList.Count > 0
-                ? Result<YearlySalarySnapshot>.Success(snapshot, warningList)
-                : Result<YearlySalarySnapshot>.Success(snapshot);
-        }
-        catch (InvalidOperationException ex)
-        {
-            // Domain layer may still throw for edge cases (binary search failure)
-            // This is a safety net - proper validation should catch most issues
-            return Result<YearlySalarySnapshot>.Failure(ErrorCode.CalculationFailed, ex.Message, ex);
+
+            return result.IsSuccess && warningList.Count > 0
+                ? Result<YearlySalarySnapshot>.Success(result.Value, warningList)
+                : result;
         }
         catch (Exception ex)
         {

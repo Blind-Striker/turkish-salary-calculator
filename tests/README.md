@@ -44,8 +44,8 @@ tests/
     ├── Unit/                                         # Unit tests by layer
     │   ├── Application/                              # Application layer tests
     │   │   ├── Builders/                            # Fluent builder consistency tests
-    │   │   ├── Mappings/                            # Mapping extension tests
     │   │   ├── Requests/                            # Request/MonthlyInput tests
+    │   │   ├── Responses/                           # Yearly totals and averages
     │   │   └── Validation/                          # ValidationEngine tests
     │   ├── Common/                                   # Cross-cutting concern tests
     │   ├── Domain/                                   # Domain model tests
@@ -150,7 +150,7 @@ Tests mirror the source structure:
 |--------------|---------------|
 | `Application/Requests/` | `Unit/Application/Requests/` |
 | `Application/Builders/` | `Unit/Application/Builders/` |
-| `Application/Mappings/` | `Unit/Application/Mappings/` |
+| `Application/Responses/` | `Unit/Application/Responses/` |
 | `Application/Validation/` | `Unit/Application/Validation/` |
 | `Common/Results/` | `Unit/Common/Results/` |
 | `Domain/ValueObjects/` | `Unit/Domain/ValueObjects/` |

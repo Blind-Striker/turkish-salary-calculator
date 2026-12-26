@@ -1,14 +1,36 @@
+using System.Runtime.InteropServices;
 using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Parameters;
 
 namespace Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Models;
 
-internal sealed record EmployeeYearlyParameters(
-    YearParameter YearParameter,
-    IEnumerable<MonthlySalary> MonthlySalaries,
-    EmployeeTypeConstant EmployeeTypeConstant,
-    EmployeeTypeConstant StandardEmployeeTypeConstant,
-    CalculationConstant CalculationConstants,
-    decimal EmployeeEducationExemptionRate,
-    decimal AgiRate,
-    int DisabilityDegree,
-    bool IsPensioner = false);
+/// <summary>
+/// Everything that stays the same in all twelve months of a calculation.
+/// </summary>
+[StructLayout(LayoutKind.Auto)]
+internal readonly record struct EmployeeYearlyParameters
+{
+    public required YearParameter Year { get; init; }
+
+    public required CalculationConstant Constants { get; init; }
+
+    public required EmployeeTypeConstant EmployeeType { get; init; }
+
+    /// <summary>The minimum wage exemption is computed for a standard employee, whatever the employee type is.</summary>
+    public required EmployeeTypeConstant StandardEmployeeType { get; init; }
+
+    public required decimal EducationExemptionRate { get; init; }
+
+    public required decimal AgiRate { get; init; }
+
+    public required int DisabilityDegree { get; init; }
+
+    public required bool IsPensioner { get; init; }
+
+    public required bool ApplyMinWageTaxExemption { get; init; }
+
+    public required bool ApplyEmployerDiscount5746 { get; init; }
+
+    public required bool IsAgiCalculationEnabled { get; init; }
+
+    public required bool IsAgiIncludedInNet { get; init; }
+}
