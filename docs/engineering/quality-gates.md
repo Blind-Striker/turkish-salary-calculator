@@ -250,8 +250,9 @@ On Windows the publish needs the C++ linker: [developing-on-windows.md](developi
 A project reference hides a file or a dependency that the package lacks, so the package itself is tried:
 
 - **The lint job packs it with package validation,** which compares the public API of its assets with each other and with the
-  previous release on nuget.org, `PackageValidationBaselineVersion` in the project file. A change that breaks a caller fails; the pack of
-  a release is the final check. Once a release is on nuget.org, the next pull request moves the version there.
+  previous release on nuget.org, `PackageValidationBaselineVersion` in the project file. A removed or changed public member fails the
+  pack; a renamed parameter shows only in the API snapshot. The pack of a release is the final check. Once a release is on nuget.org,
+  the next pull request moves the version there.
 - **`Packaging/` in the tests of the tools packs it** into a feed of its own, and builds and runs a program that knows only that feed.
   The program restores offline, from the feed and from the packages that the build restored. The tests need the solution built
   first in the Release configuration, as the local check does, and they pack without the validation, so

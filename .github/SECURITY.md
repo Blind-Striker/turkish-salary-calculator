@@ -2,7 +2,7 @@
 
 ## Supported Versions
 
-The supported line is the latest release on NuGet.org; until the first one, it is `master`. Security patches are prioritized by CVSS v3.0 rating:
+The supported line is the latest release on NuGet.org. Security patches are prioritized by CVSS v3.0 rating:
 
 ### Security Patch Policy
 
