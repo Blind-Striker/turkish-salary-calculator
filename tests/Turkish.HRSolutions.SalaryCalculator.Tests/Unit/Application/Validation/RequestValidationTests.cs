@@ -13,237 +13,40 @@ public sealed class RequestValidationTests
 {
     private static readonly ISalaryCalculator Calculator = SalaryCalculatorBuilder.Create();
 
-    [Test]
-    public async Task Calculate_Should_FailWithYearNotSpecified_When_YearIsZero()
-    {
-        var request = CreateValidRequest() with
-        {
-            Year = 0
-        };
-
-        var result = Calculator.Calculate(request);
-
-        await Assert.That(result.IsFailure).IsTrue();
-        await Assert.That(result.Errors.Any(e => e.Code == ErrorCode.YearNotSpecified)).IsTrue();
-    }
+    private static readonly SalaryCalculationRequest Valid = new(CalculationMode.GrossToNet, 2024, MonthlyInput.Uniform(30_000m));
 
     [Test]
-    public async Task Calculate_Should_FailWithYearNotSupported_When_YearDoesNotExist()
+    public async Task Calculate_Should_SucceedWithoutWarnings_When_AllInputsAreValid()
     {
-        var request = CreateValidRequest() with
-        {
-            Year = 1900
-        };
-
-        var result = Calculator.Calculate(request);
-
-        await Assert.That(result.IsFailure).IsTrue();
-        await Assert.That(result.Errors.Any(e => e.Code == ErrorCode.YearNotSupported)).IsTrue();
-    }
-
-    [Test]
-    public async Task Calculate_Should_FailWithMissingEmployeeType_When_EmployeeTypeIsZero()
-    {
-        var request = CreateValidRequest() with
-        {
-            EmployeeType = EmployeeTypeId.FromId(0)
-        };
-
-        var result = Calculator.Calculate(request);
-
-        await Assert.That(result.IsFailure).IsTrue();
-        await Assert.That(result.Errors.Any(e => e.Code == ErrorCode.InvalidEmployeeType)).IsTrue();
-    }
-
-    [Test]
-    public async Task Calculate_Should_FailWithInvalidMonthCount_When_NoMonthsProvided()
-    {
-        var request = CreateValidRequest() with
-        {
-            Months = []
-        };
-
-        var result = Calculator.Calculate(request);
-
-        await Assert.That(result.IsFailure).IsTrue();
-        await Assert.That(result.Errors.Any(e => e.Code == ErrorCode.InvalidMonthCount)).IsTrue();
-    }
-
-    [Test]
-    public async Task Calculate_Should_FailWithInvalidMonthCount_When_NotTwelveMonths()
-    {
-        var request = CreateValidRequest() with
-        {
-            Months =
-            [
-                .. MonthsOfYear.AllMonths.Take(6).Select(m => new MonthlyInput(m, 30_000m)),
-            ],
-        };
-
-        var result = Calculator.Calculate(request);
-
-        await Assert.That(result.IsFailure).IsTrue();
-        await Assert.That(result.Errors.Any(e => e.Code == ErrorCode.InvalidMonthCount)).IsTrue();
-    }
-
-    [Test]
-    public async Task Calculate_Should_FailWithInvalidSalaryAmount_When_SalaryIsNegative()
-    {
-        // Negative salary should be rejected
-        var months = MonthsOfYear.AllMonths
-            .Select((m, i) => new MonthlyInput(m, i == 0 ? -1000m : 30_000m))
-            .ToList();
-        var request = CreateValidRequest() with
-        {
-            Months = months
-        };
-
-        var result = Calculator.Calculate(request);
-
-        await Assert.That(result.IsFailure).IsTrue();
-        await Assert.That(result.Errors.Any(e => e.Code == ErrorCode.InvalidSalaryAmount)).IsTrue();
-    }
-
-    [Test]
-    public async Task Calculate_Should_AllowZeroSalary_For_NewHireScenarios()
-    {
-        // Zero salary is allowed for months where employee didn't work (new hire scenarios)
-        // This aligns with Angular behavior
-        var months = MonthsOfYear.AllMonths
-            .Select((m, i) => new MonthlyInput(m, i < 2 ? 0m : 30_000m, i < 2 ? 0 : 30))
-            .ToList();
-        var request = CreateValidRequest() with
-        {
-            Months = months
-        };
-
-        var result = Calculator.Calculate(request);
+        var result = Calculator.Calculate(Valid);
 
         await Assert.That(result.IsSuccess).IsTrue();
+        await Assert.That(result.Errors).IsEmpty();
     }
 
     [Test]
-    public async Task Calculate_Should_FailWithInvalidWorkedDays_When_WorkedDaysExceedsThirty()
+    [MethodDataSource(nameof(InvalidRequests))]
+    [DisplayName("Refuses $reason")]
+    public async Task Calculate_Should_Fail_When_TheInputIsInvalid(string reason, SalaryCalculationRequest request, ErrorCode expected)
     {
-        var months = MonthsOfYear.AllMonths
-            .Select((m, i) => new MonthlyInput(m, 30_000m, i == 0 ? 31 : 30))
-            .ToList();
-        var request = CreateValidRequest() with
-        {
-            Months = months
-        };
-
         var result = Calculator.Calculate(request);
 
         await Assert.That(result.IsFailure).IsTrue();
-        await Assert.That(result.Errors.Any(e => e.Code == ErrorCode.InvalidWorkedDays)).IsTrue();
+        await Assert.That(result.Errors.Select(error => error.Code)).Contains(expected).Because(reason);
     }
 
-    [Test]
-    public async Task Calculate_Should_FailWithRnDDaysExceedWorkedDays_When_RnDDaysGreaterThanWorkedDays()
+    public static IEnumerable<Func<(string Reason, SalaryCalculationRequest Request, ErrorCode Expected)>> InvalidRequests()
     {
-        var months = MonthsOfYear.AllMonths
-            .Select((m, i) => new MonthlyInput(m, 30_000m, i == 0 ? 15 : 30, i == 0 ? 20 : 0))
-            .ToList();
-        var request = CreateValidRequest() with
-        {
-            Months = months
-        };
-
-        var result = Calculator.Calculate(request);
-
-        await Assert.That(result.IsFailure).IsTrue();
-        await Assert.That(result.Errors.Any(e => e.Code == ErrorCode.RnDDaysExceedWorkedDays)).IsTrue();
-    }
-
-    [Test]
-    public async Task Calculate_Should_Succeed_When_AllInputsAreValid()
-    {
-        var request = CreateValidRequest();
-
-        var result = Calculator.Calculate(request);
-
-        await Assert.That(result.IsSuccess).IsTrue();
-    }
-
-    [Test]
-    [Arguments(CalculationMode.GrossToNet, true)]
-    [Arguments(CalculationMode.NetToGross, false)]
-    [Arguments(CalculationMode.TotalToGross, true)]
-    public async Task Calculate_Should_AddWarning_When_AgiIncludedInNetHasNoEffectInTheMode(CalculationMode mode, bool expectedWarning)
-    {
-        var request = CreateValidRequest() with
-        {
-            Mode = mode,
-            IsAgiIncludedInNet = true,
-        };
-
-        var result = Calculator.Calculate(request);
-
-        await Assert.That(result.IsSuccess).IsTrue();
-        await Assert.That(result.Warnings.Any(w => w.Code == ErrorCode.AgiIncludedInNetNotApplicable)).IsEqualTo(expectedWarning);
-    }
-
-    [Test]
-    public async Task Calculate_Should_AddWarning_When_EducationProvidedButNotUsedByTheEmployeeType()
-    {
-        var request = CreateValidRequest() with
-        {
-            RnD = RnDSettings.Doctorate(),
-        };
-
-        var result = Calculator.Calculate(request);
-
-        await Assert.That(result.IsSuccess).IsTrue();
-        await Assert.That(result.Warnings.Any(w => w.Code == ErrorCode.EducationExemptionNotApplicable)).IsTrue();
-    }
-
-    [Test]
-    public async Task Calculate_Should_AddWarning_When_AgiSettingsProvidedButAgiDisabled()
-    {
-        var request = CreateValidRequest() with
-        {
-            Year = 2024, // Min wage exemption year = AGI disabled
-            Agi = new AgiSettings(SpouseStatus.SpouseNotWorking, 2),
-        };
-
-        var result = Calculator.Calculate(request);
-
-        await Assert.That(result.IsSuccess).IsTrue();
-        await Assert.That(result.Warnings.Any(w => w.Code == ErrorCode.AgiNotApplicable)).IsTrue();
-    }
-
-    [Test]
-    public async Task Calculate_Should_AddWarning_When_5746DiscountRequestedButDisabled()
-    {
-        var request = CreateValidRequest() with
-        {
-            IsPensioner = true, // Pensioner = 5746 disabled
-            Apply5746Discount = true,
-        };
-
-        var result = Calculator.Calculate(request);
-
-        await Assert.That(result.IsSuccess).IsTrue();
-        await Assert.That(result.Warnings.Any(w => w.Code == ErrorCode.Discount5746NotApplicable)).IsTrue();
-    }
-
-    [Test]
-    public async Task Calculate_Should_AddWarning_When_RnDDaysProvidedButRnDDisabled()
-    {
-        var months = MonthsOfYear.AllMonths
-            .Select(m => new MonthlyInput(m, 30_000m, 30, 15))
-            .ToList();
-        var request = CreateValidRequest() with
-        {
-            EmployeeType = EmployeeTypeId.Standard, // Standard = R&D disabled
-            Months = months,
-        };
-
-        var result = Calculator.Calculate(request);
-
-        await Assert.That(result.IsSuccess).IsTrue();
-        await Assert.That(result.Warnings.Any(w => w.Code == ErrorCode.RnDDaysNotApplicable)).IsTrue();
+        yield return () => ("no year", Valid with { Year = 0 }, ErrorCode.YearNotSpecified);
+        yield return () => ("an unknown year", Valid with { Year = 1900 }, ErrorCode.YearNotSupported);
+        yield return () => ("no employee type", Valid with { EmployeeType = EmployeeTypeId.FromId(0) }, ErrorCode.InvalidEmployeeType);
+        yield return () => ("an unknown employee type", Valid with { EmployeeType = EmployeeTypeId.FromId(99) }, ErrorCode.InvalidEmployeeType);
+        yield return () => ("no months", Valid with { Months = [] }, ErrorCode.InvalidMonthCount);
+        yield return () => ("six months", Valid with { Months = [.. Valid.Months.Take(6)] }, ErrorCode.InvalidMonthCount);
+        yield return () => ("a negative salary", WithJanuary(-1_000m, 30, 0), ErrorCode.InvalidSalaryAmount);
+        yield return () => ("31 worked days", WithJanuary(30_000m, 31, 0), ErrorCode.InvalidWorkedDays);
+        yield return () => ("negative R&D days", WithJanuary(30_000m, 30, -1), ErrorCode.InvalidRnDDays);
+        yield return () => ("more R&D days than worked days", WithJanuary(30_000m, 15, 20), ErrorCode.RnDDaysExceedWorkedDays);
     }
 
     [Test]
@@ -263,5 +66,52 @@ public sealed class RequestValidationTests
         ]);
     }
 
-    private static SalaryCalculationRequest CreateValidRequest() => new(CalculationMode.GrossToNet, 2024, MonthlyInput.Uniform(30_000m));
+    [Test]
+    public async Task Calculate_Should_AllowZeroSalary_For_NewHireScenarios()
+    {
+        // The Angular project allows months before the employee started, too.
+        var result = Calculator.Calculate(WithJanuary(0m, 0, 0));
+
+        await Assert.That(result.IsSuccess).IsTrue();
+        await Assert.That(result.Value.MonthlyBreakdowns[0].NetSalary).IsEqualTo(0m);
+    }
+
+    [Test]
+    [MethodDataSource(nameof(UnusedSettings))]
+    [DisplayName("Warns about $setting")]
+    public async Task Calculate_Should_AddOneWarning_When_ASettingHasNoEffect(string setting, SalaryCalculationRequest request, ErrorCode expected)
+    {
+        var result = Calculator.Calculate(request);
+
+        await Assert.That(result.IsSuccess).IsTrue();
+        await Assert.That(result.HasWarnings).IsTrue();
+        await Assert.That(result.Errors.Select(warning => warning.Code)).IsEquivalentTo([expected]).Because(setting);
+    }
+
+    public static IEnumerable<Func<(string Setting, SalaryCalculationRequest Request, ErrorCode Expected)>> UnusedSettings()
+    {
+        yield return () => ("AGI since 2022", Valid with { Agi = AgiSettings.MarriedSpouseNotWorking(2) }, ErrorCode.AgiNotApplicable);
+        yield return () => ("the discount for a pensioner", Valid with { IsPensioner = true, Apply5746Discount = true }, ErrorCode.Discount5746NotApplicable);
+        yield return () => ("R&D days of a standard employee", Valid with { Months = MonthlyInput.Uniform(30_000m, 30, 15) }, ErrorCode.RnDDaysNotApplicable);
+        yield return () => ("the education of a standard employee", Valid with { RnD = RnDSettings.Doctorate() }, ErrorCode.EducationExemptionNotApplicable);
+        yield return () => ("AGI in net from gross", Valid with { IsAgiIncludedInNet = true }, ErrorCode.AgiIncludedInNetNotApplicable);
+        yield return () => (
+            "AGI in net from total cost",
+            Valid with { Mode = CalculationMode.TotalToGross, IsAgiIncludedInNet = true },
+            ErrorCode.AgiIncludedInNetNotApplicable);
+    }
+
+    [Test]
+    public async Task Calculate_Should_NotWarn_When_AgiIsIncludedInNetToGross()
+    {
+        var result = Calculator.Calculate(Valid with { Mode = CalculationMode.NetToGross, IsAgiIncludedInNet = true });
+
+        await Assert.That(result.IsSuccess).IsTrue();
+        await Assert.That(result.HasWarnings).IsFalse();
+    }
+
+    private static SalaryCalculationRequest WithJanuary(decimal salary, int workedDays, int rndDays) => Valid with
+    {
+        Months = [new MonthlyInput(MonthsOfYear.January, salary, workedDays, rndDays), .. Valid.Months.Skip(1)],
+    };
 }
