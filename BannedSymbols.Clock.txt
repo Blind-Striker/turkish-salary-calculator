@@ -1,0 +1,14 @@
+M:System.Threading.Tasks.Task.Delay(System.TimeSpan);A calculation waits for nothing
+M:System.Threading.Tasks.Task.Delay(System.TimeSpan,System.Threading.CancellationToken);A calculation waits for nothing
+M:System.Threading.Tasks.Task.Delay(System.Int32);A calculation waits for nothing
+M:System.Threading.Tasks.Task.Delay(System.Int32,System.Threading.CancellationToken);A calculation waits for nothing
+M:System.Threading.CancellationTokenSource.#ctor(System.TimeSpan);A calculation waits for nothing
+M:System.Threading.CancellationTokenSource.#ctor(System.Int32);A calculation waits for nothing
+M:System.Threading.CancellationTokenSource.CancelAfter(System.TimeSpan);A calculation waits for nothing
+M:System.Threading.CancellationTokenSource.CancelAfter(System.Int32);A calculation waits for nothing
+T:System.Diagnostics.Stopwatch;Measure in the benchmarks, not in the library
+P:System.DateTime.UtcNow;The caller names the year; the same request gives the same amount on every day
+P:System.DateTimeOffset.UtcNow;The caller names the year; the same request gives the same amount on every day
+P:System.Environment.TickCount;The caller names the year; the same request gives the same amount on every day
+P:System.Environment.TickCount64;The caller names the year; the same request gives the same amount on every day
+P:System.TimeProvider.System;The caller names the year; the same request gives the same amount on every day

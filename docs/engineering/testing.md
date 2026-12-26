@@ -1,18 +1,246 @@
-# Testing
+# Testing Style — authoring tests
 
 Date: 2026-12-26
 
-## What a test is for
+Binding authorship style for every test in this repository. `quality-gates.md` owns the
+current assurance posture and completion gates; operational build-out state belongs in
+`../ROADMAP.md`. This document governs how tests are written inside that architecture and
+applies `coding-style.md` to test code - test infrastructure is code and follows every rule
+there. For the statics rule, a seam that a test helper receives as an argument counts as an injected
+seam.
 
-A test protects a payroll amount, a rule of the public API, or a mistake that happened. If nobody can say what would break
-unnoticed without it, do not write it.
+This is the text of
+[opencode-sdk-dotnet](https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/72178a459b0d0f749d11633bcba3330175e075e4/docs/engineering/testing-style.md),
+with its section numbers. Only names and tools differ, and what has no counterpart here is left out; the last section
+lists it. Section 9 is our own: how an amount is proven right.
 
-- Extend a test or add a row before you write a new one.
-- Prove every change; keep the proof as a test only when nothing else would catch the fault.
-- **Existing tests are years of work.** Remove one only when the code it tests is gone or another test catches the same
-  fault, and name both in the pull request. Never remove tests in bulk.
+## 1. A test protects the product
 
-## The layers
+A test protects product behaviour or a failure that happened. If nobody can name what would
+break unnoticed without it, do not write it, and delete it where it exists.
+
+Prove every change, but do not keep every proof as a test. A new test stays only when it catches a
+real defect that nothing else catches: not the compiler, an analyzer, a guard, an approved snapshot
+or another test. "No new test" is a valid result when the pull request says how the change was
+proven. When a test is needed:
+
+- extend an existing test, or add a case to it, before writing a new one;
+- test a behaviour at one layer, the cheapest one that shows the defect.
+
+The last test for a distinct failure in one of these always stays, unless another enforced check shows
+the same failure:
+
+- a payroll amount, a rate, a limit or the date on which one changed;
+- the public API and the format of the parameter files;
+- a refusal: an input, a year or a parameter file that must not give an amount;
+- rare data that a consumer can receive, such as an unknown employee type or a month without a wage.
+
+Keep a test that alone catches a product regression, whichever folder it lives in. Test a helper
+directly only if it can silently give a wrong result, such as a gate that could pass without
+checking anything, or has done so before. Otherwise the tests that use the helper fail when it
+breaks.
+
+Tests must not persist changes to user or machine environment variables, registry settings,
+global tools or user certificates. Keep the existing .NET CLI home. A fresh profile can make
+`dotnet` register its tools directory in the Windows user `PATH` even after the directory is
+deleted. When a test must isolate a home, set `DOTNET_ADD_GLOBAL_TOOLS_TO_PATH=false` in the
+final child environment and test the value there. A parent setting does not survive a child
+environment rebuilt from an allowlist.
+
+Test setup is designed, reviewed, and refactored like product code — never accumulated
+as copy-paste arrange blocks. The canonical shape is a scenario, context, and builder,
+sized to need:
+
+- **Inline scenarios are the default for small, one-off variations.** The shared scenario
+  mechanism owns assembly; the test supplies only what differs. A one-line variation does not earn a
+  class and file. Here a payroll scenario is a valid request plus one change:
+
+  ```csharp
+  var request = Valid with { Months = [new MonthlyInput(MonthsOfYear.January, salary, workedDays, rndDays), .. Valid.Months.Skip(1)] };
+  ```
+
+- **Named scenario classes are promoted, not automatic.** A `sealed` scenario class earns
+  one-concept/one-file status when at least one of these holds: the same arrangement is
+  reused across test classes; setup is non-trivial (roughly more than five fluent
+  statements, or an embedded fixture plus additional shaping); or the situation carries
+  durable domain/landmark identity used across slices. `ReferenceScenario` and `LawExample` are promoted.
+- **Domain-aware fluent builders.** Scenario state is expressed in domain verbs
+  (`ForYear(...)`, `WithEmployeeType(...)`, `WithAgi(...)`), not raw file writes
+  scattered through test bodies. Builders compose over the canonical filesystem fake and
+  follow coding-style rules (sealed, no tuple returns, no concrete-collection parameters);
+  where they live follows the test layout below.
+- **Grow on demand.** The scenario mechanism, context, and builder are the pattern; named
+  scenarios, test hosts, and builder vocabulary grow only when a promotion/reuse signal
+  fires. No speculative infrastructure, and no infrastructure duplication either. Class
+  promotion follows the rule above rather than file-count convention.
+
+### Test layout
+
+- A test mirrors its subject's source path below `Unit/`: `Application/Services/SalaryCalculator.cs` is tested in
+  `Unit/Application/Services/SalaryCalculatorTests.cs`. Test namespaces follow test folders, so a test folder named
+  like a BCL type shadows it there.
+- A helper or fixture used by one slice lives in that slice's folder. Helpers and fixtures used by several slices stay in
+  the test project's root `Support/` and `Fixtures/`. There is no separate test-support project.
+- Tests whose subject is the whole calculation do not mirror a file. They live in `Reference/` (section 9), `Parity/`
+  (the Angular project) and `Documentation/` (the examples of the README).
+- Where a test helper earns its own test (above), the mirror rule applies to it too. A subject with
+  several test files keeps those files beside the subject.
+
+## 2. Filesystem rule
+
+**One library supplies the repository's only filesystem double** through the shared
+`System.IO.Abstractions.IFileSystem` contract (the TestableIO analyzer enforces it wherever an abstractions assembly is
+referenced — even test code reaches `Path` through `IFileSystem.Path`):
+
+- Unit and contract tests: `MockFileSystem`.
+- Tests that run a real process, and full-artifact smoke tests: the real file system of the same library.
+- Raw `System.IO` never appears in test code, and no second filesystem fake is ever
+  introduced — one canonical fake per repository. Fault injection decorates that fake: an
+  `IFileSystem` that delegates to the double and fails the chosen calls is
+  the same fake with a failure, not a second one.
+- Repository tooling and tests consume `IFileSystem` directly. The shipped library carries no
+  filesystem-abstraction dependency: the file access it performs sits behind its own internal
+  seam, `IParameterSource`. `FileParameterSource` is the only type that opens a file. A test that gives the library its own
+  parameter file goes through the public door, so it writes a real one, through `TemporaryFile`.
+
+## 3. Test data policy — no inline dumps
+
+**Raw JSON/XML/string-literal dumps pasted inline in test methods are forbidden.** A
+test body states *intent*; the data it runs on lives in one of three sanctioned homes:
+
+1. **Fixture files** — in the folder of the slice that uses them, or the test
+   project's root `Fixtures/` when several slices share them, loaded by name. The default for file-shaped data:
+   one small file per quirk, named for the construct it isolates, reviewable on its own.
+2. **Typed builders** — for variation families where files would multiply: red tests
+   composing a valid base plus exactly one offending construct through the builder. The
+   variation reads as a domain statement in the test body, not as a diff between two
+   pasted strings.
+3. **Named constants** — small values. A value that one test class uses is a `private const` or
+   `private static readonly` field of that class. A value that several files use, or a family of related
+   values, lives in a static `<Domain>Data` class. A field in either place may hold a small JSON body:
+   one top-level JSON value whose text sits on one source line within the 150-column limit. Nesting
+   is allowed, as is composition from the class's own constants on that line; the declaration may
+   wrap after `=`. A body spanning several source lines or a wider line goes through 1 or 2. A fragment
+   that is not a complete JSON value stays only while something uses it.
+
+A short literal is acceptable only when the literal *is* the subject under test (a
+malformed file in a test of the reader). Structured data beyond the boundary in item 3
+goes through 1 or 2.
+
+Representative fixtures prove runtime behavior, not exhaustive coverage of the law. Do not
+invent one hand-written payroll per branch and call that breadth: `EveryParameterHasAWitnessTests` checks
+mechanically that each number of the parameter files is covered, while a small corpus of sourced payrolls gives the
+amounts. Documentation states the observed count rather than projecting completeness onto it.
+
+## 4. Fakes and mocks
+
+- **Substitute at seams only** (over interfaces). Records, value objects, and
+  pure classes are constructed, never mocked. No mocking library is referenced: the three provider interfaces are the only
+  seams, and the parameter files are a better fake than a mock.
+- **Never hand-build types you do not own** where a published contract can be exercised
+  instead: a parameter set is read by the library's own reader, not assembled in a test. This is the authorship side of
+  the fakes-only-for-published-contracts posture (`quality-gates.md`).
+- **No giant shared `TestBase`.** Shared behavior lives in scenario types and small
+  single-responsibility helpers; a base class accumulating unrelated conveniences is
+  split like any other class (`coding-style.md` §1 red flags apply to test code).
+- **If mocking hurts, fix the seam, not the test.** A painful mock setup means the
+  production boundary is wrong — redesign the seam instead of layering test helpers
+  over it.
+
+## 5. TUnit mechanics
+
+- Naming: `{Symbol}_Should_{Expected_Behavior}[_When_{Condition}]`. Symbol names stay intact as one
+  token (`TryResolve`, `NuGet`); every other word is underscore-separated and starts with a capital.
+  Test classes are `{Sut}Tests`, one class per file; promote a SUT to a folder with per-area test
+  files only when it outgrows comfortable navigation.
+- TUnit creates a fresh instance per test: setup belongs in the constructor or
+  `[Before(Test)]`; no state carried between tests, no shared mutable fields.
+- Assertions state intent in the test body — snapshot testing is reserved for its two
+  sealed uses (the public API surface lock, and the suppression
+  ledger); behavior tests never snapshot.
+- Parallel keys and `[NotInParallel]` order tests inside one host only, while the hosts of one
+  run — one per target framework — run at the same time. A resource two hosts must not use at
+  once takes a named lock that the operating system releases with a dead holder. A test whose load a runner cannot carry
+  beside another host's timed tests runs in a pass of its own (`quality-gates.md`).
+- A test that starts processes or compiles carries a `[ParallelLimiter<…>]` of its own
+  (`AngularParityParallelLimit`), because more of them at once only starve the hosts beside it.
+- A test releases every thread, handle and process it starts, directly or through a process it launches.
+- A test does not block a thread-pool thread on a release that another pool item must perform; it
+  holds the blocking side on a dedicated thread, unless the product itself runs that side on the
+  pool.
+- A measurement counts only what its subject causes. A whole-process count is never the measure: it moves with the
+  runtime's own work, which the subject does not control. `AllocationTests` reads the bytes of its own thread and takes
+  the smallest of ten measurements, because a collection that starts in between adds bytes that the calculation did not
+  ask for.
+
+## 6. The outside process is hermetic
+
+The live comparison starts the Angular project under Bun. That process calculates from what the fixture sends it and from
+the pinned submodule, and from nothing else on the machine. No test, and no developer running `dotnet test`, exports
+anything to make that true.
+
+- **Fail fast, never skip.** A missing submodule or a missing install is an instructive error that names the command to
+  run, not a skipped test.
+- **An owned process never outlives its fixture.** Teardown ends every process its test started and
+  waits for each to be finished before it removes the folder the process used. Finished means the process has closed its
+  handles.
+- **A cleanup that can fail stands in a fixture, an `[After]` hook or a `using`,** not in `Dispose` or `DisposeAsync` of
+  the test class: TUnit drops an exception from there without a word, and the run stays green.
+- **The event decides a verdict, never the clock.** Every upper bound in a test is a hang guard: it decides no verdict,
+  and only a hang reaches it.
+- **A wrapper's deadline stays above the bound it wraps.** When a test helper wraps an operation
+  that has its own named bound, the wrapper's deadline stays above that bound, so the named failure
+  is the one reported.
+- **No test calls a website.** Results of public calculators are read once by a person, recorded with their date, and
+  compared from the record. The calculator may change or disappear; the record does not.
+
+## 7. Anti-patterns (never)
+
+- Inline data dumps (§3).
+- Real file I/O in a unit or contract test; raw `System.IO` anywhere in tests. A parameter file
+  that the public door opens (§2) is the one exception.
+- Count assertions against the parameter files — a count describes one state of the law, and a
+  count test turns every legitimate new year into noise.
+- `Skip`. This document sanctions no skip mechanism; a missing prerequisite is an instructive
+  failure (§6).
+- Retrying, widening a bound for, or quarantining a flaky test. A flaky test is fixed at its root
+  cause; a test is deleted only with evidence that its subject is gone, that another test proves
+  the same thing, or that it protects nothing §1 names.
+- A second filesystem fake, a resurrected retired helper, or infrastructure kept "just
+  in case" — deleted code is recoverable from git.
+- Testing library internals (System.Text.Json's conformance, TUnit itself, the BCL)
+  — test our rules at our boundaries.
+
+## 8. Mutation proofs
+
+A change to a rule about permissions, security, data loss, writes to a user's machine, or about work
+that never ends or ends with a wrong or incomplete result carries one mutation proof for each rule
+that it changes. A payroll amount that is not what the law says is a wrong result. Other changes need none. A planted
+fault that no test notices gets a test only when the behaviour is promised; otherwise one sentence in the pull request
+says that it is not.
+
+Invert or remove the rule in product code, show that a named test or other check fails for the
+asserted reason, then restore it. A proof counts only when:
+
+1. the slice is committed, or the mutated file holds no other uncommitted edit; the restore is by a
+   saved copy or `git checkout HEAD --`, and the diff is byte-identical afterwards;
+2. the mutated tree builds, and the record says whether it builds under the full analyzer build or
+   only with `RunAnalyzers=false`. A mutant the full build rejects for a semantic diagnostic (dead
+   code, a tautology, an unused member, a nullable error) is recorded as unreachable through that
+   rule ID, not as a kill. A mutant rejected only for its spelling is re-spelled in an analyzer-clean
+   form;
+3. every binary the test exercises was rebuilt;
+4. it fails on every target framework the rule ships on;
+5. a test run that prints no total, or a total of 0, is not a result.
+
+Mutation-tool scores are advisory. A tool that compiles mutants without the analyzer wall reports
+kills that the real build would reject, so its results are replayed through the full build before
+anyone relies on them.
+
+## 9. Only in this repository
+
+**An amount is right when the law or an independent calculator confirms it, not when it equals our own output.** Two
+implementations that agree can both be wrong, and here they were.
 
 | Layer | Question | Runs |
 |---|---|---|
@@ -23,41 +251,28 @@ unnoticed without it, do not write it.
 | Every combination | Does any mix of settings break what is true for every payroll? | always |
 | Live Angular comparison | Does the recording still match the Angular project? | CI, and by hand |
 
-Two implementations that agree can both be wrong, and here they were. So an amount is right when the law or an
-independent calculator confirms it, not when it equals our own output.
+**Existing tests are years of work.** Remove one only with the evidence that section 7 asks for, and name it in the pull
+request. Never remove tests in bulk.
 
-## Witnesses
-
-A witness is a calculation whose answer comes from the law or from somebody else's calculator, never from this library.
+A **witness** is a calculation whose answer comes from the law or from somebody else's calculator, never from this library.
 
 - `LawExamples.cs` is the answer key, rule by rule: worked examples of the communiqués, official tables, both sides of every
   date on which a rule changed, and payrolls that must be refused. **A new edge case is a new row here**, with its source.
-- `calculator-references.tsv` and `rnd-references.tsv` are results of public calculators.
-- `EveryParameterHasAWitnessTests` changes every number of the two parameter files, one at a time. When no witness notices, it
-  fails and names the number. It shows that a wrong number is noticed; that the present one is right follows from the
+- `calculator-references.tsv` and `rnd-references.tsv` are results of public calculators, with the date they were read.
+- `EveryParameterHasAWitnessTests` changes every number of the two parameter files, one at a time. When no witness notices,
+  it fails and names the number. It shows that a wrong number is noticed; that the present one is right follows from the
   witnesses. It also decides how many rows are enough: a row that adds no rule, no boundary and no number is one too
   many.
 - `EveryCombinationTests` runs every year, type, family, disability, number of days and wage level. It checks no amount, only
   promises: nothing is negative, no money comes from nowhere, the way back finds the same gross, a higher wage never pays less.
-
-## Reference data
-
 - `Parity/angular-outputs.jsonl` holds inputs and outputs of the Angular project. Only `AngularRecorder` writes it. Read
   the diff before you commit a new recording.
-- `Reference/calculator-references.tsv` holds results that were read from public calculators, with the date in the code.
-  The tests never call a website.
 - A difference that the law explains is listed in the test, with the rule. A difference without a rule is a bug.
 
-## Writing a test
+Test through the public door. The expected amount comes from the law, a public calculator or a computation that is written
+out in the test; never paste our own output. Compare amounts to one kuruş.
 
-- TUnit. Names say `Method_Should_Behaviour_When_Condition`.
-- Test through the public door. An internal type gets its own test only when the public door cannot show the fault.
-- The expected amount comes from the law, a public calculator or a computation that is written out in the test. Never
-  paste our own output.
-- Compare amounts to one kuruş.
-- A new test is tried once against the broken code. A test that never failed proves nothing.
-
-## Commands
+### Commands
 
 ```bash
 # Everything that needs no other tool, on both frameworks
@@ -73,8 +288,17 @@ dotnet run --project tests/Turkish.HRSolutions.SalaryCalculator.Tests -f net11.0
 dotnet run --project tests/Turkish.HRSolutions.SalaryCalculator.Tests -f net11.0 -- --treenode-filter "/*/*/AngularRecorder/*"
 ```
 
-## A new Angular scenario
+### A new Angular scenario
 
 Add it to `Parity/ParityScenarios.cs`: `CreateScenario` for twelve equal months, `CreateScenarioWithMonthlyArrays` for months
 that differ. Then record. The Angular project knows only the years and rates it ships, so a scenario cannot test a rule
-that it does not have; use the reference data for that.
+that it does not have; use the witnesses for that.
+
+## 10. Left out, and why
+
+| Rule of opencode-sdk-dotnet | Why not here |
+|---|---|
+| §1: the wire contract, secrets, process behaviour and the generator in the list of last tests | The library has none of them. The amounts, the parameter files and the refusals stand there instead |
+| §3: generated record readers, bound-model corpus, transport and union tests | Nothing is generated, and nothing goes over a wire |
+| §5: emitter snapshots, the launcher's exit watches, handle census and sampling-gap detector, shared SDK compilations | They test the launcher and the generator |
+| §6: isolation of the OpenCode server (environment map, scrubbed credentials, machine-wide configuration, run roots, model discovery, client locations, plugin tests, another build of the server) | No server. The rules that hold for any outside process stayed |

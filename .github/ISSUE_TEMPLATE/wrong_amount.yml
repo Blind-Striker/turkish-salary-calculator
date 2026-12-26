@@ -1,5 +1,6 @@
 name: Wrong amount / Yanlış tutar
 description: The library returns an amount that you do not expect
+labels: ["wrong-amount", "needs-triage"]
 body:
   - type: textarea
     id: input

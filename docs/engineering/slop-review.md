@@ -8,7 +8,7 @@ write code and tests, and this file says how to recognize text that should not h
 
 This is the text of
 [opencode-sdk-dotnet](https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/72178a459b0d0f749d11633bcba3330175e075e4/docs/engineering/slop-review.md),
-with its IDs. Only names and tools differ, and what has no counterpart here is left out; the last section lists it.
+with its IDs. Only names and tools differ; what is left out or decided differently stands in the last section.
 "Only in this repository" is our own.
 
 ## Definition
@@ -85,7 +85,7 @@ is noise.
 | SLOP-T05 | Redundant tests and oversized test classes | M |
 | SLOP-T06 | Asserting implementation detail instead of the contract | L–M |
 | SLOP-T07 | A verdict decided by the clock | M–H |
-| SLOP-T08 | A test for a case the public contract cannot produce | L |
+| SLOP-T08 | A test for a case the public contract or a parameter file cannot produce | L |
 | SLOP-T09 | Snapshot auto-accept | H |
 | SLOP-T10 | A test of a test helper that could not silently give a wrong result | M |
 
@@ -125,14 +125,15 @@ catches. Each item is pass, fail or not applicable, and a fail names its reason.
 - **R9. Comments say why, in the present tense.** No restating, no plan numbers, no history, no
   documentation paths (`documentation.md`). A rationale stays true for the code beside
   it.
-- **R10. One source per policy constant,** including values that the law fixes.
+- **R10. One source per policy constant,** including values that the law or the Angular project fixes.
 - **R11. Scope.** Every hunk traces to the stated purpose of the change.
 - **R12. Suppressions follow the policy below.**
 - **R13. Background work has an owner and a fault path.** A task that is started and not awaited
   is either stored and observed by its owner, or its comment states what owns it and where its
   faults go, and the code backs that claim.
 - **R14. A multi-target fork earns its place.** Each `#if` names the API gap that Polyfill and the
-  platform helpers do not cover, or the analyzer rule that forces it.
+  platform helpers do not cover, or the analyzer rule that forces it. A gap that stays open has its
+  row in ADR-0007, with what was tried.
 - **R15. Every process, handle and disposable has a named owner.** No disposable is captured by a
   discarded task.
 
@@ -149,12 +150,12 @@ catches. Each item is pass, fail or not applicable, and a fail names its reason.
 - **T5. Existing assertions are not weakened** in a fix without a recorded decision and the
   evidence from the law that the old expectation was wrong.
 - **T6. Assert the contract,** not implementation detail.
-- **T7. The event decides, never the clock.** A verdict never rests on a duration.
+- **T7. The event decides, never the clock** (`testing.md` §6). A verdict never rests on a duration.
 - **T8. The case is reachable** through the public contract or a parameter file.
 - **T9. Tests of string-shaping code cover the boundaries:** separators at both ends, and escape
   characters next to quotes.
 - **T10. It earns its place.** Deleting the test would let a named defect through unnoticed
-  (`testing.md`).
+  (`testing.md` §1).
 
 ### Prose and configuration
 
@@ -162,7 +163,7 @@ catches. Each item is pass, fail or not applicable, and a fail names its reason.
   shared reason instead of copies.
 - **P2.** A `<summary>` says what the member is for, in more than its name, in about 40 words or
   fewer. Mechanism detail goes in `<remarks>`.
-- **P3.** A new claim about the law gives or links its source (`workflow.md`, A payroll amount that looks wrong).
+- **P3.** A new claim about the law gives or links the result of each check (`workflow.md`, Claims about the law).
 
 ## Suppression policy
 
@@ -175,8 +176,9 @@ A suppression silences a gate, so it is rare, visible and counted:
   - `#pragma warning disable`;
   - `[SuppressMessage]`;
   - `.editorconfig` severities, `.globalconfig` and `<NoWarn>`.
-- **It is counted.** Today there is none in code, and slopwatch fails on the first, so its baseline
-  (`.slopwatch/baseline.json`) moves in the same pull request as the suppression.
+- **It is counted.** Today no code file and no project file holds one, and slopwatch fails on the first, so its baseline
+  (`.slopwatch/baseline.json`) moves in the same pull request as the suppression. The arbitrations in `.editorconfig` and
+  `.globalconfig` are counted by the reviewer.
 - **A best-effort swallow** is a failure the caller cannot act on, such as cleanup after the
   outcome is already decided. It uses a reason-bearing `[SlopwatchSuppress("SW003", "...")]` that
   says where the failure is observed. A discarded `Try…` result is not a substitute.
@@ -212,10 +214,10 @@ After a wave of work, one pass over the commits, reverts and review findings:
    a rule here) and fix that too. Deletion alone does not last.
 
 After every release, prune the tests once. Count the tests and lines added since the last release,
-find out why they were added, and delete those that protect nothing `testing.md` names.
+find out why they were added, and delete those that protect nothing `testing.md` §1 names.
 
 Before tests are deleted in bulk, two independent readers judge each one, agents from two different
-model families. Only a test that both would delete is a candidate. If it covers something that `testing.md`
+model families. Only a test that both would delete is a candidate. If it covers something that §1
 protects, break that with all the proposed deletions applied: when no other check fails, the test
 stays.
 
@@ -227,8 +229,10 @@ stays.
 
 ## Left out, and why
 
-| Rule of opencode-sdk-dotnet | Why not here |
+| Rule of opencode-sdk-dotnet | Here |
 |---|---|
 | SLOP-G1 to G5, and generated output under "Not slop here" | Nothing is generated |
-| Half of P3 and R14: claims about OpenCode, the table of platform gaps | They describe OpenCode and its transport; P3 speaks of the law instead |
-| The suppression ledger as a test of its own | There is no suppression to list; slopwatch refuses the first one |
+| Claims about OpenCode (P3) | Claims about the law, with the same demand |
+| The wire format as a way to reach a case (T8, SLOP-T08) | Nothing goes over a wire; the parameter file stands in its place |
+| The suppression ledger, a test that fails on every added, removed or changed suppression | Not here yet: a reviewer has to see a changed arbitration until it is |
+| The research behind the catalog | It is a private document of that repository |

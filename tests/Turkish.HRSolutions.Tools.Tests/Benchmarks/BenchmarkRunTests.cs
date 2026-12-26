@@ -1,7 +1,7 @@
 using System.IO.Abstractions.TestingHelpers;
 using Turkish.HRSolutions.Tools.Benchmarks;
 
-namespace Turkish.HRSolutions.Tools.Tests;
+namespace Turkish.HRSolutions.Tools.Tests.Benchmarks;
 
 public sealed class BenchmarkRunTests
 {

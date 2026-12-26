@@ -14,7 +14,16 @@ What is next, what waits, and what is known to be wrong. Finished work leaves th
    ([ADR-0009](adr/0009-no-package-before-the-license.md)). Nothing is published before.
 3. **First release**, `0.1.0`, on nuget.org with Trusted Publishing.
 
+4. **The guards of opencode-sdk-dotnet**, in this order: the clone detector's own tests, percentage ceilings and time limit; the
+   suppression ledger, which counts every arbitration and finds dead ones; the guards over test code and over leftover
+   comments; the test roster; hang dumps, time limits and reports of the CI test runs; the public API baseline and package
+   validation.
+
 ## Known gaps
+
+- **Test names.** Most of them join words after `Should` (`StartAtTheFirstBracket`); the rule asks for
+  `Start_At_The_First_Bracket`. A test gets its new name when a change touches it.
+- **Inline JSON in tests.** Four test classes hold small JSON files as raw strings over several lines; the rule wants fixture files.
 
 - **R&D months in which only some days are for R&D, above the wage cap.** The texts leave room, and two public calculators read them
   differently ([calculation](architecture/calculation.md), "The R&D wage cap"). A ruling of the Revenue Administration would settle it.

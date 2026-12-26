@@ -1,4 +1,4 @@
 # https://github.com/dotnet/roslyn-analyzers/blob/master/src/Microsoft.CodeAnalysis.BannedApiAnalyzers/BannedApiAnalyzers.Help.md
-P:System.DateTime.Now;Use System.DateTime.UtcNow instead
-P:System.DateTimeOffset.Now;Use System.DateTimeOffset.UtcNow instead
+P:System.DateTime.Now;The caller names the year (src); use an injected TimeProvider or DateTime.UtcNow (tools, tests)
+P:System.DateTimeOffset.Now;The caller names the year (src); use an injected TimeProvider or DateTimeOffset.UtcNow (tools, tests)
 P:System.DateTimeOffset.DateTime;Use System.DateTimeOffset.UtcDateTime instead

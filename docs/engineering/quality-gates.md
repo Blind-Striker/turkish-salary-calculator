@@ -1,31 +1,35 @@
-# Quality gates
+# Engineering Quality Gates
 
 Date: 2026-12-26
 
-## The check
+Canonical quality policy for product code, repository tooling, tests, analyzers,
+performance evidence, and completion claims.
 
-A change is complete when `CI result` is green. Before you open a pull request, run the same check from the repository
-root:
+This is the text of
+[opencode-sdk-dotnet](https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/72178a459b0d0f749d11633bcba3330175e075e4/docs/engineering/quality-gates.md).
+Only names, tools and measured numbers differ, and what has no counterpart here is left out; the last section lists it.
 
-```bash
-dotnet tool run slopwatch analyze --exclude "external/**" --fail-on warning
-dotnet format whitespace --verify-no-changes
-dotnet format style --verify-no-changes --severity warn
-dotnet build --configuration Release
-dotnet test --configuration Release --no-build
-dotnet run --file tools/salary-tool.cs -- verify-clones
-```
+## Assurance posture
 
-A fresh clone is prepared once with `dotnet tool restore` and
-`(cd tools/jscpd && bun install --frozen-lockfile --ignore-scripts)`.
+The repository is defensive and fail-closed by default. Guard public preconditions and local
+representability, assert internal invariants, and fail loudly rather than guess. A year, a month or a type that the
+parameters do not know is refused; it never gets the numbers of its neighbour.
 
-"It builds" and "it works" are two claims. Say which one you checked, and report a check that failed or was not run.
+Assurance intensity follows blast radius:
+
+1. The shipped library receives the strongest evidence: amounts against the law, the public API, every target framework,
+   and native AOT.
+2. The parameter files are protected by reviewed diffs, by a source for each number, and by witnesses that notice every
+   wrong one (`testing.md`).
+3. Repository tooling internals receive targeted evidence for their actual consumers and known
+   lossy seams. Every additional mechanism must name a consumer or a concrete failure it prevents.
+
+The testing posture is deliberately strict: observation-based gates, deterministic tests, fakes
+only for published contracts, TUnit on Microsoft.Testing.Platform, a real process where
+the process boundary is the subject, and tests on three operating systems. A flaky test is fixed at its
+root cause. It is never retried, given a wider bound, or quarantined.
 
 ## Analyzer policy
-
-This section is the text of
-[opencode-sdk-dotnet](https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/72178a459b0d0f749d11633bcba3330175e075e4/docs/engineering/quality-gates.md#analyzer-policy),
-without what has no counterpart here: net472 (not yet), SourceLink and web packing details, and records of its research.
 
 The analyzer wall is fail-closed and final. Build owns compiler, SDK CA, third-party analyzer,
 source-generator, and build-enforceable IDE diagnostics; the warning-level style formatter owns
@@ -48,7 +52,11 @@ kind follows the suppression policy in [slop-review.md](slop-review.md#suppressi
   pinned NetAnalyzers package falls behind the SDK; deliberate analyzer-package updates own that
   comparison explicitly.
 - Repository-wide analyzer packages inherit into every project, and global warning escalation has
-  no `WarningsNotAsErrors` escape. MSBuild task warnings escalate too (`MSBuildTreatWarningsAsErrors`).
+  no `WarningsNotAsErrors` escape. No project has a `NoWarn` row,
+  so build mechanically owns enabled warning/error diagnostics from every third-party analyzer.
+- MSBuild task warnings escalate too (`MSBuildTreatWarningsAsErrors`): `TreatWarningsAsErrors`
+  reaches only the compiler, so a warning a target or task raises, such as SourceLink's missing
+  commit, would otherwise pass.
 - Product code uses `ConfigureAwait(false)`, triple-enforced by CA2007, MA0004 in `Always` mode,
   and VSTHRD111. Tests are exempt from all three rules.
 - `CA1502` attributes local functions declared in top-level statements to the compiler-generated
@@ -68,16 +76,90 @@ dotnet_diagnostic.CA1716.severity = none
 
 It says why the rule is wrong **for this code**, which contract wins, and that the rule stays on elsewhere.
 
-## Copied code
+## Completion gate
 
-`verify-clones` compares with the baselines in `tools/jscpd/`. Remove the copy; accept it with `--update-baseline` only
-when two pieces look alike and change for different reasons. When copies leave, update the baseline, so that they cannot
-come back.
+"Builds" and "works" are different claims. A change is complete when the CI its pull request
+triggers is green: the lint job, the three operating-system legs, the live Angular comparison, the native AOT program and
+the memory check. What a merge requires is in `workflow.md`.
+
+Before a pull request opens, run the local check from the repository root. It catches failures
+before they cost a CI run. A current handoff may add scope-specific checks but cannot weaken it.
+
+```bash
+dotnet tool run slopwatch analyze --exclude ".scratchpad/**,external/**" --fail-on warning
+dotnet build --configuration Release
+dotnet format whitespace --verify-no-changes --no-restore
+dotnet format style --verify-no-changes --no-restore --severity warn
+dotnet run --file tools/salary-tool.cs -- verify-clones
+dotnet test --configuration Release --no-build
+```
+
+Extra steps by scope:
+
+- a trim, AOT, JSON or public type change also publishes and runs the native program (below);
+- a change of the calculation or of what a result holds also runs the memory check (below);
+- a change of the parity scenarios or of `external/maas-hesaplama` also runs the live comparison
+  ([testing.md](testing.md#commands)).
+
+Any local test run, check or gate, runs on an otherwise idle machine: a concurrent build, package install or second gate
+on the same machine can turn a measurement red without any change to the code. A red result is recorded before any rerun.
+
+A change limited to Markdown, `LICENSE`, and the files under `.github/` other than build inputs
+(workflows, issue and pull request templates) needs no local check; CI still runs. The README is an exception: its
+examples are compared with a test, so it needs `dotnet test`.
+
+A fresh clone or worktree is prepared once before its first local check. `dotnet tool restore` makes the repository's
+local tools, slopwatch among them, available, and the second line installs the clone detector:
+
+```bash
+dotnet tool restore
+(cd tools/jscpd && bun install --frozen-lockfile --ignore-scripts)
+```
+
+Slopwatch excludes local scratch work and checked-out upstream submodules because neither is
+repository-authored product surface. A failed, skipped, weakened, or unrun gate must be reported
+honestly.
+
+Agent sessions also get Slopwatch's verdict while they edit. A Claude Code `PostToolUse` hook in
+`.claude/settings.json` and an opencode plugin in `.opencode/plugins/slopwatch-gate.ts` both run
+the manifest's Slopwatch in `--hook` mode after every file edit, and hand its report to the model.
+That report covers every uncommitted change, so an earlier violation keeps reappearing until it is
+fixed. Neither one blocks the edit or replaces the gate above.
+
+The build is the semantic analyzer wall: compiler diagnostics, build-enforceable IDE rules, SDK CA
+rules, third-party analyzers, and source-generator diagnostics run there for every target
+compilation. The local gate builds with the wall on. CI runs it once, in the lint job's Linux
+build; the three OS legs build with `RunAnalyzers=false`. Every OS compiles the same LF-normalized
+sources for the same targets.
+The whitespace pass separately retains UTF-8, LF, final-newline, trailing-whitespace, and
+syntax-whitespace enforcement. The warning-level style pass retains deterministic import
+organization and every configured Roslyn style error, including rules classified
+`EnforceOnBuild.Never`, without rerunning the SDK CA and third-party analyzer set. It deliberately
+uses no diagnostic allow-list so future warning/error style rules remain covered automatically.
+
+`CI result` is the one check that a merge names. It reads the jobs of its run and asks for each one by name, so a job that
+never got a machine, or that was renamed or removed, is a failure and not a silence.
+
+## Clone gate
+
+The lint job runs `dotnet run --file tools/salary-tool.cs -- verify-clones`: the pinned jscpd in
+`tools/jscpd/`, installed with Bun from its own lockfile, at a 50-token minimum over five
+scopes: `src/`, `tests/`, `tools/`, `playground/` and `sandbox/`. Each is gated against its committed baseline in
+`tools/jscpd/`: a clone a baseline does not hold fails the job. A baseline
+entry that matches no clone fails the gate like a new clone does. A failure names each new clone with its
+two `file:line` ranges.
+
+`verify-clones --update-baseline` rewrites the baselines, mechanically. A pull request whose baseline
+gains a fingerprint or a higher count accounts for each gain in its body, the same way a new
+suppression is called out. A duplicate that existed before and that the change only moved, renamed
+or re-tokened maps to the old fingerprint it replaces, with the fragments' locations before and
+after. Any other gain is a new clone: the body names the reason it stays and the change that will
+remove it. A shrinking baseline needs no reason.
 
 ## Native AOT
 
 A trim or AOT warning is an error and is never suppressed. Annotate the type or remove the reflection. CI publishes
-`tests/…AotConsumer` natively with the whole library in it and runs it: calculators
+`tests/Turkish.HRSolutions.SalaryCalculator.AotConsumer` natively with the whole library in it and runs it: calculators
 from the embedded parameters, from files and from dependency injection, in every mode.
 
 ```bash
@@ -85,31 +167,58 @@ dotnet publish tests/Turkish.HRSolutions.SalaryCalculator.AotConsumer -c Release
 .scratchpad/aot/Turkish.HRSolutions.SalaryCalculator.AotConsumer
 ```
 
-## Speed and memory
+On Windows the publish needs the C++ linker: [developing-on-windows.md](developing-on-windows.md).
 
-**Memory is a gate.** `allocation-baseline.tsv` holds the bytes of every benchmark on both runtimes. The CI job "Memory" measures all of
-them and `check-allocations` fails on more than 16 bytes in either direction, and on a benchmark that only one side knows. A gain is
-recorded too, so that it stays. A dry run (`--job dry`) is no evidence: its single call counts the warm-up. After a renamed or
-removed benchmark, delete its line. `AllocationTests` and the native program say the same without BenchmarkDotNet for
-their employees: a year stays below 6,000 bytes. Work that stops and starts again in many brackets costs a few lists more. Give every
-run a folder of its own, because a report of an earlier run would count too.
+## Performance
+
+Performance is a standing concern weighted by artifact. Shipped hot paths target speed and zero
+avoidable allocation; tooling also avoids obvious redundant parsing, copying, buffering, and
+enumeration. Do not speculate: performance claims are settled by benchmarks in
+`tests/Turkish.HRSolutions.SalaryCalculator.Performance.Tests` with `MemoryDiagnoser` enabled.
+
+Performance changes carry exact before/after evidence. Intentional contract costs, such as twelve immutable months in
+every result, are not disguised as optimization opportunities.
+
+Benchmark cadence follows scope. An increment-level check is targeted and cheap: filter to what the change touches and run
+`--job short`; its exact allocation columns are the before/after comparison, and its
+timings are indicative only — never quoted as evidence. The full suite under the default job runs
+as milestone evidence when an arc of work completes, from a clean copy outside the repository. Whatever the tier,
+before/after runs stay within one environment, one after the other on the same quiet machine, and
+allocation is the primary comparison. [Performance](performance.md) keeps the results.
+
+**The allocation gate.** What the library allocates is compared with
+`tests/Turkish.HRSolutions.SalaryCalculator.Performance.Tests/allocation-baseline.tsv`: one line per runtime and case, with
+the bytes. The tolerance is 16 bytes. `check-allocations` fails a case above its tolerance, and also one below it, so that
+a saving is recorded and cannot be lost again. A measured case without a line fails, and so does an expected
+case that was not measured. Time is never judged in CI. The CI job "Memory" measures every case on both runtimes on each
+change; it does not use `--job dry`, because a dry run's single call counts the warm-up. `AllocationTests` and the native
+program check the same limit without BenchmarkDotNet: a year of the plain cases stays below 6,000 bytes. Work that stops
+and starts again in many brackets costs a few lists more.
+
+To record new numbers, write them with `--update-baseline`; then commit the file and give the reason in the pull request.
+After a renamed or removed benchmark, delete its line. Give every run a folder of its own, because a report of an earlier
+run would count too.
 
 ```bash
 dotnet run --project tests/Turkish.HRSolutions.SalaryCalculator.Performance.Tests -c Release -f net11.0 -- \
-  --filter '*' --job short --runtimes net10.0 net11.0 --artifacts .benchmarks/after
-
-dotnet run --file tools/salary-tool.cs -- check-allocations .benchmarks/after
-dotnet run --file tools/salary-tool.cs -- check-allocations .benchmarks/after --update-baseline
+  --filter '*' --job short --runtimes net10.0 net11.0 --artifacts .benchmarks/<run-name>
+dotnet run --file tools/salary-tool.cs -- check-allocations .benchmarks/<run-name>
+dotnet run --file tools/salary-tool.cs -- check-allocations .benchmarks/<run-name> --update-baseline
+dotnet run --file tools/salary-tool.cs -- compare-benchmarks .benchmarks/<before-run> .benchmarks/<after-run>
 ```
 
-**Speed is measured, not gated**, because a shared build machine is too noisy. A pull request that is about speed measures both
-versions on one quiet machine, one after the other, and shows the table. [Performance](performance.md) keeps the results.
+`--runtimes` is load-bearing: it labels each case with the runtime name, and `check-allocations` and `compare-benchmarks`
+join on exactly (runtime, case).
 
-```bash
-dotnet run --file tools/salary-tool.cs -- compare-benchmarks .benchmarks/before .benchmarks/after
-```
+## Left out, and why
 
-## New gates
-
-Every additional mechanism must name a consumer or a concrete failure it prevents. Take the simplest thing that prevents it: a type, a
-setting, a sentence. Write its cost in the pull request.
+| Rule of opencode-sdk-dotnet | Why not here |
+|---|---|
+| A second validator for constraints that the server owns | No server |
+| C# 15 on net472 | Comes with that target framework |
+| Reuse of a tested tree in the merge queue | No merge queue, by decision of the maintainer |
+| The pinned server, its Bun and ripgrep, and the switch for another Bun | No server. Bun runs only the clone detector and the live comparison |
+| The passes for service elections, the packed consumers and native AOT in the test suite; the measured number of test modules | No test here loads a machine for minutes. The native program is a CI job of its own |
+| Generator checks and formatting of generated output; the generated scope of the clone gate | Nothing is generated |
+| The leg against the distributed server build | No server |
+| Component ladders, cold-start classes, wire columns and generator benchmarks | A calculation is one step of 30 to 400 µs without input or output |

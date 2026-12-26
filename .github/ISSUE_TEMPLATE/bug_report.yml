@@ -1,5 +1,6 @@
 name: Bug report
 description: Anything else that does not work as documented
+labels: ["bug", "needs-triage"]
 body:
   - type: textarea
     id: what-happened

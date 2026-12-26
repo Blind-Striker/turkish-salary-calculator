@@ -8,8 +8,8 @@ what it cannot see: how code is decomposed, composed, and shaped.
 
 Sections 1 to 6 are the text of
 [opencode-sdk-dotnet](https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/72178a459b0d0f749d11633bcba3330175e075e4/docs/engineering/coding-style.md).
-Only names and tools differ, and what has no counterpart here is left out; section 8 lists it. Section 7 is
-our own.
+Only names and tools differ, except in the layout of the library (§4); what is left out or decided differently stands in
+section 8. Section 7 is our own.
 
 ## 1. The central rule
 
@@ -42,7 +42,8 @@ for a pile of static steps.
 
 - **Interfaces exist at seams**: filesystem, process, network, console, clock,
   environment, any external system, and cross-module boundaries — the places a test
-  substitutes or a composition swaps. A seam's interface lives beside what it abstracts.
+  substitutes or a composition swaps. A seam's interface lives in the folder of the concept it belongs to, next to
+  what it abstracts, never in a project-wide folder for interfaces.
 - **Everything else is a `sealed class`.** Pure logic a test can construct directly
   gets no interface ceremony — no `IThing` for a single implementation nobody
   substitutes. The analyzer wall already enforces sealed-by-default (MA0053).
@@ -52,7 +53,8 @@ for a pile of static steps.
   instance the type would never use earns nothing. The payroll formulas
   are the common case. The moment a policy needs a collaborator, I/O or state, it becomes a sealed
   class that receives its collaborators through its constructor: from the `ServiceCollection` in
-  an executable, and by hand-written composition in `SalaryCalculatorBuilder` for callers without DI.
+  an executable, and by hand-written composition in the library's `SalaryCalculatorBuilder`. The library runs without a container; the one
+  DI package it references holds only the interfaces that its registration methods need.
 - **One home is static because the language puts it there:** extension-method
   containers. They hold declarations and thin forwarding only. A static class that performs I/O or takes a
   collaborator outside this home is a defect to fix, not a pattern to follow.
@@ -106,7 +108,7 @@ for a pile of static steps.
 - **No concrete collection parameters** (`List<T>`, `Dictionary<K,V>`) on non-private
   members — accept `IReadOnlyList<T>` / `IReadOnlyDictionary<K,V>` /
   `IEnumerable<T>` or a domain type. Collaborators that own mutable private
-  state return a snapshot or a read-only view appropriate to that ownership boundary.
+  state still return a snapshot or a read-only view appropriate to that ownership boundary.
 - **A parameter cluster traveling together is a record asking to exist** — the same
   three values on four signatures means the domain grew a concept the code has not
   named yet.
@@ -114,9 +116,8 @@ for a pile of static steps.
   `Debug.Assert` - the repository's defensive-programming default
   (`quality-gates.md`).
 - Immutability by default: records with `required`/`init`; name actual collection ownership
-  rather than treating `IReadOnly*` as a deep-immutability guarantee. Domain types choose stronger ownership only
-  when a concrete consumer or concurrency boundary requires it. Requests and results do: a caller keeps
-  them, so they own their lists.
+  rather than treating `IReadOnly*` as a deep-immutability guarantee. Hand-written domain types choose stronger ownership only
+  when a concrete consumer or concurrency boundary requires it.
 - **Regular expressions:** a regex whose pattern matches in linear time and whose input is
   repository-pinned or test-local passes `Timeout.Infinite` (`matchTimeoutMilliseconds:`), or
   `Regex.InfiniteMatchTimeout` where the API takes a `TimeSpan`. A regex over untrusted input, or
@@ -126,14 +127,19 @@ for a pile of static steps.
 
 ## 4. Layout
 
-- **Vertical feature slices as folders** in `tools/`: a feature's types live together under its
-  folder (`Benchmarks/`, `Clones/`), never in horizontal type-kind buckets spanning the project.
-- **The library is layered instead**: `Application/`, `Domain/`, `Infrastructure/` and `Common/`, with
-  one folder for each concept inside. The maintainer chose this in February 2026, before this page.
-  Similar things sit together; a reader predicts where a type lives before opening the tree.
+- **Vertical feature slices as folders**, in every project except the library: a feature's types live together under its
+  folder (`Benchmarks/`, `Clones/`), never in horizontal type-kind buckets spanning the project. Similar things sit
+  together; a reader predicts where a type lives before opening the tree.
+- **The shipped library is layered**: `Application/`, `Domain/`, `Infrastructure/` and `Common/`. Its second level keeps the
+  folders it has (`Builders/`, `Requests/`, `Services/`, `Models/`, …); no new folder for a kind of type joins them. A type
+  that one concept uses lives in that concept's folder, and `Common/` holds only what several layers share.
+  `Internal/` holds a concept's implementation where its folder also has public types, and a file under any
+  `Internal/` folder is internal.
+- **In the library a folder is a namespace, and a namespace is API surface.** Moving a public type to another folder changes
+  its namespace and breaks callers, so it is a change of the public API and not of the layout.
 - **A test project mirrors the layout of the project under test**: the folder path of a
-  SUT predicts the folder path of its tests, below `Unit/`. `Parity/`, `Reference/` and `Documentation/`
-  have no single subject and stand beside it (`testing.md`).
+  SUT predicts the folder path of its tests (`testing.md` owns the rule). In the library's test project the mirrored tree
+  stands below `Unit/`.
 - File = type (MA0048) is mechanical everywhere; folder = namespace (IDE0130) is
   mechanical in every project except for the exceptions in the arbitration section of `.editorconfig`.
   This document adds the *placement* discipline analyzers cannot see.
@@ -184,16 +190,20 @@ preferences.
 
 **Errors and text**
 
-- Wrong input is a `Result` failure with a code; it never throws ([ADR-0003](../adr/0003-results-instead-of-exceptions.md)).
+- Wrong payroll input is a `Result` failure with a code; it never throws
+  ([ADR-0003](../adr/0003-results-instead-of-exceptions.md)). A null argument is a mistake of the program and throws (§3).
+- Requests and results own their lists, because a caller keeps them.
 - JSON goes through a source-generated context, always.
 - Numbers in messages use the invariant culture: on a Turkish machine `1.5` would print as `1,5`.
 - Public members carry XML documentation that says what a payroll developer needs: the unit, the period, the law.
 
 ## 8. Left out, and why
 
-| Rule of opencode-sdk-dotnet | Why not here |
+| Rule of opencode-sdk-dotnet | Here |
 |---|---|
 | Generated output and wire models (introduction, §3) | Nothing is generated |
 | Native interop holders as a static home (§2) | No native call |
-| Logging of the tool through Microsoft.Extensions.Logging, and its interrupt type (§2) | Two commands that end within seconds and print their findings; add both with the first command that runs long or works on the network |
-| `Abstractions/`, `Models/` and `Internal/` groups, flat namespaces and the namespace-policy test (§2, §4) | The library is layered, and its folders are its namespaces |
+| The SDK takes no DI dependency (§2) | One package with interfaces only, so that `AddSalaryCalculator` does not need a second package. The roadmap holds the split |
+| Tool logging through Microsoft.Extensions.Logging with a console and a file provider, and one interrupt type that owns Ctrl+C, and SIGTERM on Linux and macOS (§2) | Not here yet. A command that logs, runs long or works on the network does not come without them, in that form |
+| The shipped library in vertical slices with flat namespaces, `Models/` and `Abstractions/` groups, a root `Internal/`, `Hosting/`, and the namespace-policy test (§4) | The maintainer chose layers in February 2026. A move now would change the namespace of every public type |
+| DI extension methods in the namespace of Microsoft.Extensions.DependencyInjection (§4) | `AddSalaryCalculator` lives in the library's own namespace, which the README names |

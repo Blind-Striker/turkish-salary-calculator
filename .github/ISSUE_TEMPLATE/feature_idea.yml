@@ -1,0 +1,52 @@
+name: Feature idea
+description: An idea for making the library more useful
+labels: ["enhancement", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        If the library returns an amount that you do not expect, use the
+        [wrong-amount form](https://github.com/Blind-Striker/turkish-salary-calculator/issues/new?template=wrong_amount.yml) instead.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem or use case
+      description: What you are trying to do matters more than a proposed API.
+    validations:
+      required: true
+
+  - type: textarea
+    id: shape
+    attributes:
+      label: The shape you have in mind
+      render: csharp
+
+  - type: textarea
+    id: workaround
+    attributes:
+      label: What you do today instead
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Which part of the library?
+      options:
+        - A calculation or a rule of the law
+        - The builders and requests
+        - Results, errors and warnings
+        - Metadata for forms
+        - Dependency injection
+        - Own parameter files or providers
+        - Something else
+        - Something that is not there yet
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before you submit
+      options:
+        - label: I searched existing issues for a duplicate
+          required: true

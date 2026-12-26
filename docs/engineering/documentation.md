@@ -2,27 +2,107 @@
 
 Date: 2026-12-26
 
-Every fact has one home. Other places link to it.
+Canonical rules for documentation ownership, authority, lifecycle, references, and lossless
+maintenance.
 
-| Document | Holds |
-|---|---|
-| `README.md` | How to use the package. Complete without any other page |
-| `CHANGELOG.md` | What changed for a user, by version |
-| `AGENTS.md` | Rules that hold for every task, and where to read the rest |
-| `GLOSSARY.md` | The terms, Turkish and English. No code |
-| `docs/VISION.md` | What the library is and when it is done. Only the maintainer changes it |
-| `docs/ROADMAP.md` | What is next, what waits, what is known to be wrong |
-| `docs/architecture/` | How it works now |
-| `docs/engineering/` | How we work now |
-| `docs/adr/` | Why it is so |
+This is the text of [opencode-sdk-dotnet](https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/72178a459b0d0f749d11633bcba3330175e075e4/docs/engineering/documentation.md).
+Only names differ, and what has no counterpart here is left out; the last section lists it. "Only in this repository" is
+our own.
 
-- Documents are tracked in Git. A document that only one machine has does not exist.
-- They describe the present. Finished work leaves the roadmap; history is in Git.
-- A change updates the documents it makes untrue, in the same pull request.
-- `Date:` is the last change of substance.
-- Every C# example in the README is compiled by a test.
+## Document roles
+
+| Role | Homes | Meaning |
+|---|---|---|
+| Agent entry point | `AGENTS.md` | Universal operating rules and task-to-canon routing only |
+| Vision | `docs/VISION.md` | What the product is, who it is for and when it is done; only the maintainer changes it |
+| Current architecture | `docs/architecture/` | Normative current technical decisions, and how the law is read |
+| Current engineering practice | `docs/engineering/` | Normative current authoring, quality, workflow, and documentation rules |
+| Decision rationale | `docs/adr/` | Accepted decision context, trade-offs, consequences, and reversal triggers |
+| Domain vocabulary | `GLOSSARY.md` | Current terms, Turkish and English, and explicitly avoided synonyms. No code |
+| Operational state | `docs/ROADMAP.md` | What is next, open, and known to be incomplete; shrinks as work lands |
+| Consumer documentation | `README.md`, `CHANGELOG.md` | How to use the shipped package, complete on its own (Consumer documentation, below) |
+
+Repository files and current canonical documents beat memory, dated research, transient plans, and
+handoffs. If two current canonical sources appear to disagree, do not pick a winner silently; use
+the deviation protocol.
+
+## One canonical home
+
+Every current fact has one canonical owner. Other appearances are short relays that link to the
+owner instead of restating the full rule. Change-prone values are read from their mechanical source
+instead of copied into prose.
+
+Documentation refactors are lossless relocations, not summarization exercises. Preserve useful,
+unique information in an appropriate canonical, rationale, evidence, or operational home. Delete a
+passage only after proving it is an exact duplicate, obsolete without historical value, or retained
+in a more authoritative source. Git history is not a substitute for accessible, useful canon.
+
+Current-state documents describe the status quo rather than narrating their amendment history.
+Dated evidence preserves the history and may state decisions later superseded; it must never be
+used as current policy without following its links to current canon. ADRs record decision rationale,
+not work-queue state.
+
+## Dates and lifecycle
+
+Every hand-written document under `docs/` carries a `Date:` line.
+
+- In current-state and operational documents, `Date:` is the latest substantive update.
+- In ADRs, `Date:` is the date of the decision represented by the current record; a material
+  decision revision moves it, while an editorial link correction does not.
+- Where a `Date:` records a historical snapshot rather than a current state, an editorial
+  correction does not rewrite it.
+
+A sentence that must change when a task completes belongs in `docs/ROADMAP.md` or a temporary
+handoff, not in evergreen architecture or engineering canon. Keep affected documentation current in
+the same change as code; documentation is not follow-up work.
+
+## References
+
+References point one way: documentation may cite code, but code artifacts never cite documentation.
+Comments in source, project files, `.editorconfig`, workflows, and generated files explain the
+status quo locally; they do not point to movable prose or narrate decision history.
+
+Canonical documents — architecture, engineering, ADRs, and `GLOSSARY.md` — never point at
+`docs/ROADMAP.md` content, which moves as work lands. Naming the ROADMAP as the home of operational state, as the
+table above and `AGENTS.md` do, is routing, not a reference.
+
+Audience decides placement. Knowledge for consumers of the package belongs in the consumer
+documentation; knowledge shared by maintainers and agents belongs in architecture, engineering,
+ADR, domain, or operational documents; guidance needed only by coding agents belongs in
+`AGENTS.md`.
+
+ADRs are created lazily under the criteria in `docs/adr/README.md`. Handovers are consumed against
+live Git and GitHub, then deleted when the follow-up ships or a newer handoff supersedes them.
+
+## Consumer documentation
+
+`README.md` and `CHANGELOG.md` speak to people using the package.
+
+- A change that alters what a consumer sees updates the README section that describes it,
+  in the same pull request.
+- Every `csharp` fence in `README.md` compiles in CI: `ReadmeExamplesTests` holds the same words as compiled code and
+  runs them.
+- `CHANGELOG.md` gets an entry under `[Unreleased]` for every user-facing change, in the same pull
+  request. A released section is the delta from the previous published package: it states the
+  status quo a consumer upgrading from that package meets, never the order of intermediate commits.
+  A change of an amount names the rule of the law behind it.
+- Consumer documentation names the law where its rule matters, but never sends a
+  reader to the law, to another calculator or to the Angular project to learn how the library behaves; what a consumer
+  needs is stated here.
+
+## Only in this repository
+
+- Every document is tracked in Git. A document that only one machine has does not exist.
 - A statement about the law names its source: law and article, communiqué, or issue of the Official Gazette (_Resmî
   Gazete_).
-- Do not copy what a file or a command shows. Write down what it cannot show: the reason, the trap, the convention.
 - Documents and code are in English. Turkish terms stand beside the English ones in the glossary.
 - Plans, reports and hand-overs do not belong here.
+
+## Left out, and why
+
+| Rule of opencode-sdk-dotnet | Why not here |
+|---|---|
+| Protocol provenance, install instructions and pin mentions, curation rows | No protocol and no pin |
+| `docs/guide/` | The README is short enough to hold everything. A guide begins when it is not |
+| The private companion repository and citations from it | There is none |
+| Status through BadgeSmith | No badge service is connected, and no package is published |
