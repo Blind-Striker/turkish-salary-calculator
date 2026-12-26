@@ -149,5 +149,5 @@ its outputs again ([testing.md](testing.md#commands)).
 | The project board and its draft items | That board belongs to the opencode-dotnet organization. The roadmap page takes the place of its draft items |
 | The private companion repository, the research log | There is neither |
 | The merge queue | Deferred, by decision of the maintainer (26 December 2026) |
-| CI that is chosen by the changed paths | Could apply and is not here yet: every change gets the full run (`../ROADMAP.md`) |
+| CI that is chosen by the changed paths | Not now: every change gets the full run (`quality-gates.md`) |
 | Verify's maintenance-fee exemption; Polyfill | Not referenced yet; the rule arrives with the package |

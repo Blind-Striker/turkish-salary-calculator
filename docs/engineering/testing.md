@@ -34,7 +34,7 @@ the same failure:
 - the public API, the format of the parameter files, and the wire contract where there is one (the sample API, the answers
   of the Angular project);
 - a refusal: an input, a year or a parameter file that must not give an amount;
-- process behaviour, cancellation and the release of resources, wherever a process is started;
+- process behaviour, cancellation and the release of resources;
 - rare data that a consumer can receive, such as an unknown employee type or a month without a wage.
 
 Keep a test that alone catches a product regression, whichever folder it lives in. Test a helper
@@ -43,11 +43,7 @@ checking anything, or has done so before. Otherwise the tests that use the helpe
 breaks.
 
 Tests must not persist changes to user or machine environment variables, registry settings,
-global tools or user certificates. Keep the existing .NET CLI home. A fresh profile can make
-`dotnet` register its tools directory in the Windows user `PATH` even after the directory is
-deleted. When a test must isolate a home, set `DOTNET_ADD_GLOBAL_TOOLS_TO_PATH=false` in the
-final child environment and test the value there. A parent setting does not survive a child
-environment rebuilt from an allowlist.
+global tools or user certificates.
 
 Test setup is designed, reviewed, and refactored like product code — never accumulated
 as copy-paste arrange blocks. The canonical shape is a scenario, context, and builder,
@@ -164,16 +160,10 @@ amounts. Documentation states the observed count rather than projecting complete
   sealed uses (the public API surface lock, and the suppression
   ledger); behavior tests never snapshot.
 - Parallel keys and `[NotInParallel]` order tests inside one host only, while the hosts of one
-  run — one per target framework — run at the same time. A resource two hosts must not use at
-  once takes a named lock that the operating system releases with a dead holder. A test whose load a runner cannot carry
-  beside another host's timed tests carries a category, and the gate runs that category in a pass of its own. No test
-  needs one today.
+  run — one per target framework — run at the same time.
 - Parallel tests that start processes or compile carry a `[ParallelLimiter<…>]` of its own
   (`AngularParityParallelLimit`), because more of them at once only starve the hosts beside it.
 - A test releases every thread, handle and process it starts, directly or through a process it launches.
-- A test does not block a thread-pool thread on a release that another pool item must perform; it
-  holds the blocking side on a dedicated thread, unless the product itself runs that side on the
-  pool.
 - A measurement counts only what its subject causes. A whole-process count is never the measure: it moves with the
   runtime's own work, which the subject does not control. `AllocationTests` reads the bytes of its own thread and takes
   the smallest of ten measurements, because a collection that starts in between adds bytes that the calculation did not
@@ -197,9 +187,6 @@ running `dotnet test`, exports anything to make that true.
   moves it, and moves it only after the event the verdict rests on. A test that needs the bound running first waits for
   the timer to be created. Every other upper bound in a test is a hang guard: it decides no verdict, and only a
   hang reaches it.
-- **A wrapper's deadline stays above the bound it wraps.** When a test helper wraps an operation
-  that has its own named bound, the wrapper's deadline stays above that bound, so the named failure
-  is the one reported.
 
 ## 7. Anti-patterns (never)
 
@@ -318,7 +305,10 @@ that it does not have; use the witnesses for that.
 | §3: generated record readers, bound-model corpus, transport and union tests | Nothing is generated, and the library has no transport |
 | §5: emitter snapshots, the launcher's exit watches, handle census and sampling-gap detector, shared SDK compilations | They test the launcher and the generator |
 | §6: isolation of the OpenCode server (environment map, scrubbed credentials, machine-wide configuration, run roots, model discovery, client locations, plugin tests, another build of the server) | No server. The rules that hold for any outside process stayed |
-| §6: cleanup steps with a budget of their own, each timed | The one outside process ends by itself after each answer |
+| §6: cleanup steps with a budget of their own, a wrapper's deadline above the bound it wraps | The one outside process ends by itself after each answer |
+| §1: how a test isolates the home of the .NET CLI | No test touches it |
+| §5: a lock between two test hosts, a pass of its own for heavy tests, blocking on a thread of its own | No test shares a resource between hosts, loads a machine for long, or blocks |
+| §1: the test that caps the lines of test infrastructure | Not now: it is a few hundred lines. It comes when the infrastructure grows faster than the tests |
 
-The guards that enforce sections 1, 3, 5 and 7 in the original are not here yet. They are the current work in
-`../ROADMAP.md`.
+The guards over weak assertions, order-blind comparisons, the real clock, file size and mirrored folders are the current
+work in `../ROADMAP.md`.

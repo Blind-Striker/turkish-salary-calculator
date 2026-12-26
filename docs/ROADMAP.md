@@ -14,13 +14,10 @@ What is next, what waits, and what is known to be wrong. Finished work leaves th
    ([ADR-0009](adr/0009-no-package-before-the-license.md)). Nothing is published before.
 3. **First release**, `0.1.0`, on nuget.org with Trusted Publishing.
 
-4. **The guards of opencode-sdk-dotnet**, in this order: the clone detector's own tests, percentage ceilings and time limit; the
-   suppression ledger, which counts every arbitration and finds dead ones; the guards over test code (weak assertions, real
-   clock, size, mirrored folders, a budget for test infrastructure) and over leftover
-   comments; the test roster; hang dumps, time limits and reports of the CI test runs; a
-   shorter CI run for a change of only Markdown; the public API baseline, package
-   validation and a consumer built from the packed package; benchmarks of the components of a calculation and of the first
-   calculation in a process; logging and one owner of the interrupt signals in the tools.
+4. **The guards of opencode-sdk-dotnet that have something to guard here**, in this order: the clone detector with its own tests,
+   ceilings and time limit, and tools with logging and one owner of the interrupt signals; the suppression ledger, which counts
+   every arbitration and finds dead ones; the guards over test code (weak assertions, order-blind comparisons, the real clock,
+   file size, mirrored folders); then the public API baseline, package validation and a consumer built from the packed package.
 
 ## Known gaps
 

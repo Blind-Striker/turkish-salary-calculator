@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.Diagnostics;
 using System.IO.Abstractions;
 using System.Text.Json;
@@ -65,6 +66,8 @@ public sealed class AngularCalculatorClient : IAsyncInitializer, IAsyncDisposabl
                 throw new InvalidOperationException(
                     "Angular calculator CLI not found at " + calculateTsPath);
             }
+
+            await RequireBunAsync();
 
             _initialized = true;
         }
@@ -152,6 +155,19 @@ public sealed class AngularCalculatorClient : IAsyncInitializer, IAsyncDisposabl
                 },
                 ElapsedMs = stopwatch.ElapsedMilliseconds,
             };
+        }
+    }
+
+    /// <summary>Without this, every scenario fails on its own with a message about files and permissions.</summary>
+    private static async Task RequireBunAsync()
+    {
+        try
+        {
+            await Cli.Wrap("bun").WithArguments("--version").ExecuteBufferedAsync();
+        }
+        catch (Win32Exception exception)
+        {
+            throw new InvalidOperationException("Bun is not on the PATH. Install it from https://bun.sh and run the live comparison again.", exception);
         }
     }
 

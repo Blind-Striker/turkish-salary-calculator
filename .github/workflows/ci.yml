@@ -158,7 +158,7 @@ jobs:
     permissions:
       actions: read
     steps:
-      # The jobs are read from the run. "needs" called a run good whose macOS job never got a machine.
+      # The jobs are read from the run, because "needs" calls a run good when one job never got a machine.
       - name: Require every job
         env:
           GH_TOKEN: ${{ github.token }}

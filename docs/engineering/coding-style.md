@@ -90,7 +90,10 @@ for a pile of static steps.
 
 - **CLI composition is full-battery, not skeletal.** The single root owns configuration
   and mutable invocation options where needed, every external seam (`IFileSystem`,
-  `IAnsiConsole`, process/network collaborators), application services, and interceptors. Tests
+  `IAnsiConsole`, process/network collaborators), Microsoft.Extensions.Logging providers,
+  application services, and interceptors. Tool logging uses MEL end to end: structured
+  `ILogger<T>` consumption, a Spectre-backed console provider, and an optional
+  `IFileSystem`-backed file provider configured by global log-level/log-file settings. Tests
   start from the same production registration path and replace seams after composition;
   they never reproduce the registration list in a parallel test-only root.
 - **Cross-cutting CLI options ride an interceptor** (logging verbosity, global options), never
@@ -98,8 +101,6 @@ for a pile of static steps.
   and exit mapping; commands do not catch refusals. The Tools library's interrupt type owns Ctrl+C
   subscription, and SIGTERM subscription on Linux and macOS; the file-based entry reaches it through
   `ToolApp.RunUntilInterruptedAsync`.
-- **Tool logging uses MEL end to end**: structured `ILogger<T>` consumption, a Spectre-backed console provider, and an
-  optional file provider configured by global log-level/log-file settings.
 - **Statics never perform outside-world operations.** The composition root may instantiate
   and register adapters; actual filesystem, console, time, environment, process, and network
   work occurs only through injected seams. The TestableIO analyzer enforces the filesystem

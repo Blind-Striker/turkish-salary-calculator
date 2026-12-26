@@ -91,8 +91,6 @@ Extra steps by scope:
 
 Any local test run, check or gate, runs on an otherwise idle machine: a concurrent build, package install or second gate
 on the same machine can turn a measurement red without any change to the code. A red result is recorded before any rerun.
-A verdict never rides the clock (`testing.md`); a test whose hang guard a loaded host can still reach carries the keyless
-`[NotInParallel]`.
 
 A change limited to Markdown, `LICENSE`, and the files under `.github/` other than build inputs
 (workflows, issue and pull request templates) needs no local check; CI still runs. The README is an exception: its
@@ -161,9 +159,7 @@ enumeration. Do not speculate: performance claims are settled by benchmarks in
 
 Performance changes carry exact before/after evidence. Intentional contract costs, such as twelve immutable months in
 every result, are not disguised as optimization opportunities. A claim quotes the exact bytes of the full JSON report, not
-a rounded `KB`. Each benchmark class owns one operation family and decomposes it as a component ladder
-(complete operation, validation of the request, the search for the gross wage, the composition of the result), so
-a regression attributes to a component rather than merely registering end to end. Every `GlobalSetup` refuses a request that does not give the result it claims to measure.
+a rounded `KB`. Every `GlobalSetup` refuses a request that does not give the result it claims to measure.
 
 Benchmark cadence follows scope. An increment-level check is targeted and cheap: filter to what the change touches and run
 `--job short` (`--job Dry` first when requests or benchmark code changed); its exact allocation columns are the before/after comparison, and its
@@ -248,6 +244,16 @@ On Windows the publish needs the C++ linker: [developing-on-windows.md](developi
 | The leg against the distributed server build | No server |
 | Wire columns, sizes of fixtures, and generator benchmarks | A calculation has no wire and one size, a year; nothing is generated |
 
-These could apply and are not here yet; `../ROADMAP.md` has the work: the suppression ledger, the guards over test code,
-`DOTNET_CLI_HOME` and comments, the test roster, hang dumps and time limits, the ceilings, time limit and saved reports of the
-clone gate, package validation, a consumer built from the packed package, and benchmarks of the components and of a cold start.
+**Not now.** These could work here. Each one waits for the mistake that it would catch, because none has happened yet:
+
+| Mechanism | What brings it here |
+|---|---|
+| The test roster: CI fails when a test project or framework did not run | A project that drops out of the solution unnoticed, or more test projects |
+| Hang dumps, session time limits, saved test reports | A test run that hangs. Each job ends after 20 minutes at the latest |
+| A weekly run of all benchmarks | More benchmarks than each change can measure; today it measures all of them |
+| CI that is chosen by the changed paths | Waiting for CI on documents that costs real time |
+| The benchmarks of single components and of a cold start | A regression that the benchmark of a whole year shows but does not explain |
+| The guards over `DOTNET_CLI_HOME`, the playground and merge markers | A test that sets the variable, more playground apps, a marker that reaches `master` |
+| The scan for comments that cite documents or plans | Tried: 870 lines, and it found nothing. The two cases before it were found in review |
+
+The suppression ledger, the guards over test code and package validation are the current work in `../ROADMAP.md`.
