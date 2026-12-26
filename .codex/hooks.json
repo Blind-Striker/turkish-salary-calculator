@@ -1,0 +1,18 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "dotnet tool run slopwatch analyze -d \"$(git rev-parse --show-toplevel)\" --hook",
+            "commandWindows": "dotnet tool run slopwatch analyze -d . --hook",
+            "timeout": 120,
+            "statusMessage": "Slopwatch"
+          }
+        ]
+      }
+    ]
+  }
+}
