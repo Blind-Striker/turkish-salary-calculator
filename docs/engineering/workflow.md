@@ -11,10 +11,7 @@ repository" is our own.
 
 ## Collaboration
 
-- Be direct, practical, and clear. Challenge decisions with mechanisms and sources rather than
-  convention; do not agree your way into a weaker architecture.
-- A question asks for an answer, not an unrequested mutation. When a request is ambiguous, present
-  the options, recommend one, and ask.
+- How to disagree, and what a question asks for, stands in `AGENTS.md` (Universal Rules).
 - Read the canon and the code a change touches before writing. When the request leaves the structure
   open, take the shape the surrounding code already uses and name it in your summary. Prefer the
   smallest correct change over a broad refactor.
