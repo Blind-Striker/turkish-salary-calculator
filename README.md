@@ -8,15 +8,12 @@ the minimum living allowance (_AGI_), disability, pensioners and the R&D incenti
 
 - **.NET 10, .NET 11 and .NET Framework 4.7.2** or later, with native AOT on .NET 10 and 11. No dependency on .NET 11 and one on
   .NET 10, `Microsoft.Extensions.DependencyInjection.Abstractions`. [Older versions](#older-net-and-older-compilers) work too.
-- **Checked** against the law, two public calculators and the project it was ported from.
+- **Checked** against the law, six public calculators and the project it was ported from.
 - **Small.** A year allocates about 6 KB, in every mode.
 
-> **Not on NuGet yet.** The first release is in preparation. Until then, build it from source with the .NET 11 SDK:
->
-> ```bash
-> git clone https://github.com/Blind-Striker/turkish-salary-calculator.git
-> dotnet add YourProject.csproj reference turkish-salary-calculator/src/Turkish.HRSolutions.SalaryCalculator/Turkish.HRSolutions.SalaryCalculator.csproj
-> ```
+```bash
+dotnet add package Turkish.HRSolutions.SalaryCalculator
+```
 
 ## First calculation
 

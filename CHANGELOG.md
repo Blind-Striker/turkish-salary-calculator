@@ -4,7 +4,9 @@ What changes for a user of the library, by version. The format follows [Keep a C
 
 ## [Unreleased]
 
-Nothing has been published yet. This is what the first release contains.
+## [0.1.0] - 2026-12-27
+
+The first release.
 
 ### Added
 
