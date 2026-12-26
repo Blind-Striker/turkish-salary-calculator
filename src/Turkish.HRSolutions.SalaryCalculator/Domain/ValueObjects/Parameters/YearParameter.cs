@@ -13,7 +13,24 @@ namespace Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Parameters;
 /// <param name="DisabledMonthlyIncomeTaxDiscountBases">The monthly disability deduction for each degree.</param>
 public sealed record YearParameter(
     [property: JsonPropertyName("year")] int Year,
-    [property: JsonPropertyName("minGrossWages")] ImmutableList<MinGrossWage> MinGrossWages,
+    [property: JsonPropertyName("minGrossWages")] ImmutableArray<MinGrossWage> MinGrossWages,
     [property: JsonPropertyName("minWageEmployeeTaxExemption")] bool MinWageEmployeeTaxExemption,
-    [property: JsonPropertyName("taxSlices")] ImmutableList<TaxSlice> TaxSlices,
-    [property: JsonPropertyName("disabledMonthlyIncomeTaxDiscountBases")] ImmutableList<DisabledMonthlyIncomeTaxDiscountBase> DisabledMonthlyIncomeTaxDiscountBases);
+    [property: JsonPropertyName("taxSlices")] ImmutableArray<TaxSlice> TaxSlices,
+    [property: JsonPropertyName("disabledMonthlyIncomeTaxDiscountBases")] ImmutableArray<DisabledMonthlyIncomeTaxDiscountBase> DisabledMonthlyIncomeTaxDiscountBases)
+{
+    /// <summary>
+    /// The minimum wage period that a month falls in, or null when no period covers the month.
+    /// </summary>
+    internal MinGrossWage? FindMinGrossWage(int month)
+    {
+        foreach (var minGrossWage in MinGrossWages)
+        {
+            if (month >= minGrossWage.StartMonth)
+            {
+                return minGrossWage;
+            }
+        }
+
+        return null;
+    }
+}

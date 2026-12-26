@@ -1,3 +1,4 @@
+using Turkish.HRSolutions.SalaryCalculator.Common.Results;
 using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Identifiers;
 using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Parameters;
 
@@ -23,6 +24,12 @@ namespace Turkish.HRSolutions.SalaryCalculator.Application.Providers;
 /// </remarks>
 public interface ICalculationConstantsProvider
 {
+    /// <summary>
+    /// Why the parameters could not be loaded, or an empty list. A calculator is not made while there is an error,
+    /// and its exception names the errors.
+    /// </summary>
+    public IReadOnlyList<Error> LoadErrors => [];
+
     /// <summary>
     /// Gets the core calculation constants (rates, day counts, etc.).
     /// </summary>
@@ -94,38 +101,29 @@ public interface ICalculationConstantsProvider
     /// <returns>The AGI rate (typically 0.0 to 0.5 range).</returns>
     public decimal GetAgiRate(SpouseStatus spouseStatus, int numberOfChildren)
     {
-        var agiOptions = AllAgiOptions;
-        if (agiOptions.Count == 0)
+        AgiConstant? nearest = null;
+        var options = AllAgiOptions;
+
+        for (var i = 0; i < options.Count; i++)
         {
-            return 0m;
+            var option = options[i];
+            if (!option.Type.Equals(spouseStatus.EffectiveAgiTypeKey, StringComparison.OrdinalIgnoreCase))
+            {
+                continue;
+            }
+
+            // An unmarried employee has one rate, whatever the number of children is.
+            if (spouseStatus == SpouseStatus.Unmarried || option.Covers(numberOfChildren))
+            {
+                return option.Rate;
+            }
+
+            if (nearest is null || Math.Abs(option.Children - numberOfChildren) < Math.Abs(nearest.Children - numberOfChildren))
+            {
+                nearest = option;
+            }
         }
 
-        // Use SpouseStatus.EffectiveAgiTypeKey directly
-        var typeFilter = spouseStatus.EffectiveAgiTypeKey;
-
-        var filtered = agiOptions.Where(a => a.Type.Equals(typeFilter, StringComparison.OrdinalIgnoreCase)).ToList();
-        if (filtered.Count == 0)
-        {
-            return 0m;
-        }
-
-        // Unmarried has a single entry (no children matching)
-        if (spouseStatus == SpouseStatus.Unmarried)
-        {
-            return filtered[0].Rate;
-        }
-
-        // Match by equality operator + children count
-        var match = filtered.FirstOrDefault(p => p.Equality switch
-        {
-            "Eq" => numberOfChildren == p.Children,
-            "Gt" => numberOfChildren > p.Children,
-            "Gte" => numberOfChildren >= p.Children,
-            "Lt" => numberOfChildren < p.Children,
-            "Lte" => numberOfChildren <= p.Children,
-            _ => false,
-        });
-
-        return match?.Rate ?? filtered.OrderBy(p => Math.Abs(p.Children - numberOfChildren)).First().Rate;
+        return nearest?.Rate ?? 0m;
     }
 }

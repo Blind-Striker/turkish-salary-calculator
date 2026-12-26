@@ -15,8 +15,8 @@ internal sealed class ServiceCollectionCalculatorConfigurator(IServiceCollection
     public IServiceCollectionCalculatorConfigurator UseEmbeddedResources()
     {
         // Replace causes the last registration to win, effectively "configuring" the choice
-        Services.Replace(ServiceDescriptor.Singleton<IYearParameterProvider, EmbeddedYearParameterProvider>());
-        Services.Replace(ServiceDescriptor.Singleton<ICalculationConstantsProvider, EmbeddedCalculationConstantsProvider>());
+        Services.Replace(ServiceDescriptor.Singleton<IYearParameterProvider>(YearParameterProvider.Embedded));
+        Services.Replace(ServiceDescriptor.Singleton<ICalculationConstantsProvider>(CalculationConstantsProvider.Embedded));
         return this;
     }
 
@@ -26,11 +26,8 @@ internal sealed class ServiceCollectionCalculatorConfigurator(IServiceCollection
     /// <inheritdoc />
     public IServiceCollectionCalculatorConfigurator UseFileSystem(string yearParametersPath, string calculationConstantsPath)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(yearParametersPath);
-        ArgumentException.ThrowIfNullOrWhiteSpace(calculationConstantsPath);
-
-        Services.Replace(ServiceDescriptor.Singleton<IYearParameterProvider>(_ => new FileSystemYearParameterProvider(yearParametersPath)));
-        Services.Replace(ServiceDescriptor.Singleton<ICalculationConstantsProvider>(_ => new FileSystemCalculationConstantsProvider(calculationConstantsPath)));
+        Services.Replace(ServiceDescriptor.Singleton<IYearParameterProvider>(YearParameterProvider.FromFile(yearParametersPath)));
+        Services.Replace(ServiceDescriptor.Singleton<ICalculationConstantsProvider>(CalculationConstantsProvider.FromFile(calculationConstantsPath)));
 
         return this;
     }

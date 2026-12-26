@@ -1,7 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using Turkish.HRSolutions.SalaryCalculator.Application.Providers;
 using Turkish.HRSolutions.SalaryCalculator.Application.Services;
-using Turkish.HRSolutions.SalaryCalculator.Application.Validation;
 using Turkish.HRSolutions.SalaryCalculator.Infrastructure.DependencyInjection;
 using Turkish.HRSolutions.SalaryCalculator.Infrastructure.Providers;
 
@@ -23,12 +22,12 @@ public sealed class ServiceCollectionExtensionsTests
         var yearProvider = serviceProvider.GetService<IYearParameterProvider>();
         var constantsProvider = serviceProvider.GetService<ICalculationConstantsProvider>();
         var metadata = serviceProvider.GetService<ISalaryCalculatorMetadata>();
-        var validationEngine = serviceProvider.GetService<IValidationEngine>();
+        var calculator = serviceProvider.GetService<ISalaryCalculator>();
 
-        await Assert.That(yearProvider).IsTypeOf<EmbeddedYearParameterProvider>();
-        await Assert.That(constantsProvider).IsTypeOf<EmbeddedCalculationConstantsProvider>();
+        await Assert.That(yearProvider).IsSameReferenceAs(YearParameterProvider.Embedded);
+        await Assert.That(constantsProvider).IsSameReferenceAs(CalculationConstantsProvider.Embedded);
         await Assert.That(metadata).IsNotNull();
-        await Assert.That(validationEngine).IsNotNull();
+        await Assert.That(calculator).IsNotNull();
     }
 
     [Test]
@@ -44,7 +43,7 @@ public sealed class ServiceCollectionExtensionsTests
         await using var serviceProvider = services.BuildServiceProvider();
         var yearProvider = serviceProvider.GetService<IYearParameterProvider>();
 
-        await Assert.That(yearProvider).IsTypeOf<FileSystemYearParameterProvider>();
+        await Assert.That(yearProvider!.LoadErrors[0].Message).Contains("y.json");
     }
 
     [Test]

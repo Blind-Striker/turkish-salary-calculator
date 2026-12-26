@@ -1,7 +1,6 @@
-using Turkish.HRSolutions.SalaryCalculator.Application.Providers;
+using Turkish.HRSolutions.SalaryCalculator.Application.Services;
 using Turkish.HRSolutions.SalaryCalculator.Application.Validation;
 using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Identifiers;
-using Turkish.HRSolutions.SalaryCalculator.Infrastructure.Providers;
 using Turkish.HRSolutions.SalaryCalculator.Infrastructure.Services;
 
 namespace Turkish.HRSolutions.SalaryCalculator.Tests.Unit.Infrastructure.Services;
@@ -11,12 +10,7 @@ namespace Turkish.HRSolutions.SalaryCalculator.Tests.Unit.Infrastructure.Service
 /// </summary>
 public sealed class SalaryCalculatorMetadataServiceTests
 {
-    private static IYearParameterProvider YearProvider { get; } = new EmbeddedYearParameterProvider();
-    private static ICalculationConstantsProvider ConstantsProvider { get; } = new EmbeddedCalculationConstantsProvider();
-    private static CapabilityResolver CapabilityResolver { get; } = new(YearProvider, ConstantsProvider);
-
-    private static SalaryCalculatorMetadataService CreateService() =>
-        new(CapabilityResolver, YearProvider, ConstantsProvider);
+    private static ISalaryCalculatorMetadata CreateService() => SalaryCalculatorMetadataBuilder.Create();
 
     [Test]
     public async Task GetAvailableYears_Should_ReturnNonEmptyList()

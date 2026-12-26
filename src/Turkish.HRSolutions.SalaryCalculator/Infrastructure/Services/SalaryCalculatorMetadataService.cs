@@ -1,3 +1,4 @@
+using System.Globalization;
 using Turkish.HRSolutions.SalaryCalculator.Application.Providers;
 using Turkish.HRSolutions.SalaryCalculator.Application.Services;
 using Turkish.HRSolutions.SalaryCalculator.Application.Validation;
@@ -8,40 +9,20 @@ using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Identifiers;
 namespace Turkish.HRSolutions.SalaryCalculator.Infrastructure.Services;
 
 /// <summary>
-/// Implementation of <see cref="ISalaryCalculatorMetadata"/> that provides
-/// calculator metadata, constants, and capabilities.
+/// Answers what the parameters offer: years, employee types and the settings that have an effect.
 /// </summary>
-internal sealed class SalaryCalculatorMetadataService : ISalaryCalculatorMetadata
+internal sealed class SalaryCalculatorMetadataService(IYearParameterProvider yearProvider, ICalculationConstantsProvider constantsProvider)
+    : ISalaryCalculatorMetadata
 {
-    private readonly ICapabilityResolver _capabilityResolver;
-    private readonly IYearParameterProvider _yearProvider;
-    private readonly ICalculationConstantsProvider _constantsProvider;
-
-    /// <summary>
-    /// Initializes a new instance of the <see cref="SalaryCalculatorMetadataService"/> class.
-    /// </summary>
-    /// <param name="capabilityResolver">Resolver for determining calculator capabilities.</param>
-    /// <param name="yearProvider">Provider for year-specific parameters.</param>
-    /// <param name="constantsProvider">Provider for calculation constants.</param>
-    public SalaryCalculatorMetadataService(
-        ICapabilityResolver capabilityResolver,
-        IYearParameterProvider yearProvider,
-        ICalculationConstantsProvider constantsProvider)
-    {
-        _capabilityResolver = capabilityResolver ?? throw new ArgumentNullException(nameof(capabilityResolver));
-        _yearProvider = yearProvider ?? throw new ArgumentNullException(nameof(yearProvider));
-        _constantsProvider = constantsProvider ?? throw new ArgumentNullException(nameof(constantsProvider));
-    }
-
     /// <inheritdoc />
-    public IReadOnlyList<int> GetAvailableYears() => _yearProvider.AvailableYears;
+    public IReadOnlyList<int> GetAvailableYears() => yearProvider.AvailableYears;
 
     /// <inheritdoc />
     public IReadOnlyList<EmployeeTypeInfo> GetEmployeeTypes()
     {
         return
         [
-            .. _constantsProvider
+            .. constantsProvider
                 .AllEmployeeTypes
                 .Where(t => t.Show) // Only include types marked as visible
                 .OrderBy(t => t.Order)
@@ -54,7 +35,7 @@ internal sealed class SalaryCalculatorMetadataService : ISalaryCalculatorMetadat
     {
         return
         [
-            .. _constantsProvider
+            .. constantsProvider
                 .AllEducationTypes
                 .Select(t => new EducationTypeInfo(EducationTypeId.FromId(t.Id), t.Text)),
         ];
@@ -77,12 +58,21 @@ internal sealed class SalaryCalculatorMetadataService : ISalaryCalculatorMetadat
     /// <inheritdoc />
     public Result<CapabilityInfo> GetCapabilities(int year, EmployeeTypeId? employeeType = null, bool isPensioner = false)
     {
-        // Delegate directly to ICapabilityResolver - no more static mode hack
-        return _capabilityResolver.ResolveCapabilities(
-            year,
-            employeeType ?? EmployeeTypeId.Standard,
-            isPensioner,
-            CalculationMode.GrossToNet); // Mode only affects AgiIncludedInNet, which is N/A for metadata queries
+        if (yearProvider.GetParameter(year) is not { } yearParameter)
+        {
+            return Result<CapabilityInfo>.Failure(
+                ErrorCode.YearNotSupported, string.Create(CultureInfo.InvariantCulture, $"Year {year} is not supported."));
+        }
+
+        var typeId = employeeType ?? EmployeeTypeId.Standard;
+        if (constantsProvider.GetEmployeeType(typeId) is not { } typeConstant)
+        {
+            return Result<CapabilityInfo>.Failure(
+                ErrorCode.InvalidEmployeeType, string.Create(CultureInfo.InvariantCulture, $"Employee type {typeId.Value} is not defined."));
+        }
+
+        // The mode decides only whether AGI may count in the net salary, which this question does not ask about.
+        return Result<CapabilityInfo>.Success(CapabilityPolicy.Resolve(typeConstant, yearParameter, isPensioner, CalculationMode.GrossToNet));
     }
 
     /// <inheritdoc />

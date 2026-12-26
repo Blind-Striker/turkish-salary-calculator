@@ -11,9 +11,19 @@ namespace Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Parameters;
 /// <param name="DisabilityConstants">The disability degrees.</param>
 /// <param name="EmployeeTypeConstants">The employee types and the rules that apply to each.</param>
 /// <param name="AgiConstants">The minimum living allowance rates for years before 2022.</param>
-public sealed record ConstantParameters(
+internal sealed record ConstantParameters(
     [property: JsonPropertyName("CALCULATION_CONSTANTS")] CalculationConstant CalculationConstants,
     [property: JsonPropertyName("EMPLOYEE_EDUCATION_TYPES")] ImmutableList<EmployeeEducationTypeConstant> EmployeeEducationConstants,
     [property: JsonPropertyName("DISABILITY_OPTIONS")] ImmutableList<DisabilityConstant> DisabilityConstants,
     [property: JsonPropertyName("EMPLOYEE_TYPES")] ImmutableList<EmployeeTypeConstant> EmployeeTypeConstants,
-    [property: JsonPropertyName("AGI_OPTIONS")] ImmutableList<AgiConstant> AgiConstants);
+    [property: JsonPropertyName("AGI_OPTIONS")] ImmutableList<AgiConstant> AgiConstants) : IJsonOnDeserialized
+{
+    /// <inheritdoc />
+    void IJsonOnDeserialized.OnDeserialized()
+    {
+        ParameterList.Check(EmployeeEducationConstants, "EMPLOYEE_EDUCATION_TYPES", static type => type.Id);
+        ParameterList.Check(DisabilityConstants, "DISABILITY_OPTIONS", static disability => disability.Degree);
+        ParameterList.Check(EmployeeTypeConstants, "EMPLOYEE_TYPES", static type => type.Id);
+        ParameterList.Check(AgiConstants, "AGI_OPTIONS", static option => option.Id);
+    }
+}

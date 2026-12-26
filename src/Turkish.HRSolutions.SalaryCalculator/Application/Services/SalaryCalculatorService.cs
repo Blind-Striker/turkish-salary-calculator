@@ -1,105 +1,71 @@
-using Turkish.HRSolutions.SalaryCalculator.Application.Mappings;
 using Turkish.HRSolutions.SalaryCalculator.Application.Providers;
 using Turkish.HRSolutions.SalaryCalculator.Application.Requests;
 using Turkish.HRSolutions.SalaryCalculator.Application.Responses;
 using Turkish.HRSolutions.SalaryCalculator.Application.Validation;
 using Turkish.HRSolutions.SalaryCalculator.Common.Results;
-using Turkish.HRSolutions.SalaryCalculator.Domain.Models;
-using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Enums;
 using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Identifiers;
+using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Models;
 
 namespace Turkish.HRSolutions.SalaryCalculator.Application.Services;
 
 /// <summary>
-/// Implementation of <see cref="ISalaryCalculator"/> that maps API requests
-/// to the domain calculation engine and returns immutable snapshots.
+/// Checks a request, looks up its parameters and calculates the year.
 /// </summary>
-internal sealed class SalaryCalculatorService : ISalaryCalculator
+internal sealed class SalaryCalculatorService(IYearParameterProvider yearProvider, ICalculationConstantsProvider constantsProvider) : ISalaryCalculator
 {
-    private readonly IValidationEngine _validationEngine;
-
-    /// <summary>
-    /// Initializes a new instance of the <see cref="SalaryCalculatorService"/> class.
-    /// </summary>
-    /// <param name="validationEngine">Validation engine used for request and provider validation.</param>
-    /// <param name="yearProvider">Provider for year-specific parameters.</param>
-    /// <param name="constantsProvider">Provider for calculation constants.</param>
-    internal SalaryCalculatorService(IValidationEngine validationEngine, IYearParameterProvider yearProvider, ICalculationConstantsProvider constantsProvider)
-    {
-        _validationEngine = validationEngine ?? throw new ArgumentNullException(nameof(validationEngine));
-        YearProvider = yearProvider ?? throw new ArgumentNullException(nameof(yearProvider));
-        ConstantsProvider = constantsProvider ?? throw new ArgumentNullException(nameof(constantsProvider));
-    }
+    private readonly RequestValidator _validator = new(yearProvider, constantsProvider);
 
     /// <inheritdoc />
-    public IYearParameterProvider YearProvider { get; }
+    public IYearParameterProvider YearProvider { get; } = yearProvider;
 
     /// <inheritdoc />
-    public ICalculationConstantsProvider ConstantsProvider { get; }
+    public ICalculationConstantsProvider ConstantsProvider { get; } = constantsProvider;
 
     /// <inheritdoc />
     public Result<YearlySalarySnapshot> Calculate(SalaryCalculationRequest request)
     {
         ArgumentNullException.ThrowIfNull(request);
-        var context = ValidationContext.FromRequest(request);
-        return ValidateAndCalculate(context, request.Mode);
-    }
 
-    private Result<YearlySalarySnapshot> ValidateAndCalculate(ValidationContext context, CalculationMode mode)
-    {
-        // 1. Validate using ValidationEngine (single source of truth)
-        var validationResult = _validationEngine.Validate(context);
-
-        if (validationResult.IsFailure)
+        var validation = _validator.Validate(request);
+        if (validation.IsFailure)
         {
-            return Result<YearlySalarySnapshot>.Failure(validationResult.Errors);
+            return Result<YearlySalarySnapshot>.Failure(validation.Errors);
         }
 
-        // Capture warnings from validation
-        var warnings = validationResult.Warnings;
-
-        // 2. Resolve lookups (guaranteed to succeed after validation)
-        var yearParam = YearProvider.GetParameter(context.Year)!;
-        var employeeType = ConstantsProvider.GetEmployeeType(context.EmployeeType)!;
+        // The validation found the year and the employee type, so the lookups succeed.
+        var yearParam = YearProvider.GetParameter(request.Year)!;
+        var employeeType = ConstantsProvider.GetEmployeeType(request.EmployeeType)!;
         var standardType = ConstantsProvider.GetEmployeeType(EmployeeTypeId.Standard)!;
-        var disability = ConstantsProvider.GetDisability(context.Disability)!;
-        var educationType = context.RnD?.Education ?? EducationTypeId.OtherRnDPersonnel;
+        var disability = ConstantsProvider.GetDisability(request.Disability)!;
+        var educationType = request.RnD?.Education ?? EducationTypeId.OtherRnDPersonnel;
         var educationRate = ConstantsProvider.GetEducationType(educationType)?.ExemptionRate ?? 0m;
         var agiRate = ConstantsProvider.GetAgiRate(
-            context.Agi?.SpouseStatus ?? SpouseStatus.Unmarried,
-            context.Agi?.NumberOfChildren ?? 0);
+            request.Agi?.SpouseStatus ?? SpouseStatus.Unmarried,
+            request.Agi?.NumberOfChildren ?? 0);
 
-        // 3. Map to domain types (pure conversion)
-        var (yearlyParams, options) = RequestMappingService.MapToDomain(
-            context,
-            yearParam,
-            employeeType,
-            standardType,
-            ConstantsProvider.Constants,
-            disability.Degree,
-            educationRate,
-            agiRate);
+        var parameters = new EmployeeYearlyParameters
+        {
+            Year = yearParam,
+            Constants = ConstantsProvider.Constants,
+            EmployeeType = employeeType,
+            StandardEmployeeType = standardType,
+            EducationExemptionRate = educationRate,
+            AgiRate = agiRate,
+            DisabilityDegree = disability.Degree,
+            IsPensioner = request.IsPensioner,
+            ApplyMinWageTaxExemption = request.ApplyMinWageExemption,
+            ApplyEmployerDiscount5746 = request.Apply5746Discount,
+            IsAgiCalculationEnabled = request.Agi is not null,
+            IsAgiIncludedInNet = request.IsAgiIncludedInNet,
+        };
 
-        // 4. Execute domain calculation
         try
         {
-            var yearCalc = new YearCalculationModel(yearlyParams, options);
-            yearCalc.Calculate(mode);
+            var result = YearCalculator.Calculate(parameters, request.Mode, request.Months);
 
-            // 5. Map domain result to immutable snapshot
-            var snapshot = yearCalc.ToSnapshot(context.Year);
-
-            // Return success with any warnings from validation
-            var warningList = warnings.ToList();
-            return warningList.Count > 0
-                ? Result<YearlySalarySnapshot>.Success(snapshot, warningList)
-                : Result<YearlySalarySnapshot>.Success(snapshot);
-        }
-        catch (InvalidOperationException ex)
-        {
-            // Domain layer may still throw for edge cases (binary search failure)
-            // This is a safety net - proper validation should catch most issues
-            return Result<YearlySalarySnapshot>.Failure(ErrorCode.CalculationFailed, ex.Message, ex);
+            return result.IsSuccess && validation.Errors.Count > 0
+                ? Result<YearlySalarySnapshot>.Success(result.Value, validation.Errors)
+                : result;
         }
         catch (Exception ex)
         {

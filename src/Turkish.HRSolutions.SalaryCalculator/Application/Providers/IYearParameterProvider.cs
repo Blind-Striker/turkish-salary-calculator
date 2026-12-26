@@ -1,3 +1,4 @@
+using Turkish.HRSolutions.SalaryCalculator.Common.Results;
 using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Parameters;
 
 namespace Turkish.HRSolutions.SalaryCalculator.Application.Providers;
@@ -17,6 +18,12 @@ namespace Turkish.HRSolutions.SalaryCalculator.Application.Providers;
 /// </remarks>
 public interface IYearParameterProvider
 {
+    /// <summary>
+    /// Why the parameters could not be loaded, or an empty list. A calculator is not made while there is an error,
+    /// and its exception names the errors.
+    /// </summary>
+    public IReadOnlyList<Error> LoadErrors => [];
+
     /// <summary>
     /// Gets parameters for the specified year, or null if not found.
     /// </summary>

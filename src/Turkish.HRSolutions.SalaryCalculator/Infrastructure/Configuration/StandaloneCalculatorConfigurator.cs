@@ -6,14 +6,26 @@ namespace Turkish.HRSolutions.SalaryCalculator.Infrastructure.Configuration;
 
 internal sealed class StandaloneCalculatorConfigurator : IStandaloneCalculatorConfigurator
 {
-    private IYearParameterProvider _yearProvider = new EmbeddedYearParameterProvider();
-    private ICalculationConstantsProvider _constantsProvider = new EmbeddedCalculationConstantsProvider();
+    private IYearParameterProvider _yearProvider = YearParameterProvider.Embedded;
+    private ICalculationConstantsProvider _constantsProvider = CalculationConstantsProvider.Embedded;
+
+    /// <summary>
+    /// Runs the configuration of the caller on top of the embedded parameters and returns the chosen providers.
+    /// </summary>
+    internal static (IYearParameterProvider YearProvider, ICalculationConstantsProvider ConstantsProvider) Apply(
+        Action<IStandaloneCalculatorConfigurator>? configure)
+    {
+        var configurator = new StandaloneCalculatorConfigurator();
+        configure?.Invoke(configurator);
+
+        return configurator.Build();
+    }
 
     /// <inheritdoc />
     public IStandaloneCalculatorConfigurator UseEmbeddedResources()
     {
-        _yearProvider = new EmbeddedYearParameterProvider();
-        _constantsProvider = new EmbeddedCalculationConstantsProvider();
+        _yearProvider = YearParameterProvider.Embedded;
+        _constantsProvider = CalculationConstantsProvider.Embedded;
         return this;
     }
 
@@ -23,8 +35,8 @@ internal sealed class StandaloneCalculatorConfigurator : IStandaloneCalculatorCo
     /// <inheritdoc />
     public IStandaloneCalculatorConfigurator UseFileSystem(string yearParametersPath, string calculationConstantsPath)
     {
-        _yearProvider = new FileSystemYearParameterProvider(yearParametersPath);
-        _constantsProvider = new FileSystemCalculationConstantsProvider(calculationConstantsPath);
+        _yearProvider = YearParameterProvider.FromFile(yearParametersPath);
+        _constantsProvider = CalculationConstantsProvider.FromFile(calculationConstantsPath);
         return this;
     }
 

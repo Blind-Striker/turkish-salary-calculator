@@ -265,5 +265,13 @@ public readonly record struct MonthlyInput
     /// <param name="rndDays">R&amp;D days for all months (default 0).</param>
     /// <returns>A 12-month array with identical values.</returns>
     public static IReadOnlyList<MonthlyInput> Uniform(decimal salary, int workedDays = 30, int rndDays = 0)
-        => [.. MonthsOfYear.AllMonths.Select(month => new MonthlyInput(month, salary, workedDays, rndDays)),];
+    {
+        var months = new MonthlyInput[MonthsOfYear.AllMonths.Count];
+        for (var i = 0; i < months.Length; i++)
+        {
+            months[i] = new MonthlyInput(MonthsOfYear.AllMonths[i], salary, workedDays, rndDays);
+        }
+
+        return ImmutableCollectionsMarshal.AsImmutableArray(months);
+    }
 }

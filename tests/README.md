@@ -44,9 +44,10 @@ tests/
     ├── Unit/                                         # Unit tests by layer
     │   ├── Application/                              # Application layer tests
     │   │   ├── Builders/                            # Fluent builder consistency tests
-    │   │   ├── Mappings/                            # Mapping extension tests
+    │   │   ├── Providers/                           # Refusal of providers without data
     │   │   ├── Requests/                            # Request/MonthlyInput tests
-    │   │   └── Validation/                          # ValidationEngine tests
+    │   │   ├── Responses/                           # Yearly totals and averages
+    │   │   └── Validation/                          # What a request may contain, and which settings have an effect
     │   ├── Common/                                   # Cross-cutting concern tests
     │   ├── Domain/                                   # Domain model tests
     │   └── Infrastructure/                           # Infrastructure layer tests
@@ -57,7 +58,7 @@ tests/
     └── Parity/                                       # Angular parity tests
         ├── AngularParityTests.cs                     # Main parity test class
         ├── FieldComparer.cs                          # Tolerance-based comparison
-        ├── FixtureModels.cs                          # JSON models (per-month arrays)
+        ├── TestInput.cs, TestOutput.cs, ...          # Messages of the Angular calculator
         └── ParityScenarios.cs                        # Provider-driven test scenarios
 ```
 
@@ -150,7 +151,8 @@ Tests mirror the source structure:
 |--------------|---------------|
 | `Application/Requests/` | `Unit/Application/Requests/` |
 | `Application/Builders/` | `Unit/Application/Builders/` |
-| `Application/Mappings/` | `Unit/Application/Mappings/` |
+| `Application/Providers/` | `Unit/Application/Providers/` |
+| `Application/Responses/` | `Unit/Application/Responses/` |
 | `Application/Validation/` | `Unit/Application/Validation/` |
 | `Common/Results/` | `Unit/Common/Results/` |
 | `Domain/ValueObjects/` | `Unit/Domain/ValueObjects/` |
@@ -165,9 +167,9 @@ Tests mirror the source structure:
 |------------|---------|
 | `BuilderConsistencyTests` | Verifies that mode-specific builders (`UseGrossToNet`, etc.) and request-based builders (`SalaryCalculationRequest.For()`) produce identical results |
 | `InputConstructionParityTests` | Ensures different `MonthlyInput` construction methods (Uniform, FillForward, FillBackward, manual) produce identical calculation outputs |
-| `GrossToNetBuilderTests` | Tests for the `IGrossToNetBuilder` fluent interface |
-| `NetToGrossBuilderTests` | Tests for the `INetToGrossBuilder` including `WithAgiIncludedInNet` |
-| `TotalToGrossBuilderTests` | Tests for the `ITotalToGrossBuilder` fluent interface |
+| `GrossToNetBuilderTests` | Tests for the `GrossToNetBuilder` entry point |
+| `NetToGrossBuilderTests` | Tests for the `NetToGrossBuilder` including `WithAgiIncludedInNet` |
+| `TotalToGrossBuilderTests` | Tests for the `TotalToGrossBuilder` entry point |
 
 ### Example Unit Test
 
@@ -237,7 +239,7 @@ The parity testing architecture uses C# as the single source of truth for test s
 | `AngularCalculatorClient.cs` | CLI wrapper (handles init, bun install) |
 | `calculate.ts` | Pure Angular CLI tool (stdin JSON → stdout JSON) |
 | `AngularParityTests.cs` | TUnit test class using `[MethodDataSource]` |
-| `FixtureModels.cs` | JSON models including per-month array support |
+| `TestInput.cs`, `MonthOutput.cs`, ... | JSON models including per-month array support |
 
 **Benefits:**
 

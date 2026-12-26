@@ -1,3 +1,4 @@
+using Turkish.HRSolutions.SalaryCalculator.Application.Providers;
 using Turkish.HRSolutions.SalaryCalculator.Application.Services;
 using Turkish.HRSolutions.SalaryCalculator.Common.Exceptions;
 using Turkish.HRSolutions.SalaryCalculator.Infrastructure.Configuration;
@@ -19,10 +20,6 @@ namespace Turkish.HRSolutions.SalaryCalculator;
 /// <item><description>Education types for R&amp;D configuration</description></item>
 /// <item><description>Capability checks for dynamic form behavior</description></item>
 /// </list>
-/// <para>
-/// This is more lightweight than <see cref="SalaryCalculatorBuilder.Create"/> as it
-/// doesn't initialize the full validation and calculation pipeline.
-/// </para>
 /// </remarks>
 /// <example>
 /// <code>
@@ -34,10 +31,10 @@ namespace Turkish.HRSolutions.SalaryCalculator;
 /// var employeeTypes = metadata.GetEmployeeTypes();
 ///
 /// // Check capabilities for dynamic UI
-/// var caps = metadata.GetCapabilities(2024, EmployeeTypeId.Teknokent4691);
-/// if (caps.IsSuccess &amp;&amp; caps.Value.IsAvailable(Capability.AgiConfiguration))
+/// var caps = metadata.GetCapabilities(2026, EmployeeTypeId.Teknokent4691);
+/// if (caps.IsSuccess &amp;&amp; caps.Value.IsAvailable(Capability.RnDDaysInput))
 /// {
-///     // Show AGI configuration section
+///     // Show the field for R&amp;D days
 /// }
 /// </code>
 /// </example>
@@ -61,22 +58,16 @@ public static class SalaryCalculatorMetadataBuilder
     /// <exception cref="SalaryCalculatorConfigurationException">Thrown if providers are invalid.</exception>
     public static ISalaryCalculatorMetadata Create(Action<IStandaloneCalculatorConfigurator>? configure = null)
     {
-        var configurator = new StandaloneCalculatorConfigurator();
-        configurator.UseEmbeddedResources();
-        configure?.Invoke(configurator);
+        var (yearProvider, constantsProvider) = StandaloneCalculatorConfigurator.Apply(configure);
 
-        var (yearProvider, constantsProvider) = configurator.Build();
+        return Create(yearProvider, constantsProvider);
+    }
 
-        // Create capability resolver for metadata queries
-        var capabilityResolver = new CapabilityResolver(yearProvider, constantsProvider);
-        var providerValidation = capabilityResolver.ValidateProviders();
+    /// <summary>The one place that checks the providers and composes the service; dependency injection uses it too.</summary>
+    internal static ISalaryCalculatorMetadata Create(IYearParameterProvider yearProvider, ICalculationConstantsProvider constantsProvider)
+    {
+        ProviderValidator.ThrowIfInvalid(yearProvider, constantsProvider);
 
-        if (providerValidation.IsFailure)
-        {
-            var errors = providerValidation.Errors.Select(e => $"{e.Code}: {e.Message}");
-            throw new SalaryCalculatorConfigurationException($"Salary calculator providers are invalid: {string.Join("; ", errors)}");
-        }
-
-        return new SalaryCalculatorMetadataService(capabilityResolver, yearProvider, constantsProvider);
+        return new SalaryCalculatorMetadataService(yearProvider, constantsProvider);
     }
 }

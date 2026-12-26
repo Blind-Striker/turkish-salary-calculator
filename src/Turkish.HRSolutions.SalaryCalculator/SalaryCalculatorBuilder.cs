@@ -1,8 +1,7 @@
+using Turkish.HRSolutions.SalaryCalculator.Application.Providers;
 using Turkish.HRSolutions.SalaryCalculator.Application.Services;
-using Turkish.HRSolutions.SalaryCalculator.Application.Validation;
 using Turkish.HRSolutions.SalaryCalculator.Common.Exceptions;
 using Turkish.HRSolutions.SalaryCalculator.Infrastructure.Configuration;
-using Turkish.HRSolutions.SalaryCalculator.Infrastructure.Services;
 
 namespace Turkish.HRSolutions.SalaryCalculator;
 
@@ -30,24 +29,16 @@ public static class SalaryCalculatorBuilder
     /// <exception cref="SalaryCalculatorConfigurationException">Thrown if salary calculator providers are invalid.</exception>
     public static ISalaryCalculator Create(Action<IStandaloneCalculatorConfigurator>? configure = null)
     {
-        var configurator = new StandaloneCalculatorConfigurator();
-        configurator.UseEmbeddedResources();
-        configure?.Invoke(configurator);
+        var (yearProvider, constantsProvider) = StandaloneCalculatorConfigurator.Apply(configure);
 
-        var (yearProvider, constantsProvider) = configurator.Build();
+        return Create(yearProvider, constantsProvider);
+    }
 
-        // Create services in dependency order
-        var capabilityResolver = new CapabilityResolver(yearProvider, constantsProvider);
-        var providerValidation = capabilityResolver.ValidateProviders();
+    /// <summary>The one place that checks the providers and composes the service; dependency injection uses it too.</summary>
+    internal static ISalaryCalculator Create(IYearParameterProvider yearProvider, ICalculationConstantsProvider constantsProvider)
+    {
+        ProviderValidator.ThrowIfInvalid(yearProvider, constantsProvider);
 
-        if (providerValidation.IsFailure)
-        {
-            var errors = providerValidation.Errors.Select(e => $"{e.Code}: {e.Message}");
-            throw new SalaryCalculatorConfigurationException(
-                $"Salary calculator providers are invalid: {string.Join("; ", errors)}");
-        }
-
-        var validationEngine = new ValidationEngine(capabilityResolver, yearProvider, constantsProvider);
-        return new SalaryCalculatorService(validationEngine, yearProvider, constantsProvider);
+        return new SalaryCalculatorService(yearProvider, constantsProvider);
     }
 }

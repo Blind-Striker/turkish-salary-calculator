@@ -1,30 +1,17 @@
 using Turkish.HRSolutions.SalaryCalculator.Application.Builders;
-using Turkish.HRSolutions.SalaryCalculator.Application.Builders.Internal;
 using Turkish.HRSolutions.SalaryCalculator.Application.Services;
 
 namespace Turkish.HRSolutions.SalaryCalculator.Application.Extensions;
 
 /// <summary>
-/// Extension properties that provide fluent builder access from <see cref="ISalaryCalculator"/>.
-/// This is convenience sugar — power users can construct requests directly.
+/// The fluent entry points of <see cref="ISalaryCalculator"/>. A request record does the same without them.
 /// </summary>
-/// <remarks>
-/// <para>
-/// Using C# 14 Extension Blocks, the fluent API becomes extension properties on
-/// <see cref="ISalaryCalculator"/> itself. The same API works for both DI and standalone:
-/// </para>
+/// <example>
 /// <code>
-/// // DI: Inject ISalaryCalculator
-/// public class PayrollService(ISalaryCalculator calculator)
-/// {
-///     public Result Calculate() =&gt; calculator.UseGrossToNet.ForYear(2026).Calculate(30_000m);
-/// }
-///
-/// // Standalone: Create ISalaryCalculator
 /// var calculator = SalaryCalculatorBuilder.Create();
-/// var result = calculator.UseGrossToNet.ForYear(2026).Calculate(30_000m);
+/// var result = calculator.UseGrossToNet.ForYear(2026).Calculate(60_000m);
 /// </code>
-/// </remarks>
+/// </example>
 public static class SalaryCalculatorExtensions
 {
     /// <summary>
@@ -33,18 +20,18 @@ public static class SalaryCalculatorExtensions
     extension(ISalaryCalculator calculator)
     {
         /// <summary>
-        /// Start building a Gross-to-Net calculation.
+        /// Starts a calculation from the gross salary to the net salary and the employer cost.
         /// </summary>
-        public IGrossToNetBuilder UseGrossToNet => new GrossToNetBuilder(calculator);
+        public GrossToNetBuilder UseGrossToNet => new(calculator);
 
         /// <summary>
-        /// Start building a Net-to-Gross calculation (binary search).
+        /// Starts a search for the gross salary that gives a desired net salary.
         /// </summary>
-        public INetToGrossBuilder UseNetToGross => new NetToGrossBuilder(calculator);
+        public NetToGrossBuilder UseNetToGross => new(calculator);
 
         /// <summary>
-        /// Start building a Total-Cost-to-Gross calculation (binary search).
+        /// Starts a search for the gross salary that costs the employer a given total amount.
         /// </summary>
-        public ITotalToGrossBuilder UseTotalToGross => new TotalToGrossBuilder(calculator);
+        public TotalToGrossBuilder UseTotalToGross => new(calculator);
     }
 }
