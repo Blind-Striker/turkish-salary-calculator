@@ -88,12 +88,20 @@ public sealed class YearParameterProviderTests
     }
 
     [Test]
-    public async Task FromFile_Should_RefuseARateThatIsMissing()
+    [Arguments("\"rate\": 0.2, ", "", "rate")]
+    [Arguments("\"rate\": 0.2, ", "\"rate\": null, ", "rate")]
+    [Arguments("\"yearParameters\": [", "\"yearParameters\": [ null, ", "yearParameters")]
+    [Arguments("\"taxSlices\": [", "\"taxSlices\": [ null, ", "taxSlices of 2026")]
+    [Arguments("\"ceil\": 190000", "\"ceil\": null", "twice")]
+    [Arguments("{ \"startMonth\": 1, \"amount\": 30000.0, \"SGKCeil\": 270000.0 }", "", "minGrossWages of 2026")]
+    [Arguments("\"minGrossWages\": [", "\"minGrossWages\": [ { \"startMonth\": 0, \"amount\": 1, \"SGKCeil\": 1 }, ", "latest")]
+    public async Task FromFile_Should_RefuseAFileWithAGap_When_APayrollWouldBeWrong(string text, string replacement, string expected)
     {
-        using var file = await TemporaryFile.CreateAsync(ValidJson.Replace("\"rate\": 0.2, ", string.Empty, StringComparison.Ordinal));
+        using var file = await TemporaryFile.CreateAsync(ValidJson.Replace(text, replacement, StringComparison.Ordinal));
 
         var error = await Assert.That(YearParameterProvider.FromFile(file.Path).LoadErrors).HasSingleItem();
 
-        await Assert.That(error.Message).Contains("rate");
+        await Assert.That(error.Message).Contains(expected);
+        await Assert.That(error.Message).Contains(file.Path);
     }
 }

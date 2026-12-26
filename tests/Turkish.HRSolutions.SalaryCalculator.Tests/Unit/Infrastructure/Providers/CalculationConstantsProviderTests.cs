@@ -60,6 +60,31 @@ public sealed class CalculationConstantsProviderTests
     }
 
     [Test]
+    [Arguments("[ null ]", "without a value")]
+    [Arguments("""[ { "id": 1, "degree": 1, "text": "a" }, { "id": 2, "degree": 1, "text": "b" } ]""", "twice")]
+    public async Task FromFile_Should_RefuseAList_When_AnEntryIsEmptyOrRepeated(string disabilities, string expected)
+    {
+        using var file = await TemporaryFile.CreateAsync(
+            ValidJson.Replace("\"DISABILITY_OPTIONS\": []", "\"DISABILITY_OPTIONS\": " + disabilities, StringComparison.Ordinal));
+
+        var error = await Assert.That(CalculationConstantsProvider.FromFile(file.Path).LoadErrors).HasSingleItem();
+
+        await Assert.That(error.Message).Contains("DISABILITY_OPTIONS");
+        await Assert.That(error.Message).Contains(expected);
+    }
+
+    [Test]
+    public async Task Create_Should_Throw_When_AnEmployeeTypeIsMissing()
+    {
+        using var file = await TemporaryFile.CreateAsync(ValidJson);
+
+        var exception = await Assert.That(() => SalaryCalculatorBuilder.Create(config => config.WithCustomConstantsProvider(CalculationConstantsProvider.FromFile(file.Path))))
+            .ThrowsExactly<SalaryCalculatorConfigurationException>();
+
+        await Assert.That(exception!.Message).Contains(nameof(ErrorCode.MissingEmployeeTypeDefinition));
+    }
+
+    [Test]
     public async Task Constants_Should_Throw_The_LoadError_When_TheFileIsMissing()
     {
         var provider = CalculationConstantsProvider.FromFile("missing-constants.json");

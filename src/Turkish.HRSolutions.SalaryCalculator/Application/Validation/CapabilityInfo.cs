@@ -1,9 +1,9 @@
 namespace Turkish.HRSolutions.SalaryCalculator.Application.Validation;
 
 /// <summary>
-/// Which settings have an effect for a year, an employee type and a pensioner status. A form can hide the others.
+/// Which settings a form should offer for a year, an employee type and a pensioner status.
 /// </summary>
-/// <param name="DisabledCapabilities">The settings that have no effect. A calculation ignores them and adds a warning.</param>
+/// <param name="DisabledCapabilities">The settings that a form need not offer.</param>
 public sealed record CapabilityInfo(Capability DisabledCapabilities)
 {
     /// <summary>

@@ -4,6 +4,7 @@ using Turkish.HRSolutions.SalaryCalculator.Application.Requests;
 using Turkish.HRSolutions.SalaryCalculator.Application.Responses;
 using Turkish.HRSolutions.SalaryCalculator.Application.Services;
 using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Enums;
+using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Identifiers;
 
 namespace Turkish.HRSolutions.SalaryCalculator.Tests.Unit.Application.Responses;
 
@@ -22,47 +23,75 @@ public sealed class YearlySalarySnapshotTests
         _ => new MonthlyInput(month, 100_000m),
     });
 
+    /// <summary>The same months for an R&amp;D employee and for an incentive with AGI, so that every amount occurs somewhere.</summary>
+    private static readonly YearlySalarySnapshot[] Samples =
+    [
+        PartialYear,
+        Calculate(2024, EmployeeTypeId.RnD5746, agi: null),
+        Calculate(2020, EmployeeTypeId.Personnel27103, AgiSettings.Default),
+    ];
+
     [Test]
     [MethodDataSource(nameof(Totals))]
     [DisplayName("Total: $name")]
-    public async Task Total_Should_Be_The_Sum_Of_The_Months(string name, decimal total, decimal average, Func<MonthlyBreakdown, decimal> amount)
+    public async Task Total_Should_Be_The_Sum_Of_The_Months(
+        string name,
+        Func<YearlySalarySnapshot, decimal> total,
+        Func<YearlySalarySnapshot, decimal> average,
+        Func<MonthlyBreakdown, decimal> amount)
     {
-        var expected = PartialYear.MonthlyBreakdowns.Sum(amount);
+        ArgumentNullException.ThrowIfNull(total);
+        ArgumentNullException.ThrowIfNull(average);
 
-        await Assert.That(total).IsEqualTo(expected).Because(name);
-        await Assert.That(average).IsEqualTo(expected / 8).Because(name + " is averaged over the eight months with a salary");
+        foreach (var year in Samples)
+        {
+            var expected = year.MonthlyBreakdowns.Sum(amount);
+
+            await Assert.That(total(year)).IsEqualTo(expected).Because(name);
+            await Assert.That(average(year)).IsEqualTo(expected / 8).Because(name + " is averaged over the eight months with a salary");
+        }
+
+        await Assert.That(Samples.Any(year => total(year) != 0m)).IsTrue().Because(name + " must occur in a sample");
     }
 
-    public static IEnumerable<Func<(string Name, decimal Total, decimal Average, Func<MonthlyBreakdown, decimal> Amount)>> Totals()
+    public static IEnumerable<Func<(string Name, Func<YearlySalarySnapshot, decimal> Total, Func<YearlySalarySnapshot, decimal> Average, Func<MonthlyBreakdown, decimal> Amount)>> Totals()
     {
-        var year = PartialYear;
+        yield return () => ("worked days", y => y.TotalWorkDays, y => y.AvgWorkDays, m => m.WorkedDays);
+        yield return () => ("R&D days", y => y.TotalResearchAndDevelopmentWorkedDays, y => y.AvgResearchAndDevelopmentWorkedDays, m => m.ResearchAndDevelopmentWorkedDays);
+        yield return () => ("gross", y => y.CalculatedGrossSalary, y => y.AvgCalculatedGrossSalary, m => m.CalculatedGrossSalary);
+        yield return () => ("employee SGK", y => y.EmployeeSgkDeduction, y => y.AvgEmployeeSgkDeduction, m => m.EmployeeSgkDeduction);
+        yield return () => ("employee SGK exemption", y => y.EmployeeSgkExemption, y => y.AvgEmployeeSgkExemption, m => m.EmployeeSgkExemption);
+        yield return () => ("employee final SGK", y => y.EmployeeFinalSgkDeduction, y => y.AvgEmployeeFinalSgkDeduction, m => m.EmployeeFinalSgkDeduction);
+        yield return () => ("employee unemployment", y => y.EmployeeUnemploymentInsuranceDeduction, y => y.AvgEmployeeUnemploymentInsuranceDeduction, m => m.EmployeeUnemploymentInsuranceDeduction);
+        yield return () => ("employee unemployment exemption", y => y.EmployeeUnemploymentInsuranceExemption, y => y.AvgEmployeeUnemploymentInsuranceExemption, m => m.EmployeeUnemploymentInsuranceExemption);
+        yield return () => ("income tax", y => y.EmployeeIncomeTax, y => y.AvgEmployeeIncomeTax, m => m.EmployeeIncomeTax);
+        yield return () => ("minimum wage exemption", y => y.EmployeeMinWageTaxExemptionAmount, y => y.AvgEmployeeMinWageTaxExemptionAmount, m => m.EmployeeMinWageTaxExemptionAmount);
+        yield return () => ("stamp tax", y => y.StampTax, y => y.AvgStampTax, m => m.StampTax);
+        yield return () => ("employer stamp tax", y => y.EmployerStampTax, y => y.AvgEmployerStampTax, m => m.EmployerStampTax);
+        yield return () => ("employer stamp tax exemption", y => y.EmployerStampTaxExemption, y => y.AvgEmployerStampTaxExemption, m => m.EmployerStampTaxExemption);
+        yield return () => ("stamp tax exemption", y => y.TotalStampTaxExemption, y => y.AvgTotalStampTaxExemption, m => m.TotalStampTaxExemption);
+        yield return () => ("net", y => y.NetSalary, y => y.AvgNetSalary, m => m.NetSalary);
+        yield return () => ("AGI", y => y.AgiAmount, y => y.AvgAgiAmount, m => m.AgiAmount);
+        yield return () => ("final net", y => y.FinalNetSalary, y => y.AvgFinalNetSalary, m => m.FinalNetSalary);
+        yield return () => ("employer SGK", y => y.EmployerSgkDeduction, y => y.AvgEmployerSgkDeduction, m => m.EmployerSgkDeduction);
+        yield return () => ("employer SGK exemption", y => y.EmployerSgkExemption, y => y.AvgEmployerSgkExemption, m => m.EmployerSgkExemption);
+        yield return () => ("SGK cost", y => y.EmployerTotalSgkCost, y => y.AvgEmployerTotalSgkCost, m => m.EmployerTotalSgkCost);
+        yield return () => ("employer unemployment", y => y.EmployerUnemploymentInsuranceDeduction, y => y.AvgEmployerUnemploymentInsuranceDeduction, m => m.EmployerUnemploymentInsuranceDeduction);
+        yield return () => ("employer unemployment exemption", y => y.EmployerUnemploymentInsuranceExemption, y => y.AvgEmployerUnemploymentInsuranceExemption, m => m.EmployerUnemploymentInsuranceExemption);
+        yield return () => ("employer income tax", y => y.EmployerFinalIncomeTax, y => y.AvgEmployerFinalIncomeTax, m => m.EmployerFinalIncomeTax);
+        yield return () => ("employer income tax exemption", y => y.EmployerIncomeTaxExemptionAmount, y => y.AvgEmployerIncomeTaxExemptionAmount, m => m.EmployerIncomeTaxExemptionAmount);
+        yield return () => ("SGK exemption", y => y.TotalSgkExemption, y => y.AvgTotalSgkExemption, m => m.TotalSgkExemption);
+        yield return () => ("employer cost", y => y.EmployerTotalCost, y => y.AvgEmployerTotalCost, m => m.EmployerTotalCost);
+    }
 
-        yield return () => ("worked days", year.TotalWorkDays, year.AvgWorkDays, m => m.WorkedDays);
-        yield return () => ("R&D days", year.TotalResearchAndDevelopmentWorkedDays, year.AvgResearchAndDevelopmentWorkedDays, m => m.ResearchAndDevelopmentWorkedDays);
-        yield return () => ("gross", year.CalculatedGrossSalary, year.AvgCalculatedGrossSalary, m => m.CalculatedGrossSalary);
-        yield return () => ("employee SGK", year.EmployeeSgkDeduction, year.AvgEmployeeSgkDeduction, m => m.EmployeeSgkDeduction);
-        yield return () => ("employee SGK exemption", year.EmployeeSgkExemption, year.AvgEmployeeSgkExemption, m => m.EmployeeSgkExemption);
-        yield return () => ("employee final SGK", year.EmployeeFinalSgkDeduction, year.AvgEmployeeFinalSgkDeduction, m => m.EmployeeFinalSgkDeduction);
-        yield return () => ("employee unemployment", year.EmployeeUnemploymentInsuranceDeduction, year.AvgEmployeeUnemploymentInsuranceDeduction, m => m.EmployeeUnemploymentInsuranceDeduction);
-        yield return () => ("employee unemployment exemption", year.EmployeeUnemploymentInsuranceExemption, year.AvgEmployeeUnemploymentInsuranceExemption, m => m.EmployeeUnemploymentInsuranceExemption);
-        yield return () => ("income tax", year.EmployeeIncomeTax, year.AvgEmployeeIncomeTax, m => m.EmployeeIncomeTax);
-        yield return () => ("minimum wage exemption", year.EmployeeMinWageTaxExemptionAmount, year.AvgEmployeeMinWageTaxExemptionAmount, m => m.EmployeeMinWageTaxExemptionAmount);
-        yield return () => ("stamp tax", year.StampTax, year.AvgStampTax, m => m.StampTax);
-        yield return () => ("employer stamp tax", year.EmployerStampTax, year.AvgEmployerStampTax, m => m.EmployerStampTax);
-        yield return () => ("employer stamp tax exemption", year.EmployerStampTaxExemption, year.AvgEmployerStampTaxExemption, m => m.EmployerStampTaxExemption);
-        yield return () => ("stamp tax exemption", year.TotalStampTaxExemption, year.AvgTotalStampTaxExemption, m => m.TotalStampTaxExemption);
-        yield return () => ("net", year.NetSalary, year.AvgNetSalary, m => m.NetSalary);
-        yield return () => ("AGI", year.AgiAmount, year.AvgAgiAmount, m => m.AgiAmount);
-        yield return () => ("final net", year.FinalNetSalary, year.AvgFinalNetSalary, m => m.FinalNetSalary);
-        yield return () => ("employer SGK", year.EmployerSgkDeduction, year.AvgEmployerSgkDeduction, m => m.EmployerSgkDeduction);
-        yield return () => ("employer SGK exemption", year.EmployerSgkExemption, year.AvgEmployerSgkExemption, m => m.EmployerSgkExemption);
-        yield return () => ("SGK cost", year.EmployerTotalSgkCost, year.AvgEmployerTotalSgkCost, m => m.EmployerTotalSgkCost);
-        yield return () => ("employer unemployment", year.EmployerUnemploymentInsuranceDeduction, year.AvgEmployerUnemploymentInsuranceDeduction, m => m.EmployerUnemploymentInsuranceDeduction);
-        yield return () => ("employer unemployment exemption", year.EmployerUnemploymentInsuranceExemption, year.AvgEmployerUnemploymentInsuranceExemption, m => m.EmployerUnemploymentInsuranceExemption);
-        yield return () => ("employer income tax", year.EmployerFinalIncomeTax, year.AvgEmployerFinalIncomeTax, m => m.EmployerFinalIncomeTax);
-        yield return () => ("employer income tax exemption", year.EmployerIncomeTaxExemptionAmount, year.AvgEmployerIncomeTaxExemptionAmount, m => m.EmployerIncomeTaxExemptionAmount);
-        yield return () => ("SGK exemption", year.TotalSgkExemption, year.AvgTotalSgkExemption, m => m.TotalSgkExemption);
-        yield return () => ("employer cost", year.EmployerTotalCost, year.AvgEmployerTotalCost, m => m.EmployerTotalCost);
+    [Test]
+    public async Task Months_Should_Carry_The_Input_And_The_Sum_Since_January()
+    {
+        var june = Samples[1].MonthlyBreakdowns[5];
+
+        await Assert.That(june.WorkedDays).IsEqualTo(15);
+        await Assert.That(june.ResearchAndDevelopmentWorkedDays).IsEqualTo(10);
+        await Assert.That(june.CumulativeSalary).IsEqualTo(350_000m);
     }
 
     [Test]
@@ -126,6 +155,14 @@ public sealed class YearlySalarySnapshotTests
 
     private static string Rates(YearlySalarySnapshot year, int month)
         => string.Join(' ', year.MonthlyBreakdowns[month].AppliedTaxSlices.Select(slice => slice.Rate.ToString(CultureInfo.InvariantCulture)));
+
+    private static YearlySalarySnapshot Calculate(int year, EmployeeTypeId employeeType, AgiSettings? agi)
+    {
+        var months = PartialYear.MonthlyBreakdowns.Select(month => new MonthlyInput(
+            month.Month, month.WorkedDays == 0 ? 0m : 100_000m, month.WorkedDays, employeeType == EmployeeTypeId.RnD5746 ? month.WorkedDays * 2 / 3 : 0));
+
+        return Calculator.Calculate(new SalaryCalculationRequest(CalculationMode.GrossToNet, year, [.. months], employeeType, Agi: agi)).Value;
+    }
 
     private static YearlySalarySnapshot Calculate(Func<MonthsOfYear, MonthlyInput> input)
         => Calculator.UseGrossToNet.ForYear(2024).Calculate(MonthsOfYear.AllMonths.Select(input)).Value;

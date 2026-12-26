@@ -393,7 +393,7 @@ public sealed record YearlySalarySnapshot
     private int CountCalculatedMonths(int start, int end)
     {
         var count = 0;
-        for (var i = start; i < end; i++)
+        for (var i = start; i < Math.Min(end, MonthlyBreakdowns.Count); i++)
         {
             if (MonthlyBreakdowns[i].CalculatedGrossSalary > 0)
             {

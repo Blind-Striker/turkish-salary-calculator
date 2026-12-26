@@ -44,6 +44,8 @@ public sealed class RequestValidationTests
         yield return () => ("no months", Valid with { Months = [] }, ErrorCode.InvalidMonthCount);
         yield return () => ("six months", Valid with { Months = [.. Valid.Months.Take(6)] }, ErrorCode.InvalidMonthCount);
         yield return () => ("a negative salary", WithJanuary(-1_000m, 30, 0), ErrorCode.InvalidSalaryAmount);
+        yield return () => ("thirteen months", Valid with { Months = [.. Valid.Months, Valid.Months[0]] }, ErrorCode.InvalidMonthCount);
+        yield return () => ("negative worked days", WithJanuary(30_000m, -1, 0), ErrorCode.InvalidWorkedDays);
         yield return () => ("31 worked days", WithJanuary(30_000m, 31, 0), ErrorCode.InvalidWorkedDays);
         yield return () => ("negative R&D days", WithJanuary(30_000m, 30, -1), ErrorCode.InvalidRnDDays);
         yield return () => ("more R&D days than worked days", WithJanuary(30_000m, 15, 20), ErrorCode.RnDDaysExceedWorkedDays);

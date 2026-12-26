@@ -69,7 +69,7 @@ public abstract class SalaryCalculationBuilder<TBuilder>
         return This;
     }
 
-    /// <summary>Sets whether the part of the wage up to the minimum wage is exempt from income and stamp tax. It has an effect from 2022 on. Default: yes.</summary>
+    /// <summary>Sets whether the taxes on the minimum wage are exempt: for everybody from 2022 on, before that for the incentives 17103 and 27103. Default: yes.</summary>
     /// <param name="apply">Whether the exemption applies.</param>
     public TBuilder WithMinWageExemption(bool apply = true)
     {

@@ -31,10 +31,10 @@ namespace Turkish.HRSolutions.SalaryCalculator;
 /// var employeeTypes = metadata.GetEmployeeTypes();
 ///
 /// // Check capabilities for dynamic UI
-/// var caps = metadata.GetCapabilities(2024, EmployeeTypeId.Teknokent4691);
-/// if (caps.IsSuccess &amp;&amp; caps.Value.IsAvailable(Capability.AgiConfiguration))
+/// var caps = metadata.GetCapabilities(2026, EmployeeTypeId.Teknokent4691);
+/// if (caps.IsSuccess &amp;&amp; caps.Value.IsAvailable(Capability.RnDDaysInput))
 /// {
-///     // Show AGI configuration section
+///     // Show the field for R&amp;D days
 /// }
 /// </code>
 /// </example>
