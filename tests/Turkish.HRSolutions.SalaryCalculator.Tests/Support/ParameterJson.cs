@@ -1,6 +1,7 @@
 using System.Globalization;
+using System.Text;
 using System.Text.Json.Nodes;
-using Turkish.HRSolutions.SalaryCalculator.Infrastructure.Providers;
+using Turkish.HRSolutions.SalaryCalculator.Infrastructure;
 
 namespace Turkish.HRSolutions.SalaryCalculator.Tests.Support;
 
@@ -12,7 +13,7 @@ internal static class ParameterJson
     public const string YearsFile = "year-constants.json";
     public const string ConstantsFile = "calculation-constants.json";
 
-    public static string Read(string file) => new EmbeddedParameterSource(file).ReadText().Value;
+    public static string Read(string file) => Encoding.UTF8.GetString(new EmbeddedParameterSource(file).Read().Value);
 
     /// <summary>
     /// Replaces the value at a path such as <c>$.yearParameters[0].year</c> by other JSON.

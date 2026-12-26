@@ -11,13 +11,13 @@ namespace Turkish.HRSolutions.SalaryCalculator.Infrastructure.Providers;
 /// </summary>
 public sealed class YearParameterProvider : IYearParameterProvider
 {
-    private readonly Lazy<Result<YearParameters>> _file;
+    private readonly Lazy<Result<YearsFile>> _file;
     private readonly Lazy<FrozenDictionary<int, YearParameter>> _years;
     private readonly Lazy<IReadOnlyList<int>> _availableYears;
 
     private YearParameterProvider(IParameterSource source)
     {
-        _file = new Lazy<Result<YearParameters>>(() => new JsonLoader(source).Load(SalaryCalculatorJsonContext.Default.YearParameters));
+        _file = new Lazy<Result<YearsFile>>(() => new JsonLoader(source).Load(SalaryCalculatorJsonContext.Default.YearsFile));
         _years = new Lazy<FrozenDictionary<int, YearParameter>>(
             () => (Years.IsDefault ? [] : Years).ToDictionary(static year => year.Year).ToFrozenDictionary());
         _availableYears = new Lazy<IReadOnlyList<int>>(() => [.. _years.Value.Keys.Order()]);
@@ -35,7 +35,7 @@ public sealed class YearParameterProvider : IYearParameterProvider
     public IReadOnlyList<int> AvailableYears => _availableYears.Value;
 
     /// <summary>The years as they stand in the file, or an array that was never set when the file could not be read.</summary>
-    internal ImmutableArray<YearParameter> Years => _file.Value.GetValueOrDefault()?.Parameters ?? default;
+    internal ImmutableArray<YearParameter> Years => _file.Value.GetValueOrDefault()?.Years ?? default;
 
     /// <summary>
     /// Uses a parameter file of your own. The file is read at the first question, and only once.

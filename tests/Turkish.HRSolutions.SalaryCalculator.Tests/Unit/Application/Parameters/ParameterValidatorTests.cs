@@ -2,9 +2,7 @@ using System.Globalization;
 using Turkish.HRSolutions.SalaryCalculator.Application.Parameters;
 using Turkish.HRSolutions.SalaryCalculator.Common.Exceptions;
 using Turkish.HRSolutions.SalaryCalculator.Common.Results;
-using Turkish.HRSolutions.SalaryCalculator.Infrastructure.Providers;
 using Turkish.HRSolutions.SalaryCalculator.Tests.Support;
-using Turkish.HRSolutions.SalaryCalculator.Tests.Unit.Infrastructure.Providers;
 
 namespace Turkish.HRSolutions.SalaryCalculator.Tests.Unit.Application.Parameters;
 
@@ -72,11 +70,11 @@ public sealed class ParameterValidatorTests
     [Arguments(ParameterJson.ConstantsFile, "$.AGI_OPTIONS[0].type", "\"Unmaried\"")]
     [Arguments(ParameterJson.ConstantsFile, "$.AGI_OPTIONS[0].equality", "\"=\"")]
     [Arguments(ParameterJson.ConstantsFile, "$.AGI_OPTIONS[0].rate", "50")]
-    public async Task Create_Should_Refuse_The_Data_And_Name_The_Place(string file, string path, string value)
+    public async Task FromJson_Should_Refuse_The_Data_And_Name_The_Place(string file, string path, string value)
     {
         ArgumentNullException.ThrowIfNull(path);
 
-        var exception = await RefuseFileAsync(file, ParameterJson.Change(file, path, value));
+        var exception = await RefuseAsync(file, ParameterJson.Change(file, path, value));
 
         await Assert.That(exception.Errors.Select(static error => error.Code).Distinct()).IsEquivalentTo([ErrorCode.InvalidParameter]);
         await Assert.That(exception.Message).Contains(path.Split('.')[^1].Split('[')[0]);
@@ -88,17 +86,17 @@ public sealed class ParameterValidatorTests
     [Arguments("$.CALCULATION_CONSTANTS.employer[4].startYear", "2027", "CALCULATION_CONSTANTS.employer[4]: must start before the entry above it")]
     [Arguments("$.AGI_OPTIONS[6].equality", "\"Eq\"", "AGI_OPTIONS: must have an entry of the type Working for 10 children")]
     [Arguments("$.AGI_OPTIONS[0].children", "1", "AGI_OPTIONS: must have an entry of the type Unmarried for 0 children")]
-    public async Task Create_Should_Refuse_A_Gap_That_No_Rate_Fills(string path, string value, string expected)
+    public async Task FromJson_Should_Refuse_A_Gap_That_No_Rate_Fills(string path, string value, string expected)
     {
-        var exception = await RefuseFileAsync(ParameterJson.ConstantsFile, ParameterJson.Change(ParameterJson.ConstantsFile, path, value));
+        var exception = await RefuseAsync(ParameterJson.ConstantsFile, ParameterJson.Change(ParameterJson.ConstantsFile, path, value));
 
         await Assert.That(exception.Message).Contains(expected);
     }
 
     [Test]
-    public async Task Create_Should_Name_Every_Fault_At_Once()
+    public async Task FromJson_Should_Name_Every_Fault_At_Once()
     {
-        var exception = await RefuseAsync(
+        var exception = await RefuseBothAsync(
             ParameterJson.Change(ParameterJson.YearsFile, "$.yearParameters[0].minGrossWages[0].amount", "-1"),
             ParameterJson.Change(ParameterJson.ConstantsFile, "$.CALCULATION_CONSTANTS.employee.SGKDeductionRate", "14"));
 
@@ -112,11 +110,11 @@ public sealed class ParameterValidatorTests
     [Test]
     [Arguments("\"formatVersion\": 2,", ErrorCode.UnsupportedParameterFormat)]
     [Arguments("", ErrorCode.JsonDeserializationFailed)]
-    public async Task Create_Should_Refuse_Another_Format(string version, ErrorCode expected)
+    public async Task FromJson_Should_Refuse_Another_Format(string version, ErrorCode expected)
     {
         foreach (var file in new[] { ParameterJson.YearsFile, ParameterJson.ConstantsFile })
         {
-            var exception = await RefuseFileAsync(file, ParameterJson.Read(file).Replace(FormatVersion + ",", version, StringComparison.Ordinal));
+            var exception = await RefuseAsync(file, ParameterJson.Read(file).Replace(FormatVersion + ",", version, StringComparison.Ordinal));
 
             var error = await Assert.That(exception.Errors).HasSingleItem();
             await Assert.That(error.Code).IsEqualTo(expected);
@@ -126,13 +124,13 @@ public sealed class ParameterValidatorTests
 
     /// <summary>The names of another version mean something else, so its version is the fault and not its names.</summary>
     [Test]
-    public async Task Create_Should_Name_Both_Versions_When_Another_Format_Has_Other_Names()
+    public async Task FromJson_Should_Name_Both_Versions_When_Another_Format_Has_Other_Names()
     {
         var years = ParameterJson.Read(ParameterJson.YearsFile)
             .Replace(FormatVersion + ",", string.Empty, StringComparison.Ordinal)
             .Replace("\"yearParameters\":", "\"years\": [], \"formatVersion\": 2, \"yearParameters\":", StringComparison.Ordinal);
 
-        var error = await Assert.That((await RefuseFileAsync(ParameterJson.YearsFile, years)).Errors).HasSingleItem();
+        var error = await Assert.That((await RefuseAsync(ParameterJson.YearsFile, years)).Errors).HasSingleItem();
 
         await Assert.That(error.Code).IsEqualTo(ErrorCode.UnsupportedParameterFormat);
         await Assert.That(error.Message).Contains("format version 2, but this library reads the format version 1");
@@ -143,11 +141,11 @@ public sealed class ParameterValidatorTests
     [Arguments("\"SGKDeductionRate\": 0.14", "\"SGKDeductionRate\": 0.14, \"SGKDeductionRate\": 0.15", "SGKDeductionRate")]
     [Arguments("\"SGKDeductionRate\": 0.14,", "", "SGKDeductionRate")]
     [Arguments("\"SGKDeductionRate\": 0.14", "\"SGKDeductionRate\": null", "SGKDeductionRate")]
-    public async Task Create_Should_Refuse_A_Name_That_Is_Unknown_Or_Missing_Or_Stands_Twice(string text, string replacement, string expected)
+    public async Task FromJson_Should_Refuse_A_Name_That_Is_Unknown_Or_Missing_Or_Stands_Twice(string text, string replacement, string expected)
     {
         var constants = ParameterJson.Read(ParameterJson.ConstantsFile).Replace(text, replacement, StringComparison.Ordinal);
 
-        var error = await Assert.That((await RefuseFileAsync(ParameterJson.ConstantsFile, constants)).Errors).HasSingleItem();
+        var error = await Assert.That((await RefuseAsync(ParameterJson.ConstantsFile, constants)).Errors).HasSingleItem();
 
         await Assert.That(error.Code).IsEqualTo(ErrorCode.JsonDeserializationFailed);
         await Assert.That(error.Message).Contains(expected);
@@ -156,7 +154,11 @@ public sealed class ParameterValidatorTests
     [Test]
     public async Task Check_Should_Accept_The_Embedded_Data()
     {
-        await Assert.That(ParameterValidator.Check(YearParameterProvider.Embedded.Years, CalculationConstantsProvider.Embedded.File)).IsEmpty();
+        var faults = new ParameterFaults();
+
+        ParameterValidator.Check([.. SalaryParameters.Embedded.Years], SalaryParameters.Embedded.Constants, faults);
+
+        await Assert.That(faults.Errors).IsEmpty();
     }
 
     [Test]
@@ -178,16 +180,10 @@ public sealed class ParameterValidatorTests
         }
     }
 
-    private static Task<SalaryCalculatorConfigurationException> RefuseFileAsync(string file, string text) => file == ParameterJson.YearsFile
-        ? RefuseAsync(text, ParameterJson.Read(ParameterJson.ConstantsFile))
-        : RefuseAsync(ParameterJson.Read(ParameterJson.YearsFile), text);
+    private static Task<SalaryCalculatorConfigurationException> RefuseAsync(string file, string text) => file == ParameterJson.YearsFile
+        ? RefuseBothAsync(text, ParameterJson.Read(ParameterJson.ConstantsFile))
+        : RefuseBothAsync(ParameterJson.Read(ParameterJson.YearsFile), text);
 
-    private static async Task<SalaryCalculatorConfigurationException> RefuseAsync(string years, string constants)
-    {
-        using var yearsFile = await TemporaryFile.CreateAsync(years);
-        using var constantsFile = await TemporaryFile.CreateAsync(constants);
-
-        return (await Assert.That(() => SalaryCalculatorBuilder.Create(config => config.UseFileSystem(yearsFile.Path, constantsFile.Path)))
-            .ThrowsExactly<SalaryCalculatorConfigurationException>())!;
-    }
+    private static async Task<SalaryCalculatorConfigurationException> RefuseBothAsync(string years, string constants)
+        => (await Assert.That(() => SalaryParameters.FromJson(years, constants)).ThrowsExactly<SalaryCalculatorConfigurationException>())!;
 }

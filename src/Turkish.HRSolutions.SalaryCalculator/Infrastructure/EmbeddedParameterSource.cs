@@ -1,6 +1,6 @@
 using Turkish.HRSolutions.SalaryCalculator.Common.Results;
 
-namespace Turkish.HRSolutions.SalaryCalculator.Infrastructure.Providers;
+namespace Turkish.HRSolutions.SalaryCalculator.Infrastructure;
 
 /// <summary>
 /// Reads a parameter file that ships inside the library.
@@ -11,7 +11,7 @@ internal sealed class EmbeddedParameterSource(string fileName) : IParameterSourc
     public string Name { get; } = "Turkish.HRSolutions.SalaryCalculator.Assets." + fileName;
 
     /// <inheritdoc />
-    public Result<string> ReadText()
+    public Result<byte[]> Read()
     {
         var assembly = typeof(EmbeddedParameterSource).Assembly;
         using var stream = assembly.GetManifestResourceStream(Name);
@@ -20,7 +20,9 @@ internal sealed class EmbeddedParameterSource(string fileName) : IParameterSourc
             return Error.Infrastructure(ErrorCode.EmbeddedResourceNotFound, $"Embedded resource '{Name}' not found in assembly '{assembly.FullName}'.");
         }
 
-        using var reader = new StreamReader(stream);
-        return Result<string>.Success(reader.ReadToEnd());
+        var bytes = new byte[stream.Length];
+        stream.ReadExactly(bytes);
+
+        return Result<byte[]>.Success(bytes);
     }
 }

@@ -3,6 +3,7 @@ using System.Text.Json.Nodes;
 using Turkish.HRSolutions.SalaryCalculator.Common.Exceptions;
 using Turkish.HRSolutions.SalaryCalculator.Infrastructure.Configuration;
 using Turkish.HRSolutions.SalaryCalculator.Infrastructure.Providers;
+using Turkish.HRSolutions.SalaryCalculator.Tests.Support;
 using Turkish.HRSolutions.SalaryCalculator.Tests.Unit.Infrastructure.Providers;
 
 namespace Turkish.HRSolutions.SalaryCalculator.Tests.Reference;
@@ -44,7 +45,7 @@ public sealed class EveryParameterHasAWitnessTests
 
     private static async Task<List<string>> FindUnnoticedAsync(string file, Action<string, IStandaloneCalculatorConfigurator> use)
     {
-        var text = new EmbeddedParameterSource(file).ReadText().Value;
+        var text = ParameterJson.Read(file);
         var root = JsonNode.Parse(text)!;
         var unnoticed = new List<string>();
 

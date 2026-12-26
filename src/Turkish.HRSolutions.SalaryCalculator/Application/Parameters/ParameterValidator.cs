@@ -1,5 +1,4 @@
 using System.Collections.Immutable;
-using Turkish.HRSolutions.SalaryCalculator.Common.Results;
 using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Parameters;
 
 namespace Turkish.HRSolutions.SalaryCalculator.Application.Parameters;
@@ -13,26 +12,30 @@ internal static class ParameterValidator
     internal const int FormatVersion = 1;
 
     /// <summary>
-    /// Returns every fault, or an empty list. Years that were never set and constants that are null could not be read; whoever
-    /// read them has the reason.
+    /// Adds every fault of the data. Years that were never set and constants that are null could not be read; their reader has
+    /// added the reason.
     /// </summary>
-    public static IReadOnlyList<Error> Check(ImmutableArray<YearParameter> years, ConstantParameters? constants)
+    public static void Check(ImmutableArray<YearParameter> years, PayrollConstants? constants, ParameterFaults faults)
     {
-        var faults = new ParameterFaults();
-
-        if (!years.IsDefault)
-        {
-            YearParameterValidator.Check(years.AsSpan(), faults);
-        }
+        CheckYears(years, constants, faults);
 
         if (constants is not null)
         {
             PayrollConstantsValidator.Check(constants, faults);
         }
+    }
+
+    /// <summary>
+    /// Adds every fault of the years, also those that show only beside the constants, which were checked before.
+    /// </summary>
+    public static void CheckYears(ImmutableArray<YearParameter> years, PayrollConstants? constants, ParameterFaults faults)
+    {
+        if (!years.IsDefault)
+        {
+            YearParameterValidator.Check(years.AsSpan(), faults);
+        }
 
         CheckReach(years.AsSpan(), (constants?.CalculationConstants?.Employer ?? default).AsSpan(), faults);
-
-        return faults.Errors;
     }
 
     /// <summary>The employer rates have to start before the wages do.</summary>

@@ -1,4 +1,5 @@
 using Turkish.HRSolutions.SalaryCalculator.Common.Results;
+using Turkish.HRSolutions.SalaryCalculator.Domain.Services;
 using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Identifiers;
 using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Parameters;
 
@@ -99,33 +100,5 @@ public interface ICalculationConstantsProvider
     /// <param name="spouseStatus">The spouse/marital status.</param>
     /// <param name="numberOfChildren">The number of children.</param>
     /// <returns>The AGI rate (typically 0.0 to 0.5 range).</returns>
-    public decimal GetAgiRate(SpouseStatus spouseStatus, int numberOfChildren)
-    {
-        AgiConstant? nearest = null;
-
-        // Without a spouse, supported children count as they do beside a working spouse, who adds nothing either.
-        var type = spouseStatus == SpouseStatus.Unmarried && numberOfChildren > 0 ? SpouseStatus.WorkingKey : spouseStatus.EffectiveAgiTypeKey;
-        var options = AllAgiOptions;
-
-        for (var i = 0; i < options.Count; i++)
-        {
-            var option = options[i];
-            if (!option.Type.Equals(type, StringComparison.OrdinalIgnoreCase))
-            {
-                continue;
-            }
-
-            if (option.Covers(numberOfChildren))
-            {
-                return option.Rate;
-            }
-
-            if (nearest is null || Math.Abs(option.Children - numberOfChildren) < Math.Abs(nearest.Children - numberOfChildren))
-            {
-                nearest = option;
-            }
-        }
-
-        return nearest?.Rate ?? 0m;
-    }
+    public decimal GetAgiRate(SpouseStatus spouseStatus, int numberOfChildren) => AgiRatePolicy.Find(AllAgiOptions, spouseStatus, numberOfChildren);
 }

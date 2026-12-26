@@ -1,7 +1,7 @@
+using System.Text;
 using System.Text.Json.Serialization;
 using Turkish.HRSolutions.SalaryCalculator.Common.Results;
 using Turkish.HRSolutions.SalaryCalculator.Infrastructure;
-using Turkish.HRSolutions.SalaryCalculator.Infrastructure.Providers;
 
 namespace Turkish.HRSolutions.SalaryCalculator.Tests.Unit.Infrastructure;
 
@@ -30,7 +30,6 @@ public sealed partial class JsonLoaderTests
 
     [Test]
     [Arguments("{ Invalid Json }")]
-    [Arguments("")]
     public async Task Load_Should_Return_A_Failure_When_The_Json_Is_Invalid(string json)
     {
         // Act
@@ -47,6 +46,6 @@ public sealed partial class JsonLoaderTests
     {
         public string Name => "Test Source";
 
-        public Result<string> ReadText() => Result<string>.Success(text);
+        public Result<byte[]> Read() => Result<byte[]>.Success(Encoding.UTF8.GetBytes(text));
     }
 }

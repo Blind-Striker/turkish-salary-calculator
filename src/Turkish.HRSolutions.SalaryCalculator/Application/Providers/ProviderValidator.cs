@@ -1,7 +1,6 @@
 using System.Collections.Immutable;
 using Turkish.HRSolutions.SalaryCalculator.Application.Parameters;
 using Turkish.HRSolutions.SalaryCalculator.Common.Exceptions;
-using Turkish.HRSolutions.SalaryCalculator.Common.Results;
 using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Identifiers;
 using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Parameters;
 using Turkish.HRSolutions.SalaryCalculator.Infrastructure.Providers;
@@ -22,25 +21,24 @@ internal sealed class ProviderValidator(IYearParameterProvider yearProvider, ICa
             return;
         }
 
-        IReadOnlyList<Error> errors = [.. yearProvider.LoadErrors, .. constantsProvider.LoadErrors, .. ParameterValidator.Check(ReadYears(), ReadConstants())];
+        var faults = new ParameterFaults();
 
-        if (errors.Count > 0)
+        foreach (var error in yearProvider.LoadErrors.Concat(constantsProvider.LoadErrors))
         {
-            throw new SalaryCalculatorConfigurationException(
-                "Salary calculator parameters are invalid: " + string.Join("; ", errors.Select(error => $"{error.Code}: {error.Message}")),
-                errors,
-                errors.FirstOrDefault(error => error.Exception is not null)?.Exception);
+            faults.Add(error);
         }
+
+        ParameterValidator.Check(ReadYears(), ReadConstants(), faults);
+        faults.ThrowIfAny();
     }
 
     private ImmutableArray<YearParameter> ReadYears() => yearProvider is YearParameterProvider file
         ? file.Years
         : [.. yearProvider.AvailableYears.Select(yearProvider.GetParameter).OfType<YearParameter>()];
 
-    private ConstantParameters? ReadConstants() => constantsProvider is CalculationConstantsProvider file
+    private PayrollConstants? ReadConstants() => constantsProvider is CalculationConstantsProvider file
         ? file.File
-        : new ConstantParameters(
-            ParameterValidator.FormatVersion,
+        : new PayrollConstants(
             constantsProvider.Constants,
             [.. constantsProvider.AllEducationTypes],
             [.. DisabilityDegreeId.KnownDegrees.Select(constantsProvider.GetDisability).OfType<DisabilityConstant>()],

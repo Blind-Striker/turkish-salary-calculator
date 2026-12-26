@@ -23,13 +23,13 @@ internal static class PayrollConstantsValidator
     private static readonly int[] EmployeeTypeIds = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
     private static readonly int[] EducationTypeIds = [1, 2, 3, 4];
 
-    public static void Check(ConstantParameters constants, ParameterFaults faults)
+    public static void Check(PayrollConstants constants, ParameterFaults faults)
     {
         CheckRates(constants.CalculationConstants, faults);
-        CheckEmployeeTypes(ToArray(constants.EmployeeTypeConstants), faults);
-        CheckEducationTypes(ToArray(constants.EmployeeEducationConstants), faults);
-        CheckDisabilityOptions(ToArray(constants.DisabilityConstants), faults);
-        CheckAgiOptions(ToArray(constants.AgiConstants), faults);
+        CheckEmployeeTypes(ToArray(constants.EmployeeTypes), faults);
+        CheckEducationTypes(ToArray(constants.EducationTypes), faults);
+        CheckDisabilityOptions(ToArray(constants.DisabilityOptions), faults);
+        CheckAgiOptions(ToArray(constants.AgiOptions), faults);
     }
 
     private static void CheckRates(CalculationConstant? rates, ParameterFaults faults)

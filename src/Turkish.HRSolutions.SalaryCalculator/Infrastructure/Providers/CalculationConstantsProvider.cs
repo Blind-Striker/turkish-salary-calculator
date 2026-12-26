@@ -12,7 +12,7 @@ namespace Turkish.HRSolutions.SalaryCalculator.Infrastructure.Providers;
 /// </summary>
 public sealed class CalculationConstantsProvider : ICalculationConstantsProvider
 {
-    private readonly Lazy<Result<ConstantParameters>> _file;
+    private readonly Lazy<Result<PayrollConstants>> _file;
     private readonly Lazy<FrozenDictionary<int, EmployeeTypeConstant>> _employeeTypes;
     private readonly Lazy<FrozenDictionary<int, DisabilityConstant>> _disabilities;
     private readonly Lazy<FrozenDictionary<int, EmployeeEducationTypeConstant>> _educationTypes;
@@ -20,9 +20,14 @@ public sealed class CalculationConstantsProvider : ICalculationConstantsProvider
 
     private CalculationConstantsProvider(IParameterSource source)
     {
-        _file = new Lazy<Result<ConstantParameters>>(() => new JsonLoader(source).Load(SalaryCalculatorJsonContext.Default.ConstantParameters));
+        _file = new Lazy<Result<PayrollConstants>>(() =>
+        {
+            var file = new JsonLoader(source).Load(SalaryCalculatorJsonContext.Default.ConstantsFile);
+
+            return file.IsSuccess ? Result<PayrollConstants>.Success(file.Value.ToConstants()) : Result<PayrollConstants>.Failure(file.Errors);
+        });
         _employeeTypes = Index(() => AllEmployeeTypes, static type => type.Id);
-        _disabilities = Index(() => File?.DisabilityConstants ?? [], static disability => disability.Degree);
+        _disabilities = Index(() => File?.DisabilityOptions ?? [], static disability => disability.Degree);
         _educationTypes = Index(() => AllEducationTypes, static type => type.Id);
         _agiOptions = Index(() => AllAgiOptions, static option => option.Id);
     }
@@ -41,16 +46,16 @@ public sealed class CalculationConstantsProvider : ICalculationConstantsProvider
         "Failed to load calculation constants: " + string.Join("; ", LoadErrors.Select(error => error.Message)));
 
     /// <inheritdoc />
-    public IReadOnlyList<EmployeeTypeConstant> AllEmployeeTypes => File?.EmployeeTypeConstants ?? [];
+    public IReadOnlyList<EmployeeTypeConstant> AllEmployeeTypes => File?.EmployeeTypes ?? [];
 
     /// <inheritdoc />
-    public IReadOnlyList<EmployeeEducationTypeConstant> AllEducationTypes => File?.EmployeeEducationConstants ?? [];
+    public IReadOnlyList<EmployeeEducationTypeConstant> AllEducationTypes => File?.EducationTypes ?? [];
 
     /// <inheritdoc />
-    public IReadOnlyList<AgiConstant> AllAgiOptions => File?.AgiConstants ?? [];
+    public IReadOnlyList<AgiConstant> AllAgiOptions => File?.AgiOptions ?? [];
 
     /// <summary>The content of the file, or null when it could not be read.</summary>
-    internal ConstantParameters? File => _file.Value.GetValueOrDefault();
+    internal PayrollConstants? File => _file.Value.GetValueOrDefault();
 
     /// <summary>
     /// Uses a constants file of your own. The file is read at the first question, and only once.
