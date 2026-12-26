@@ -1,0 +1,8 @@
+# Rates, brackets and wages are embedded data with a file override
+
+Date: 2026-12-26
+
+Everything that the law changes with time is JSON inside the assembly, each value with the date from which it applies.
+Most users need no setup. A user who needs next year's numbers before the next release points the library at their own
+files. Reading files by default would complicate every installation, and code with one constant per rule had already gone
+wrong: the employer premium changed three times in sixteen months while the code kept one number.

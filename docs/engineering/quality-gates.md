@@ -1,0 +1,48 @@
+# Quality gates
+
+Date: 2026-12-26
+
+## The check
+
+A change is complete when `CI result` is green. Before you open a pull request, run the same check from the repository
+root:
+
+```bash
+dotnet tool run slopwatch analyze --exclude "external/**" --fail-on warning
+dotnet format whitespace --verify-no-changes
+dotnet format style --verify-no-changes --severity warn
+dotnet build --configuration Release
+dotnet test --configuration Release --no-build
+dotnet run --file tools/salary-tool.cs -- verify-clones
+```
+
+A fresh clone is prepared once with `dotnet tool restore` and
+`cd tools/jscpd && bun install --frozen-lockfile --ignore-scripts`.
+
+"It builds" and "it works" are two claims. Say which one you checked, and report a check that failed or was not run.
+
+## Analyzers
+
+Every warning is an error, in every project. The rules are those of opencode-sdk-dotnet.
+
+1. Correct the code.
+2. When a rule and a contract really conflict, add one entry to the arbitration section of `.editorconfig`. It names the
+   file, the reason and the contract that wins. The rule stays on everywhere else.
+3. No `#pragma`, no `SuppressMessage`, no `NoWarn`. Slopwatch reports them.
+
+Language and analysis versions are pinned to numbers. `latest` means something else on every machine.
+
+## Copied code
+
+`verify-clones` compares with the baselines in `tools/jscpd/`. Remove the copy; accept it with `--update-baseline` only
+when two pieces look alike and change for different reasons. When copies leave, update the baseline, so that they cannot
+come back.
+
+## Native AOT
+
+A trim or AOT warning is an error and is never suppressed. Annotate the type or remove the reflection.
+
+## New gates
+
+A new gate needs a fault that happened, and no simpler way to catch it: a type, a setting, a sentence. Write its cost in
+the pull request.
