@@ -70,12 +70,15 @@ internal static partial class ProjectSuppressionReader
 
     /// <summary>
     /// The build-property assignments on a workflow or script's command lines (<c>-p:</c>,
-    /// <c>/p:</c> and <c>--property:</c>) that set a warning list or switch the analyzer wall.
+    /// <c>/p:</c> and <c>--property:</c>) that set a warning list or switch the analyzer wall. One option can hold several
+    /// assignments, separated by a semicolon or a comma, and quotes can stand around the value, the assignments or the option.
     /// </summary>
     public static IReadOnlyList<Suppression> CommandLine(string origin, string text) =>
     [
-        .. CommandLineProperty().Matches(text)
-            .SelectMany(match => Property(origin, match.Groups["name"].Value, match.Groups["value"].Value.Trim('"', '\''), "command line")),
+        .. CommandLineProperties().Matches(text)
+            .SelectMany(static match => NextAssignment().Split(match.Groups["assignments"].Value.Trim('"', '\'')))
+            .Select(static assignment => assignment.Split('=', 2))
+            .SelectMany(assignment => Property(origin, assignment[0], assignment[1].Trim('"', '\''), "command line")),
     ];
 
     /// <summary>The suppressions one property assignment makes, under the scope it is set in.</summary>
@@ -126,6 +129,9 @@ internal static partial class ProjectSuppressionReader
 
     private static bool Is(string actual, string expected) => string.Equals(actual, expected, StringComparison.OrdinalIgnoreCase);
 
-    [GeneratedRegex(@"(?:^|\s)(?:-p:|/p:|--property:|-property:)(?<name>[A-Za-z]+)=(?<value>""[^""]*""|'[^']*'|\S+)", RegexOptions.Multiline, Timeout.Infinite)]
-    private static partial Regex CommandLineProperty();
+    [GeneratedRegex(@"(?:^|[\s""'])(?:-p:|/p:|--property:|-property:)(?<assignments>[""']?[A-Za-z]+=(?:""[^""]*""|'[^']*'|[^\s""'])*)", RegexOptions.Multiline, Timeout.Infinite)]
+    private static partial Regex CommandLineProperties();
+
+    [GeneratedRegex("[;,](?=[A-Za-z]+=)", RegexOptions.None, Timeout.Infinite)]
+    private static partial Regex NextAssignment();
 }

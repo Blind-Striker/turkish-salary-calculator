@@ -51,7 +51,7 @@ public sealed class ToolInterruptsTests
         var operation = interrupts.RunAsync(async token =>
         {
             observed = token;
-            using var registration = token.Register(() => completion.TrySetResult(37));
+            await using var registration = token.Register(() => completion.TrySetResult(37));
             // Cancellation completes the run with its own result; this wait only guards a hang.
             return await completion.Task.WaitAsync(TimeSpan.FromSeconds(10), CancellationToken.None);
         });

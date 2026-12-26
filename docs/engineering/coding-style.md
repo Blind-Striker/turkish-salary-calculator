@@ -77,6 +77,8 @@ for a pile of static steps.
           services.AddLogging(logging => logging.SetMinimumLevel(LogLevel.Trace));
           services.AddSingleton<ILoggerProvider, SpectreConsoleLoggerProvider>();
           services.AddSingleton<ILoggerProvider, FileLoggerProvider>();
+          services.AddSingleton<IProcessRunner, CliWrapProcessRunner>();
+          services.AddSingleton(TimeProvider.System);
           services.AddSingleton<CloneDetector>();
           services.AddSingleton<ICommandInterceptor, GlobalOptionsInterceptor>();
           return services;

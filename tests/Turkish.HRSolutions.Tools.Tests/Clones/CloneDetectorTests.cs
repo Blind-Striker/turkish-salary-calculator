@@ -39,7 +39,7 @@ public sealed class CloneDetectorTests
                 var token = scenario.Runner.CancellationTokens[^1];
                 entered.SetResult(token);
                 var tcs = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-                using var registration = token.Register(() => tcs.TrySetResult());
+                await using var registration = token.Register(() => tcs.TrySetResult());
                 await tcs.Task;
                 await release.WaitAsync();
                 token.ThrowIfCancellationRequested();

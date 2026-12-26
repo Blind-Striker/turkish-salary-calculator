@@ -278,7 +278,7 @@ does not run them, and CI runs the comparison by name with a minimum number of t
 ### Commands
 
 ```bash
-# Everything that needs no other tool, on both frameworks
+# Everything but the live comparison, on both frameworks. The tests of the tools need Bun and the installed clone detector
 dotnet test
 
 # One class, or one test

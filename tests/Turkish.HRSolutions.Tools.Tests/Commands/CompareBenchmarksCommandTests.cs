@@ -33,6 +33,23 @@ public sealed class CompareBenchmarksCommandTests
             + "after host: Linux; AMD EPYC-Rome Processor with more characters than a redirected line has; SDK unknown");
     }
 
+    /// <summary>The .NET 10 cases still join, so the comparison succeeds, but the missing .NET 11 leg must be named.</summary>
+    [Test]
+    public async Task Execute_Should_Warn_When_The_Runs_Carry_Different_Runtime_Legs()
+    {
+        var both = Report(".NET 10.0", "0.16.0", "Linux").Replace(
+            "\"Benchmarks\": [ {",
+            "\"Benchmarks\": [ { \"DisplayInfo\": \"YearBenchmarks.Standard: Job-ABC(Runtime=.NET 11.0)\", \"Type\": \"YearBenchmarks\", \"Method\": \"Standard\", \"Parameters\": \"\", "
+            + "\"Statistics\": { \"Median\": 1 }, \"Memory\": { \"BytesAllocatedPerOperation\": 1 } }, {",
+            StringComparison.Ordinal);
+
+        var result = await CompareAsync(both, Report(".NET 10.0", "0.16.0", "Linux"));
+
+        await Assert.That(result.ExitCode).IsEqualTo(0);
+        await Assert.That(result.Output).Contains(
+            "warning: the runs carry different runtime legs (before: '.NET 10.0', '.NET 11.0'; after: '.NET 10.0')");
+    }
+
     private static string Report(string runtime, string version, string operatingSystem) =>
         $$"""
           {

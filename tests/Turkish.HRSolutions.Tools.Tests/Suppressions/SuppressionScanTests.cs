@@ -141,6 +141,23 @@ public sealed class SuppressionScanTests
     }
 
     [Test]
+    public async Task Scan_Should_Know_The_Aliases_Of_The_File_In_An_Inactive_Region()
+    {
+        var lines = await new SuppressionScenario()
+            .WithFile(
+                Source,
+                "using Quiet = System.Diagnostics.CodeAnalysis.SuppressMessageAttribute;",
+                "#if NEVER_DEFINED",
+                "[Quiet(\"Design\", \"CA1001\")]",
+                "#endif",
+                Type)
+            .LedgerLinesAsync();
+
+        // Diagnostic membership and multiplicity matter, not report enumeration order.
+        await Assert.That(lines).IsEquivalentTo([$"suppress-message {Source} CA1001"], CollectionOrdering.Any);
+    }
+
+    [Test]
     public async Task Scan_Should_Count_A_Pragma_Without_Rules_As_Every_Rule()
     {
         var lines = await new SuppressionScenario()
@@ -316,10 +333,15 @@ public sealed class SuppressionScanTests
     }
 
     [Test]
-    public async Task Scan_Should_Count_An_Analyzer_Switch_On_A_Workflow_Command_Line()
+    [Arguments("-p:RunAnalyzers=false -p:IncludeNet472Tests=true")]
+    [Arguments("-p:Configuration=Release,RunAnalyzers=false")]
+    [Arguments("-p:RunAnalyzers=false;Configuration=Release")]
+    [Arguments("-p:\"Configuration=Release;RunAnalyzers=false\"")]
+    [Arguments("\"-p:Configuration=Release;RunAnalyzers=false\"")]
+    public async Task Scan_Should_Count_An_Analyzer_Switch_On_A_Workflow_Command_Line(string options)
     {
         var lines = await new SuppressionScenario()
-            .WithFile(Workflow, "jobs:", "  build:", "    steps:", "      - run: dotnet build -c Release -p:RunAnalyzers=false -p:IncludeNet472Tests=true")
+            .WithFile(Workflow, "jobs:", "  build:", "    steps:", "      - run: dotnet build -c Release " + options)
             .LedgerLinesAsync();
 
         // Diagnostic membership and multiplicity matter, not report enumeration order.

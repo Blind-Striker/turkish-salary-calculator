@@ -14,7 +14,6 @@ internal sealed class ManualTimeProvider : TimeProvider
     private readonly Lock _gate = new();
     private readonly List<ManualTimer> _timers = [];
     private readonly Channel<bool> _created = Channel.CreateUnbounded<bool>();
-    private readonly List<(DateTimeOffset Due, int Count, TaskCompletionSource Armed)> _armedWaiters = [];
     private DateTimeOffset _now;
 
     public ManualTimeProvider(DateTimeOffset? start = null) =>
@@ -54,17 +53,6 @@ internal sealed class ManualTimeProvider : TimeProvider
     /// <returns>A task that completes once the timer exists.</returns>
     public Task WaitForTimerAsync(TimeSpan hangGuard) => _created.Reader.ReadAsync().AsTask().WaitAsync(hangGuard);
 
-    /// <summary>
-    /// Completes as the overload without a token does, or ends with <paramref name="cancellationToken"/>'s
-    /// cancellation, so a test that races this wait can end the loser once the race is decided.
-    /// </summary>
-    /// <param name="hangGuard">Bounds a timer that is never created; it decides nothing else.</param>
-    /// <param name="cancellationToken">Ends the wait once the race is decided.</param>
-    /// <returns>A task that completes once the timer exists, or is canceled.</returns>
-    public Task WaitForTimerAsync(TimeSpan hangGuard, CancellationToken cancellationToken) =>
-        // The read observes cancellation; the outer wait only bounds a hang, so cancellation cannot follow taking a creation.
-        _created.Reader.ReadAsync(cancellationToken).AsTask().WaitAsync(hangGuard, CancellationToken.None);
-
     /// <summary>Counts timers armed to run exactly <paramref name="dueIn"/> from the clock's current time.</summary>
     /// <param name="dueIn">How far from now the timers must be due.</param>
     /// <returns>How many timers are armed for that instant.</returns>
@@ -75,48 +63,6 @@ internal sealed class ManualTimeProvider : TimeProvider
             var due = _now + dueIn;
             return _timers.Count(timer => timer.Due == due);
         }
-    }
-
-    /// <summary>
-    /// Completes once <paramref name="count"/> timers are armed to run exactly
-    /// <paramref name="dueIn"/> from the clock's current time, or at once when they already are.
-    /// Unlike counting created timers, this names the bound a test means to pass, whichever object
-    /// arms it and however often it is re-armed; the count tells apart two bounds that fall due at
-    /// the same instant.
-    /// </summary>
-    /// <param name="dueIn">How far from now the timers must be due.</param>
-    /// <param name="hangGuard">Bounds a timer that is never armed; it decides nothing else.</param>
-    /// <param name="count">How many timers must be due then.</param>
-    /// <returns>A task that completes once that many such timers are armed.</returns>
-    public Task WaitForArmedAsync(TimeSpan dueIn, TimeSpan hangGuard, int count = 1) =>
-        WaitForArmedCoreAsync(dueIn, hangGuard, count, CancellationToken.None);
-
-    /// <summary>
-    /// Completes as <see cref="WaitForArmedAsync"/> does, or ends with <paramref name="cancellationToken"/>'s
-    /// cancellation, so a test that races this wait can end and observe the loser.
-    /// </summary>
-    /// <param name="dueIn">How far from now the timer must be due.</param>
-    /// <param name="hangGuard">Bounds a timer that is never armed; it decides nothing else.</param>
-    /// <param name="cancellationToken">Ends the wait once the race is decided.</param>
-    /// <returns>A task that completes once such a timer is armed, or is canceled.</returns>
-    public Task WaitForArmedOrCanceledAsync(TimeSpan dueIn, TimeSpan hangGuard, CancellationToken cancellationToken) =>
-        WaitForArmedCoreAsync(dueIn, hangGuard, 1, cancellationToken);
-
-    private Task WaitForArmedCoreAsync(TimeSpan dueIn, TimeSpan hangGuard, int count, CancellationToken cancellationToken)
-    {
-        var armed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        lock (_gate)
-        {
-            var due = _now + dueIn;
-            if (_timers.Count(timer => timer.Due == due) >= count)
-            {
-                return Task.CompletedTask;
-            }
-
-            _armedWaiters.Add((due, count, armed));
-        }
-
-        return armed.Task.WaitAsync(hangGuard, cancellationToken);
     }
 
     /// <summary>
@@ -155,22 +101,6 @@ internal sealed class ManualTimeProvider : TimeProvider
         }
     }
 
-    /// <summary>Releases every waiter for a timer due at <paramref name="due"/>. Called under the clock's lock.</summary>
-    private void NotifyArmed(DateTimeOffset? due)
-    {
-        if (due is null)
-        {
-            return;
-        }
-
-        var armedThen = _timers.Count(timer => timer.Due == due);
-        foreach (var waiter in _armedWaiters.Where(waiter => waiter.Due == due && waiter.Count <= armedThen).ToArray())
-        {
-            _ = _armedWaiters.Remove(waiter);
-            _ = waiter.Armed.TrySetResult();
-        }
-    }
-
     private void Remove(ManualTimer timer)
     {
         lock (_gate)
@@ -206,7 +136,6 @@ internal sealed class ManualTimeProvider : TimeProvider
         {
             Due = dueTime == Timeout.InfiniteTimeSpan ? null : now + dueTime;
             _period = period;
-            clock.NotifyArmed(Due);
         }
 
         /// <summary>After a run: the next period for a periodic timer; stopped otherwise.</summary>
@@ -215,7 +144,15 @@ internal sealed class ManualTimeProvider : TimeProvider
 
         public void Run() => callback(state);
 
-        public void Dispose()
+        public void Dispose() => Stop();
+
+        public ValueTask DisposeAsync()
+        {
+            Stop();
+            return default;
+        }
+
+        private void Stop()
         {
             lock (clock._gate)
             {
@@ -224,12 +161,6 @@ internal sealed class ManualTimeProvider : TimeProvider
             }
 
             clock.Remove(this);
-        }
-
-        public ValueTask DisposeAsync()
-        {
-            Dispose();
-            return default;
         }
     }
 }

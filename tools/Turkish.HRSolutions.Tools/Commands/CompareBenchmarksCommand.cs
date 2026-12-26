@@ -26,6 +26,7 @@ internal sealed class CompareBenchmarksCommand(IAnsiConsole console, BenchmarkRu
 
         WriteRunIdentity("before", before.Values);
         WriteRunIdentity("after", after.Values);
+        WriteRuntimeLegMismatchWarning(Runtimes(before.Values), Runtimes(after.Values));
 
         // Not through Spectre: the table must arrive unchanged when it is copied or redirected.
         var output = Console.Out;
@@ -49,6 +50,18 @@ internal sealed class CompareBenchmarksCommand(IAnsiConsole console, BenchmarkRu
     {
         console.MarkupLineUnwrapped($"[grey]{side} BenchmarkDotNet:[/] {Markup.Escape(DistinctValues(cases, static each => each.BenchmarkDotNetVersion, " | "))}");
         console.MarkupLineUnwrapped($"[grey]{side} host:[/] {Markup.Escape(DistinctValues(cases, static each => each.Host, " | "))}");
+    }
+
+    /// <summary>A partial form of the refusal above: when the runs' runtime label sets
+    /// differ, every case on a leg only one side has is silently one-sided, so say so once.</summary>
+    private void WriteRuntimeLegMismatchWarning(string before, string after)
+    {
+        if (!string.Equals(before, after, StringComparison.Ordinal))
+        {
+            console.MarkupLineUnwrapped(
+                $"[yellow]warning:[/] the runs carry different runtime legs (before: {Markup.Escape(before)}; "
+                + $"after: {Markup.Escape(after)}); every case on a leg only one side has is one-sided.");
+        }
     }
 
     private static string Runtimes(IReadOnlyCollection<BenchmarkCase> cases) => DistinctValues(cases, static each => $"'{each.Runtime}'", ", ");

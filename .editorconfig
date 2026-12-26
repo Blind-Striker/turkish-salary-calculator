@@ -711,9 +711,6 @@ generated_code = true
 dotnet_diagnostic.CA1707.severity = none
 dotnet_diagnostic.CS1591.severity = none
 
-# TUnit Assert.That reports false positives for MA0042 because the analyzer cannot model the assertion API shape.
-dotnet_diagnostic.MA0042.severity = none
-
 # No SynchronizationContext in tests - the src-side ConfigureAwait triple
 # (CA2007/MA0004/VSTHRD111) is noise here
 dotnet_diagnostic.CA2007.severity = none

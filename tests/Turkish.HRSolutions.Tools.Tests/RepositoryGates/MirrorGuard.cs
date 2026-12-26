@@ -3,8 +3,8 @@ using Turkish.HRSolutions.Tools.Tests.RepositoryGates.Support;
 namespace Turkish.HRSolutions.Tools.Tests.RepositoryGates;
 
 /// <summary>
-/// An XTests.cs in Tools.Tests, or below Unit/ in the library's tests, whose subject has exactly one Internal-dropped source
-/// folder in the paired tools or library project, and whose own folder differs from that folder.
+/// An XTests.cs in Tools.Tests or in the library's tests whose subject has exactly one Internal-dropped source folder in the
+/// paired tools or library project, and whose own folder differs from that folder. The library's tests mirror it below Unit/.
 /// </summary>
 internal static class MirrorGuard
 {
@@ -14,12 +14,12 @@ internal static class MirrorGuard
     public static IReadOnlyList<RepositoryGateSite> Find(TestSourceCorpus corpus)
     {
         var sites = new List<RepositoryGateSite>();
-        (string Tests, string Source)[] pairs =
+        (string Tests, string Source, string Below)[] pairs =
         [
-            ("tests/Turkish.HRSolutions.Tools.Tests/", "tools/Turkish.HRSolutions.Tools/"),
-            ("tests/Turkish.HRSolutions.SalaryCalculator.Tests/Unit/", "src/Turkish.HRSolutions.SalaryCalculator/"),
+            ("tests/Turkish.HRSolutions.Tools.Tests/", "tools/Turkish.HRSolutions.Tools/", string.Empty),
+            ("tests/Turkish.HRSolutions.SalaryCalculator.Tests/", "src/Turkish.HRSolutions.SalaryCalculator/", "Unit"),
         ];
-        foreach (var (tests, source) in pairs)
+        foreach (var (tests, source, below) in pairs)
         {
             var subjects = corpus.Paths.Where(path => path.StartsWith(source, StringComparison.Ordinal) && path.EndsWith(".cs", StringComparison.Ordinal))
                 .Select(path => path[source.Length..])
@@ -31,9 +31,15 @@ internal static class MirrorGuard
             {
                 var relative = path[tests.Length..];
                 var subject = relative[(relative.LastIndexOf('/', StringComparison.Ordinal) + 1)..^"Tests.cs".Length];
-                if (subjects.TryGetValue(subject, out var homes) && homes.Length == 1 && !string.Equals(homes[0], Folder(relative), StringComparison.Ordinal))
+                if (!subjects.TryGetValue(subject, out var homes) || homes.Length != 1)
                 {
-                    sites.Add(new RepositoryGateSite(path, 1, 0, Rule, $"{Text} Expected folder '{homes[0]}'."));
+                    continue;
+                }
+
+                var expected = string.Join('/', new[] { below, homes[0] }.Where(static part => part.Length > 0));
+                if (!string.Equals(expected, Folder(relative), StringComparison.Ordinal))
+                {
+                    sites.Add(new RepositoryGateSite(path, 1, 0, Rule, $"{Text} Expected folder '{expected}'."));
                 }
             }
         }

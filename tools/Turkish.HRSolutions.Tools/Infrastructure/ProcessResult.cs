@@ -1,5 +1,3 @@
-using System.Text;
-
 namespace Turkish.HRSolutions.Tools.Infrastructure;
 
 /// <summary>Captures one completed external process run.</summary>
@@ -29,7 +27,4 @@ internal sealed record ProcessResult
             field = value;
         }
     }
-
-    /// <summary>Gets the standard output decoded as UTF-8 text.</summary>
-    public string StandardOutputText => Encoding.UTF8.GetString(StandardOutput);
 }
