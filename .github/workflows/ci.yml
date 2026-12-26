@@ -100,7 +100,7 @@ jobs:
           dotnet run --project tests/Turkish.HRSolutions.SalaryCalculator.Tests --configuration Release --framework net11.0
           -p:RunAnalyzers=false -- --treenode-filter "/*/*/AngularParityTests/Scenario*" --minimum-expected-tests 170
 
-  # A trim or AOT warning fails the publish; the program then uses every entry point and checks the memory of a year.
+  # A trim or AOT warning fails the publish; the program then creates calculators from every source and checks a year.
   aot:
     name: Native AOT
     runs-on: ubuntu-24.04
@@ -126,7 +126,16 @@ jobs:
     if: always()
     needs: [lint, test, angular, aot]
     runs-on: ubuntu-24.04
-    permissions: {}
+    permissions:
+      actions: read
     steps:
+      # The jobs are read from the run. "needs" called a run good whose macOS job never got a machine.
       - name: Require every job
-        run: test "${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') || contains(needs.*.result, 'skipped') }}" = false
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          jobs="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs?filter=latest&per_page=100" \
+            --jq '.jobs[] | select(.name != "CI result") | "\(.conclusion) \(.name)"')"
+          echo "$jobs"
+          test -n "$jobs"
+          ! grep --invert-match '^success ' <<< "$jobs"

@@ -41,7 +41,8 @@ come back.
 ## Native AOT
 
 A trim or AOT warning is an error and is never suppressed. Annotate the type or remove the reflection. CI publishes
-`tests/…AotConsumer` natively with the whole library in it and runs it: every way to create a calculator, in every mode.
+`tests/…AotConsumer` natively with the whole library in it and runs it: calculators
+from the embedded parameters, from files and from dependency injection, in every mode.
 
 ```bash
 dotnet publish tests/Turkish.HRSolutions.SalaryCalculator.AotConsumer -c Release -f net11.0 -r linux-x64 -o .scratchpad/aot
