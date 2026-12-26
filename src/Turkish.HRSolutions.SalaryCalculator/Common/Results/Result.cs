@@ -177,7 +177,7 @@ public sealed class Result<T> : Result
     {
         if (IsSuccess)
         {
-            value = _value!;
+            value = _value;
             return true;
         }
 

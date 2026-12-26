@@ -66,7 +66,7 @@ public static class SalaryCalculatorMetadataBuilder
     /// <summary>The one place that checks the providers and composes the service; dependency injection uses it too.</summary>
     internal static ISalaryCalculatorMetadata Create(IYearParameterProvider yearProvider, ICalculationConstantsProvider constantsProvider)
     {
-        ProviderValidator.ThrowIfInvalid(yearProvider, constantsProvider);
+        new ProviderValidator(yearProvider, constantsProvider).ThrowIfInvalid();
 
         return new SalaryCalculatorMetadataService(yearProvider, constantsProvider);
     }

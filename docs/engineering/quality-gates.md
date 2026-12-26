@@ -28,7 +28,7 @@ Every warning is an error, in every project. The rules are those of opencode-sdk
 1. Correct the code.
 2. When a rule and a contract really conflict, add one entry to the arbitration section of `.editorconfig`. It names the
    file, the reason and the contract that wins. The rule stays on everywhere else.
-3. No `#pragma`, no `SuppressMessage`, no `NoWarn`. Slopwatch reports them.
+3. A suppression of any kind follows the suppression policy in [slop-review.md](slop-review.md#suppression-policy).
 
 Language and analysis versions are pinned to numbers. `latest` means something else on every machine.
 
@@ -75,5 +75,5 @@ dotnet run --file tools/salary-tool.cs -- compare-benchmarks .benchmarks/before 
 
 ## New gates
 
-A new gate needs a fault that happened, and no simpler way to catch it: a type, a setting, a sentence. Write its cost in
-the pull request.
+Every additional mechanism must name a consumer or a concrete failure it prevents. Take the simplest thing that prevents it: a type, a
+setting, a sentence. Write its cost in the pull request.

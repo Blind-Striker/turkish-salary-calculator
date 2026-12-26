@@ -272,12 +272,12 @@ public sealed partial class ReadmeExamplesTests
     private static string WithoutUsings(string code)
         => string.Join('\n', code.Split('\n').Where(line => line.Length > 0 && !line.StartsWith("using ", StringComparison.Ordinal)));
 
-    [GeneratedRegex("^```(csharp|cs|c#)\n(?<code>.*?)\n```$", RegexOptions.Multiline | RegexOptions.Singleline | RegexOptions.ExplicitCapture, matchTimeoutMilliseconds: 1_000)]
+    [GeneratedRegex("^```(csharp|cs|c#)\n(?<code>.*?)\n```$", RegexOptions.Multiline | RegexOptions.Singleline | RegexOptions.ExplicitCapture, matchTimeoutMilliseconds: Timeout.Infinite)]
     private static partial Regex ReadmeBlock();
 
-    [GeneratedRegex("^// README\n(?<code>.*?)\n// end$", RegexOptions.Multiline | RegexOptions.Singleline | RegexOptions.ExplicitCapture, matchTimeoutMilliseconds: 1_000)]
+    [GeneratedRegex("^// README\n(?<code>.*?)\n// end$", RegexOptions.Multiline | RegexOptions.Singleline | RegexOptions.ExplicitCapture, matchTimeoutMilliseconds: Timeout.Infinite)]
     private static partial Regex SourceBlock();
 
-    [GeneratedRegex("^using (?<name>[A-Za-z.]+);$", RegexOptions.Multiline | RegexOptions.ExplicitCapture, matchTimeoutMilliseconds: 1_000)]
+    [GeneratedRegex("^using (?<name>[A-Za-z.]+);$", RegexOptions.Multiline | RegexOptions.ExplicitCapture, matchTimeoutMilliseconds: Timeout.Infinite)]
     private static partial Regex UsingLine();
 }

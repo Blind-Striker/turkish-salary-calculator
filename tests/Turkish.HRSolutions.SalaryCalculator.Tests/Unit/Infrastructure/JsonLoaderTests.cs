@@ -1,6 +1,7 @@
 using System.Text.Json.Serialization;
 using Turkish.HRSolutions.SalaryCalculator.Common.Results;
 using Turkish.HRSolutions.SalaryCalculator.Infrastructure;
+using Turkish.HRSolutions.SalaryCalculator.Infrastructure.Providers;
 
 namespace Turkish.HRSolutions.SalaryCalculator.Tests.Unit.Infrastructure;
 
@@ -13,7 +14,7 @@ public sealed partial class JsonLoaderTests
     private sealed partial class TestJsonContext : JsonSerializerContext;
 
     [Test]
-    public async Task Deserialize_Should_ReturnSuccess_When_JsonIsValid()
+    public async Task Load_Should_ReturnSuccess_When_JsonIsValid()
     {
         // Arrange
         const string json = """
@@ -24,7 +25,7 @@ public sealed partial class JsonLoaderTests
                    """;
 
         // Act
-        var result = JsonLoader.Deserialize(json, TestJsonContext.Default.TestObject, "Test Source");
+        var result = new JsonLoader(new TextSource(json)).Load(TestJsonContext.Default.TestObject);
 
         // Assert
         await Assert.That(result.IsSuccess).IsTrue();
@@ -36,15 +37,22 @@ public sealed partial class JsonLoaderTests
     [Test]
     [Arguments("{ Invalid Json }")]
     [Arguments("")]
-    public async Task Deserialize_Should_ReturnFailure_When_JsonIsInvalid(string json)
+    public async Task Load_Should_ReturnFailure_When_JsonIsInvalid(string json)
     {
         // Act
-        var result = JsonLoader.Deserialize(json, TestJsonContext.Default.TestObject, "Test Source");
+        var result = new JsonLoader(new TextSource(json)).Load(TestJsonContext.Default.TestObject);
 
         // Assert
         await Assert.That(result.IsFailure).IsTrue();
         await Assert.That(result.Errors).Count().IsEqualTo(1);
         await Assert.That(result.Errors[0].Code).IsEqualTo(ErrorCode.JsonDeserializationFailed);
         await Assert.That(result.Errors[0].Message).Contains("Failed to deserialize 'Test Source'");
+    }
+
+    private sealed class TextSource(string text) : IParameterSource
+    {
+        public string Name => "Test Source";
+
+        public Result<string> ReadText() => Result<string>.Success(text);
     }
 }

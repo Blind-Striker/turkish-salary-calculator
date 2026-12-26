@@ -20,7 +20,7 @@ public sealed class CalculationConstantsProvider : ICalculationConstantsProvider
 
     private CalculationConstantsProvider(IParameterSource source)
     {
-        _file = new Lazy<Result<ConstantParameters>>(() => JsonLoader.Load(source, SalaryCalculatorJsonContext.Default.ConstantParameters));
+        _file = new Lazy<Result<ConstantParameters>>(() => new JsonLoader(source).Load(SalaryCalculatorJsonContext.Default.ConstantParameters));
         _employeeTypes = Index(() => AllEmployeeTypes, static type => type.Id);
         _disabilities = Index(() => File?.DisabilityConstants ?? [], static disability => disability.Degree);
         _educationTypes = Index(() => AllEducationTypes, static type => type.Id);

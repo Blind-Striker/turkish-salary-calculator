@@ -6,30 +6,30 @@ using Turkish.HRSolutions.SalaryCalculator.Infrastructure.Providers;
 namespace Turkish.HRSolutions.SalaryCalculator.Infrastructure;
 
 /// <summary>
-/// Reads a parameter file into its record with source-generated JSON.
+/// Reads a parameter file from its source into its record, with source-generated JSON.
 /// </summary>
-internal static class JsonLoader
+internal sealed class JsonLoader(IParameterSource source)
 {
-    public static Result<T> Load<T>(IParameterSource source, JsonTypeInfo<T> typeInfo)
+    public Result<T> Load<T>(JsonTypeInfo<T> typeInfo)
         where T : class
     {
         var text = source.ReadText();
 
-        return text.IsSuccess ? Deserialize(text.Value, typeInfo, source.Name) : Result<T>.Failure(text.Errors);
+        return text.IsSuccess ? Deserialize(text.Value, typeInfo) : Result<T>.Failure(text.Errors);
     }
 
-    public static Result<T> Deserialize<T>(string json, JsonTypeInfo<T> typeInfo, string sourceName)
+    private Result<T> Deserialize<T>(string json, JsonTypeInfo<T> typeInfo)
         where T : class
     {
         try
         {
             return JsonSerializer.Deserialize(json, typeInfo) is { } value
                 ? Result<T>.Success(value)
-                : Error.Infrastructure(ErrorCode.JsonDeserializationFailed, $"Deserialization of '{sourceName}' returned null.");
+                : Error.Infrastructure(ErrorCode.JsonDeserializationFailed, $"Deserialization of '{source.Name}' returned null.");
         }
         catch (JsonException exception)
         {
-            return Error.Infrastructure(ErrorCode.JsonDeserializationFailed, $"Failed to deserialize '{sourceName}': {exception.Message}", exception);
+            return Error.Infrastructure(ErrorCode.JsonDeserializationFailed, $"Failed to deserialize '{source.Name}': {exception.Message}", exception);
         }
     }
 }

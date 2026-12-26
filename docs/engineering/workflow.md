@@ -17,6 +17,12 @@ Commits and pull requests are in English and say what changes and why. They carr
 Stop that part of the work. Say what the document says, what you found, and what you propose. Do not code around it, and
 do not reopen a decision for convenience. When the decision changes, its document changes in the same pull request.
 
+## Findings
+
+A finding that the change at hand does not fix gets a record before the work moves on: a public issue when an outside person can act on
+it, otherwise a line in [the roadmap](../ROADMAP.md). A declined finding gets one line with its reason in the pull request, and only when
+a later reader would find the same thing again. Scratch notes, session messages, and review reports are evidence, not records.
+
 ## A payroll amount that looks wrong
 
 1. Write down the input and both amounts.

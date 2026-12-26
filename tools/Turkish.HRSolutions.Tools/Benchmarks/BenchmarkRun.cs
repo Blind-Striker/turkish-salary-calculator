@@ -50,6 +50,6 @@ public sealed partial class BenchmarkRun(IFileSystem fileSystem)
         ? match.Groups["runtime"].Value
         : throw new ToolRefusalException($"'{displayInfo}' names no runtime. Run the benchmarks with --runtimes.");
 
-    [GeneratedRegex(@"Runtime=(?<runtime>[^,)]+)", RegexOptions.ExplicitCapture, matchTimeoutMilliseconds: 1_000)]
+    [GeneratedRegex(@"Runtime=(?<runtime>[^,)]+)", RegexOptions.ExplicitCapture, matchTimeoutMilliseconds: Timeout.Infinite)]
     private static partial Regex RuntimePattern();
 }

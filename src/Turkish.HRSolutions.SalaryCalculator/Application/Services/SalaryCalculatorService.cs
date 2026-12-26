@@ -32,7 +32,8 @@ internal sealed class SalaryCalculatorService(IYearParameterProvider yearProvide
             return Result<YearlySalarySnapshot>.Failure(validation.Errors);
         }
 
-        // The validation found the year and the employee type, so the lookups succeed.
+        // The validation found the year, the employee type and the disability degree, and a calculator is not made without the
+        // standard type. So these lookups succeed.
         var yearParam = YearProvider.GetParameter(request.Year)!;
         var employeeType = ConstantsProvider.GetEmployeeType(request.EmployeeType)!;
         var standardType = ConstantsProvider.GetEmployeeType(EmployeeTypeId.Standard)!;
