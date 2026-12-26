@@ -257,6 +257,15 @@ public static class LawExamples
         yield return IncomeTaxIncentive(law + ", master's in fundamental sciences", scienceMasters, 1, 1_020m);
         yield return IncomeTaxIncentive(law + ", other", other, 1, 1_020m);
 
+        // The stamp tax that is not charged stays with the employer: it is still between the net wage and the gross wage.
+        yield return new LawExample(
+            "SGK Circular 2020/20, section 9.1, example 1",
+            RnD(EmployeeTypeId.RnD5746, 2020, 8_000m, 30) with { Mode = CalculationMode.NetToGross },
+            1,
+            "gross",
+            static month => month.CalculatedGrossSalary,
+            11_190.22m);
+
         // February still has the old rates. It taxes 4,100 with 15 % and 4,400 with 20 %: 1,495.
         yield return IncomeTaxIncentive(law + ", doctorate", doctorate, 2, 1_345.50m);
         yield return IncomeTaxIncentive(law + ", master's in fundamental sciences", scienceMasters, 2, 1_196m);
@@ -326,7 +335,7 @@ public static class LawExamples
 
         // 1,200 for three days: the deduction is higher than what is left after the premiums, so no tax and no AGI.
         var threeDays = OnlyIn(2021, 1, 12_000m, workedDays: 3) with { Disability = DisabilityDegreeId.First, Agi = single };
-        yield return IncomeTax(disability, threeDays, 1, 0m);
+        yield return new LawExample(disability, threeDays, 1, "tax base", static month => month.IncomeTaxBase, 0m);
         yield return FinalNet(disability, threeDays, 1, 1_010.89m);
 
         // The ceiling of 15 days in 2016 is 5,352.75 and of 12 days in 2022 15,012. Below it and above it.
