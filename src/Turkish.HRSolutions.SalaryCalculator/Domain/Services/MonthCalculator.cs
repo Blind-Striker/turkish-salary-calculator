@@ -27,6 +27,9 @@ internal readonly struct MonthCalculator
     private readonly decimal _cumulativeIncomeTaxBase;
     private readonly decimal _disabledIncomeTaxBase;
 
+    /// <summary>The monthly R&amp;D wage up to which taxes are left to the employer, or null without a limit.</summary>
+    private readonly decimal? _rndWageCap;
+
     /// <summary>The largest income tax exemption of the employee; zero when there is no exemption.</summary>
     private readonly decimal _incomeTaxExemptionLimit;
 
@@ -42,6 +45,11 @@ internal readonly struct MonthCalculator
         _cumulativeIncomeTaxBase = previousMonths.IncomeTaxBase;
         _disabledIncomeTaxBase = CalcDisabledIncomeTaxBaseAmount(
             parameters.Year, parameters.DisabilityDegree, input.WorkedDays, parameters.Constants.MonthDayCount);
+
+        if (parameters.EmployeeType.ResearchAndDevelopmentTaxExemption && employer.RnDWageCap is { } cap && input.ResearchAndDevelopmentDays > 0)
+        {
+            _rndWageCap = cap * minGrossWage.Amount;
+        }
 
         if (!parameters.ApplyMinWageTaxExemption)
         {
@@ -103,7 +111,7 @@ internal readonly struct MonthCalculator
         var stampTax = CalcStampTax(constants, type, gross);
         var stampTaxExemption = CalcEmployeeStampTaxExemption(constants, type, year, _minGrossWage, stampTax, _parameters.ApplyMinWageTaxExemption);
         var employerStampTaxExemption = CalcEmployerStampTaxExemption(
-            constants, type, year, _minGrossWage, stampTax, workedDays, _input.ResearchAndDevelopmentDays, stampTaxExemption);
+            constants, type, year, _minGrossWage, StampTaxWithIncentive(gross, stampTax), workedDays, _input.ResearchAndDevelopmentDays, stampTaxExemption);
 
         var incomeTaxBase = CalcIncomeTaxBase(gross, sgk, unemployment, _disabledIncomeTaxBase);
         var incomeTax = CalcEmployeeIncomeTax(type, year, _cumulativeIncomeTaxBase, incomeTaxBase);
@@ -162,9 +170,29 @@ internal readonly struct MonthCalculator
             UnemploymentInsuranceExemption = CalcEmployerUnemploymentInsuranceExemption(
                 constants, _employer, type, _minGrossWage, workedDays, unemployment, isPensioner),
             IncomeTaxExemption = CalcEmployerIncomeTaxExemption(
-                type, _parameters.EducationExemptionRate, workedDays, rndDays, employee, _employerMinWageIncomeTax),
+                type, _parameters.EducationExemptionRate, workedDays, rndDays, employee, IncomeTaxIncentiveLimit(employee), _employerMinWageIncomeTax),
         };
     }
+
+    /// <summary>
+    /// The stamp tax on which the R&amp;D share is taken. The wage of the R&amp;D days counts up to the cap; the share comes later,
+    /// so the cap is divided by it here.
+    /// </summary>
+    private decimal StampTaxWithIncentive(decimal gross, decimal stampTax)
+    {
+        var limit = _rndWageCap * _input.WorkedDays / _input.ResearchAndDevelopmentDays;
+
+        return gross > limit ? CalcStampTax(_parameters.Constants, _parameters.EmployeeType, limit.Value) : stampTax;
+    }
+
+    /// <summary>
+    /// The most that the income tax incentive can be: the tax on the cap, on top of the earlier months, without the minimum
+    /// wage exemption (Income Tax Communiqué 331, article 3(2)). Null when the tax base stays below the cap.
+    /// </summary>
+    private decimal? IncomeTaxIncentiveLimit(in EmployeeFigures employee)
+        => employee.IncomeTaxBase > _rndWageCap
+            ? CalcEmployeeIncomeTax(_parameters.EmployeeType, _parameters.Year, _cumulativeIncomeTaxBase, _rndWageCap.Value).Amount - employee.IncomeTaxExemption
+            : null;
 
     private decimal CalcMinWageIncomeTax(EmployeeTypeConstant employeeType, int workedDays, decimal disabledIncomeTaxBase, bool isPensioner, decimal cumulativeIncomeTaxBase)
     {

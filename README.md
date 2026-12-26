@@ -205,8 +205,8 @@ when you replace only one of the two. A file that is missing, broken or incomple
 ## What it does not do
 
 It is not legal or tax advice, and it does not file or store anything. Apart from the
-employer rates, the R&D types and the employment incentives follow the original project, and no second calculator confirmed
-them. The
+employer rates and the R&D wage cap, the R&D types and the employment incentives follow the original project, and no second
+calculator confirmed them. The
 [roadmap](https://github.com/Blind-Striker/turkish-salary-calculator/blob/master/docs/ROADMAP.md) lists every known gap.
 
 ## Credits and more

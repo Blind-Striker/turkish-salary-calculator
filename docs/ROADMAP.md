@@ -16,11 +16,8 @@ What is next, what waits, and what is known to be wrong. Finished work leaves th
 
 ## Known gaps
 
-- **The wage cap for R&D since August 2025.** Law 7555 limits the tax incentive of 4691 and 5746 to forty times the gross
-  minimum wage (Official Gazette 33007, 4 September 2025). The library does not apply the cap, so an R&D wage above
-  1,321,200 TRY in 2026 shows too little tax.
 - **R&D, 6111, 17103 and 27103 have one witness only.** No public calculator was found that covers these employee types, so
-  apart from the employer rates their amounts follow the Angular project and are not confirmed by a second source.
+  apart from the employer rates and the R&D wage cap their amounts follow the Angular project and are not confirmed by a second source.
 - **17103 and 27103** applied to people hired until the end of 2022, for 12 or 18 months. The library still offers them for
   later years. There they follow the current premium rates, which no declaration confirms.
 - **Pensioners from March 2023 to August 2024.** Law 7438 gave the employers of some new pensioners 5 points off the SGDP

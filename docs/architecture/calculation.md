@@ -37,6 +37,17 @@ reduce that. The sum with the net wage and AGI is the total cost.
 depends on the education), and half of the SGK premium that remains after the discount is paid by the state. Since 2022 the
 stamp tax exemption of these days counts in the net wage.
 
+**The R&D wage cap.** For payments from 1 August 2025 the tax incentive covers a monthly wage of at most forty times the gross
+minimum wage: 1,040,220 TRY in 2025, 1,321,200 TRY in 2026 (Law 7555; Income Tax Communiqué 331 for 4691 and Communiqué 10 on
+5746, Official Gazette 33007, 4 September 2025).
+
+- The tax on the capped amount is computed on top of the tax bases of the earlier months (331, example 3). The minimum wage
+  exemption is taken off it, and for 5746 the share of the education is applied last.
+- The stamp tax exemption has the same cap, for both laws.
+- With R&D days below the worked days, the incentive is the share of these days in the tax, but never more than in a month with
+  only R&D days. No communiqué has an example for this. The share follows Communiqué 4 on 5746, article 3(8), and the limit
+  Communiqué 331, article 3(2).
+
 ## The minimum wage exemption
 
 Income Tax Communiqué 319 (Official Gazette 31732, 27 January 2022) says how to compute it, and its details surprise:
@@ -100,6 +111,7 @@ On purpose, and only here:
 
 - employer rates and the discount by period; the original has one value for every year;
 - the exemption of disabled employees and pensioners since 2022;
+- the R&D wage cap since August 2025;
 - a search in a month with few worked days, where the original ends too early.
 
 The comparison tests give the library Angular's employer rates and expect the exact effect of the other exemption. Every field

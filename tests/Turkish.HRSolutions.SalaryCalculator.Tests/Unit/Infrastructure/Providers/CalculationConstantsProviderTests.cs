@@ -29,7 +29,8 @@ public sealed class CalculationConstantsProviderTests
                                              "otherSectorsDiscount": 0.05,
                                              "unemploymentInsuranceRate": 0.02,
                                              "pensionerUnemploymentInsuranceRate": 0,
-                                             "SGK5746AdditionalDiscount": 0.5
+                                             "SGK5746AdditionalDiscount": 0.5,
+                                             "RnDWageCap": null
                                            }
                                          ]
                                        },
@@ -76,10 +77,20 @@ public sealed class CalculationConstantsProviderTests
     }
 
     [Test]
+    [Arguments(2025, 7, null)]
+    [Arguments(2025, 8, 40)]
+    [Arguments(2026, 1, 40)]
+    public async Task Embedded_Should_Cap_RnDWages_Since_August2025(int year, int month, int? cap)
+    {
+        // Law 7555; Official Gazette 33007, 4 September 2025, for payments from 1 August 2025.
+        await Assert.That(CalculationConstantsProvider.Embedded.Constants.FindEmployer(year, month)!.RnDWageCap).IsEqualTo(cap);
+    }
+
+    [Test]
     public async Task FromFile_Should_RefuseEmployerPeriods_When_TheLatestIsNotFirst()
     {
-        const string later = """{ "startYear": 2027, "startMonth": 1, "SGKDeductionRate": 0.3, "SGDPDeductionRate": 0.3, "manufacturingDiscount": 0, "otherSectorsDiscount": 0, "unemploymentInsuranceRate": 0.02, "pensionerUnemploymentInsuranceRate": 0, "SGK5746AdditionalDiscount": 0.5 }""";
-        using var file = await TemporaryFile.CreateAsync(ValidJson.Replace("0.5\n", "0.5\n }, " + later[..^1] + "\n", StringComparison.Ordinal));
+        const string later = """{ "startYear": 2027, "startMonth": 1, "SGKDeductionRate": 0.3, "SGDPDeductionRate": 0.3, "manufacturingDiscount": 0, "otherSectorsDiscount": 0, "unemploymentInsuranceRate": 0.02, "pensionerUnemploymentInsuranceRate": 0, "SGK5746AdditionalDiscount": 0.5, "RnDWageCap": 40 }""";
+        using var file = await TemporaryFile.CreateAsync(ValidJson.Replace("null\n", "null\n }, " + later[..^1] + "\n", StringComparison.Ordinal));
 
         var error = await Assert.That(CalculationConstantsProvider.FromFile(file.Path).LoadErrors).HasSingleItem();
 
