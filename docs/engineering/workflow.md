@@ -57,7 +57,7 @@ The upstream submodule under `external/` is read-only evidence. Never hand-edit 
 ## Verification
 
 Verification requirements live in `quality-gates.md`, including the local check a change needs before
-its pull request. Run the local check, confirm the CI result before
+its pull request and the full gate CI runs on it. Run the local check, confirm the CI result before
 claiming completion, and state honestly what was not run.
 
 ## Findings
@@ -65,7 +65,8 @@ claiming completion, and state honestly what was not run.
 A finding that the change at hand does not fix gets a record before the work moves on. Where the
 record lives depends on who uses it:
 
-- Work an outside person can act on or follow is a public issue.
+- Work an outside person can act on or follow, and work scheduled for a release, is a public issue; scheduled work sits in
+  its release's milestone.
 - Other backlog is a line in `../ROADMAP.md`.
 
 A declined finding gets one line with its reason in the pull request, and only when a later reader
@@ -85,10 +86,8 @@ class can be reverted alone, and the pull request passes the full completion gat
 2. **Tooling, playground and sandbox.**
 3. **Analyzers** — every new diagnostic is decided per rule under the analyzer policy in
    `quality-gates.md`, never by a blanket suppression.
-4. **Test stack** — last, so a test-host regression is the last commit.
-
-An advisory fails the build: update the package, do not silence it. An update of `external/maas-hesaplama` records its
-outputs again ([testing.md](testing.md#commands)).
+4. **Test stack** — last, so a test-host regression is the last commit; a snapshot format change
+   is reviewed as a complete diff.
 
 ## Documentation sessions
 
@@ -110,7 +109,8 @@ single-owner rules.
   evidence.
 - A pull request opens once its change is reviewed and, where `quality-gates.md` asks for the
   local check, has passed it, so the CI the pull request triggers runs on finished work.
-- Everything lands on `master` through a pull request, releases included.
+- Everything lands on `master` through a pull request, releases included: the changelog cut and
+  the post-publish note are Markdown-only pull requests, on the maintainer's go for that release.
   `master` requires the `CI result` check, for administrators too.
 - A pull request merges once the `CI result` check of its own head is green. After the merge, the work is done
   when the CI the merge commit triggers on
@@ -124,14 +124,16 @@ single-owner rules.
 **A payroll amount that looks wrong**
 
 1. Write down the input and both amounts.
-2. Compare with the law first, then with a public calculator. Name what you compared with.
+2. Compare with the law first, then with a public calculator. Name what you compared with. Call the amount
+   wrong only after the checks in "Claims about the law".
 3. Add the case to the tests, with the source.
 4. Correct the parameters when a number changed, the formula when a rule was misunderstood.
 
 **A new year.** [calculation.md](../architecture/calculation.md#a-new-year) lists what to look up and where.
 
 **Dependencies.** The package that users install has as few dependencies as possible. A new one needs a reason in the pull
-request.
+request. An advisory fails the build: update the package, do not silence it. An update of `external/maas-hesaplama` records
+its outputs again ([testing.md](testing.md#commands)).
 
 **Releases.** Only the maintainer starts `publish-nuget.yml`. It asks for the exact version and commit, and it needs a
 `LICENSE` file ([ADR-0009](../adr/0009-no-package-before-the-license.md)).
@@ -141,8 +143,11 @@ request.
 | Rule of opencode-sdk-dotnet | Why not here |
 |---|---|
 | Claims about OpenCode | Its six places are those of the law here, one by one |
-| Generated output | Nothing is generated |
-| The project board, milestones and draft items | One roadmap page holds the backlog of a small library |
+| Generated output, and the byte-identical generator checks of a refresh | Nothing is generated |
+| The platform gaps read again at each refresh | There is no `#if` and no list of gaps; the first one starts it |
+| The consumer leg run before a NuGet.org release | No server build to test against |
+| The project board and its draft items | That board belongs to the opencode-dotnet organization. The roadmap page takes the place of its draft items |
 | The private companion repository, the research log | There is neither |
-| The merge queue, and CI that is chosen by the changed paths | No merge queue, by decision of the maintainer. A full run takes minutes, so every change gets it |
+| The merge queue | Deferred, by decision of the maintainer (26 December 2026) |
+| CI that is chosen by the changed paths | Could apply and is not here yet: every change gets the full run (`../ROADMAP.md`) |
 | Verify's maintenance-fee exemption; Polyfill | Not referenced yet; the rule arrives with the package |

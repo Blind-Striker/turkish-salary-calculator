@@ -741,18 +741,9 @@ dotnet_diagnostic.CA2225.severity = none
 # Winner: the namespace of the type it extends, so that an application needs no extra using; IDE0130 remains enabled for every
 # other file.
 [playground/Turkish.HRSolutions.ServiceDefaults/ServiceConfigurationExtensions.cs]
-dotnet_style_namespace_match_folder = false
 dotnet_diagnostic.IDE0130.severity = none
 
 # The SDK synthesizes the type Program in the file-based tool entry, and the file name is the tool's name (MA0048).
 # Winner: the entry contract; the rule stays error for every other file.
 [tools/salary-tool.cs]
 dotnet_diagnostic.MA0048.severity = none
-
-# The playground and the sandbox show the library to readers; ConfigureAwait on every line would hide it. Both are applications
-# without a SynchronizationContext, so the call changes nothing. Winner: the code that a consumer writes; the three rules remain
-# enabled for src and tools.
-[{playground,sandbox}/**.cs]
-dotnet_diagnostic.CA2007.severity = none
-dotnet_diagnostic.MA0004.severity = none
-dotnet_diagnostic.VSTHRD111.severity = none

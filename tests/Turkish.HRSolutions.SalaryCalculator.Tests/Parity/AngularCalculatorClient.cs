@@ -36,7 +36,7 @@ public sealed class AngularCalculatorClient : IAsyncInitializer, IAsyncDisposabl
     }
 
     /// <summary>
-    /// Initializes the client by verifying prerequisites and installing Bun dependencies.
+    /// Initializes the client by verifying its prerequisites. A missing one is an error that names the command to run.
     /// </summary>
     public async Task InitializeAsync()
     {
@@ -51,13 +51,11 @@ public sealed class AngularCalculatorClient : IAsyncInitializer, IAsyncDisposabl
             var repoRoot = ResolveRepoRoot(_fileSystem);
             _cliDirectory = _fileSystem.Path.Combine(repoRoot, "tests", "tools", "angular-parity-fixtures");
 
-            // Verify Angular submodule exists
-            var externalDir = _fileSystem.Path.Combine(repoRoot, "external", "maas-hesaplama");
-            if (!_fileSystem.Directory.Exists(externalDir))
+            // A submodule that was never initialized leaves an empty folder, so a file inside it is checked.
+            if (!_fileSystem.File.Exists(_fileSystem.Path.Combine(repoRoot, "external", "maas-hesaplama", "package.json")))
             {
                 throw new InvalidOperationException(
-                    "Angular submodule not found at external/maas-hesaplama. " +
-                    "Run 'git submodule update --init --recursive' first.");
+                    "The Angular project is not checked out at external/maas-hesaplama. Run once: git submodule update --init");
             }
 
             // Verify CLI tool exists
@@ -68,8 +66,12 @@ public sealed class AngularCalculatorClient : IAsyncInitializer, IAsyncDisposabl
                     "Angular calculator CLI not found at " + calculateTsPath);
             }
 
-            // Ensure dependencies are installed via Bun
-            await EnsureDependenciesAsync();
+            if (!_fileSystem.Directory.Exists(_fileSystem.Path.Combine(_cliDirectory, "node_modules")))
+            {
+                throw new InvalidOperationException(
+                    "The packages of the Angular calculator CLI are not installed. Run once: "
+                    + "cd tests/tools/angular-parity-fixtures && bun install --frozen-lockfile --ignore-scripts");
+            }
 
             _initialized = true;
         }
@@ -157,27 +159,6 @@ public sealed class AngularCalculatorClient : IAsyncInitializer, IAsyncDisposabl
                 },
                 ElapsedMs = stopwatch.ElapsedMilliseconds,
             };
-        }
-    }
-
-    private async Task EnsureDependenciesAsync()
-    {
-        var nodeModulesPath = _fileSystem.Path.Combine(_cliDirectory!, "node_modules");
-        if (_fileSystem.Directory.Exists(nodeModulesPath))
-        {
-            return;
-        }
-
-        // Run bun install (reads package.json, creates node_modules/)
-        var result = await Cli.Wrap("bun")
-            .WithArguments("install")
-            .WithWorkingDirectory(_cliDirectory!)
-            .ExecuteBufferedAsync();
-
-        if (result.ExitCode != 0)
-        {
-            throw new InvalidOperationException(
-                "bun install failed: " + result.StandardError);
         }
     }
 

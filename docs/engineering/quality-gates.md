@@ -8,12 +8,12 @@ performance evidence, and completion claims.
 This is the text of
 [opencode-sdk-dotnet](https://github.com/opencode-dotnet/opencode-sdk-dotnet/blob/72178a459b0d0f749d11633bcba3330175e075e4/docs/engineering/quality-gates.md).
 Only names, tools and measured numbers differ, and what has no counterpart here is left out; the last section lists it.
+"Only in this repository" is our own.
 
 ## Assurance posture
 
 The repository is defensive and fail-closed by default. Guard public preconditions and local
-representability, assert internal invariants, and fail loudly rather than guess. A year, a month or a type that the
-parameters do not know is refused; it never gets the numbers of its neighbour.
+representability, assert internal invariants, and fail loudly rather than guess.
 
 Assurance intensity follows blast radius:
 
@@ -37,7 +37,7 @@ Roslyn rules classified `EnforceOnBuild.Never` plus deterministic import organiz
 relitigate or broadly weaken either side to make a change pass. Redundant rules are deliberate where
 their coverage differs or supplies defense in depth. When a rule misfires on valid code, use a
 narrowly scoped per-rule arbitration comment that names the winning rule or contract; never roll
-back the policy globally. `.editorconfig` contains the established pattern. A suppression of any
+back the policy globally. `.editorconfig` contains the established pattern ([example](#the-shape-of-an-arbitration)). A suppression of any
 kind follows the suppression policy in [slop-review.md](slop-review.md#suppression-policy).
 
 - A rule that cannot fire here but still costs build time is switched off compilation-wide in the
@@ -45,7 +45,7 @@ kind follows the suppression policy in [slop-review.md](slop-review.md#suppressi
   file-scoped `.editorconfig` severity hides the diagnostic, but the analyzer still runs: Roslyn
   skips an analyzer only when all its diagnostics are off for the whole compilation.
 - `LangVersion=15.0` and `AnalysisLevel=11.0` are deliberate numeric pins. Never replace either
-  with `latest`.
+  with `latest`. Future language changes move the numeric pin intentionally.
 - `GenerateDocumentationFile=true` is load-bearing because CLI builds do not report IDE0005
   consistently without it. Keep the adjacent guard comment in `Directory.Build.props`.
 - Analyzer package currency is manual. Since SDK 9, the build does not warn reliably when the
@@ -56,25 +56,13 @@ kind follows the suppression policy in [slop-review.md](slop-review.md#suppressi
   so build mechanically owns enabled warning/error diagnostics from every third-party analyzer.
 - MSBuild task warnings escalate too (`MSBuildTreatWarningsAsErrors`): `TreatWarningsAsErrors`
   reaches only the compiler, so a warning a target or task raises, such as SourceLink's missing
-  commit, would otherwise pass.
+  commit, would otherwise pass. The pack step names the package project, because a whole-solution
+  pack reaches the web playground's non-packable warning.
 - Product code uses `ConfigureAwait(false)`, triple-enforced by CA2007, MA0004 in `Always` mode,
   and VSTHRD111. Tests are exempt from all three rules.
 - `CA1502` attributes local functions declared in top-level statements to the compiler-generated
   `Main`, so a top-level `Program.cs` accumulates every mode's dispatch complexity onto one
   method. Split the dispatch into a named class instead of arbitrating the rule.
-
-### The shape of an arbitration
-
-One entry in the last section of `.editorconfig`, for the narrowest set of files:
-
-```ini
-# CA1716 flags Error as a Visual Basic keyword; Visual Basic callers write [Error], C# and F# callers are unaffected.
-# Winner: the name that the Result pattern is known by; CA1716 remains enabled for every other file.
-[src/Turkish.HRSolutions.SalaryCalculator/Common/Results/Error.cs]
-dotnet_diagnostic.CA1716.severity = none
-```
-
-It says why the rule is wrong **for this code**, which contract wins, and that the rule stays on elsewhere.
 
 ## Completion gate
 
@@ -96,13 +84,15 @@ dotnet test --configuration Release --no-build
 
 Extra steps by scope:
 
-- a trim, AOT, JSON or public type change also publishes and runs the native program (below);
+- a packaging, publishing, trim, AOT, JSON or public type change also publishes and runs the native program (below);
 - a change of the calculation or of what a result holds also runs the memory check (below);
 - a change of the parity scenarios or of `external/maas-hesaplama` also runs the live comparison
   ([testing.md](testing.md#commands)).
 
 Any local test run, check or gate, runs on an otherwise idle machine: a concurrent build, package install or second gate
 on the same machine can turn a measurement red without any change to the code. A red result is recorded before any rerun.
+A verdict never rides the clock (`testing.md`); a test whose hang guard a loaded host can still reach carries the keyless
+`[NotInParallel]`.
 
 A change limited to Markdown, `LICENSE`, and the files under `.github/` other than build inputs
 (workflows, issue and pull request templates) needs no local check; CI still runs. The README is an exception: its
@@ -130,7 +120,7 @@ The build is the semantic analyzer wall: compiler diagnostics, build-enforceable
 rules, third-party analyzers, and source-generator diagnostics run there for every target
 compilation. The local gate builds with the wall on. CI runs it once, in the lint job's Linux
 build; the three OS legs build with `RunAnalyzers=false`. Every OS compiles the same LF-normalized
-sources for the same targets.
+sources for the same targets, so running them again in each leg would find nothing new and cost most of its build time.
 The whitespace pass separately retains UTF-8, LF, final-newline, trailing-whitespace, and
 syntax-whitespace enforcement. The warning-level style pass retains deterministic import
 organization and every configured Roslyn style error, including rules classified
@@ -141,6 +131,10 @@ uses no diagnostic allow-list so future warning/error style rules remain covered
 never got a machine, or that was renamed or removed, is a failure and not a silence.
 
 ## Clone gate
+
+The detector ignores using directives and one anchored argument-guard line, `ArgumentNullException.ThrowIfNull(name);`.
+They carry no logic, so a guard prelude alone is never a clone, while a duplicated body around it
+still is.
 
 The lint job runs `dotnet run --file tools/salary-tool.cs -- verify-clones`: the pinned jscpd in
 `tools/jscpd/`, installed with Bun from its own lockfile, at a 50-token minimum over five
@@ -156,7 +150,75 @@ or re-tokened maps to the old fingerprint it replaces, with the fragments' locat
 after. Any other gain is a new clone: the body names the reason it stays and the change that will
 remove it. A shrinking baseline needs no reason.
 
-## Native AOT
+## Performance
+
+Performance is a standing concern weighted by artifact. Shipped hot paths target speed and zero
+avoidable allocation; tooling also avoids obvious redundant parsing, copying, buffering, and
+enumeration. Do not speculate: performance claims are settled by benchmarks in
+`tests/Turkish.HRSolutions.SalaryCalculator.Performance.Tests` with `MemoryDiagnoser` enabled.
+
+Performance changes carry exact before/after evidence. Intentional contract costs, such as twelve immutable months in
+every result, are not disguised as optimization opportunities. A claim quotes the exact bytes of the full JSON report, not
+a rounded `KB`. Every `GlobalSetup` refuses a request that does not give the result it claims to measure.
+
+Benchmark cadence follows scope. An increment-level check is targeted and cheap: filter to what the change touches and run
+`--job short` (`--job Dry` first when requests or benchmark code changed); its exact allocation columns are the before/after comparison, and its
+timings are indicative only — never quoted as evidence. The full suite under the default job runs
+as milestone evidence when an arc of work completes, from a clean copy outside the repository. Whatever the tier,
+before/after runs stay within one environment, one after the other on the same quiet machine, and
+allocation is the primary comparison. Benchmarks run on the host's own power plan; a host that needs a stable plan for a
+measurement window sets it itself. [Performance](performance.md) keeps the results.
+
+**The allocation gate.** What the library allocates is compared with
+`tests/Turkish.HRSolutions.SalaryCalculator.Performance.Tests/allocation-baseline.tsv`: one line per runtime and case, with
+the bytes. The tolerance is 16 bytes. Its numbers come from CI's machines. `check-allocations` fails a case above its tolerance, and also one below it, so that
+a saving is recorded and cannot be lost again. A measured case without a line fails, and so does an expected
+case that was not measured. Time is never judged in CI. The CI job "Memory" measures every case on both runtimes on each
+change; it does not use `--job dry`, because a dry run's single call counts the warm-up. `AllocationTests` and the native
+program check the same limit without BenchmarkDotNet: a year of the plain cases stays below 6,000 bytes. Work that stops
+and starts again in many brackets costs a few lists more.
+
+Before each release the full suite runs for the release commit and for the release before it, on
+one machine, and the comparison of allocation and time is read before the release is published. The first release has
+nothing to compare with.
+
+To record new numbers, download the run's artifact and write it with `--update-baseline`; then commit the file
+and give the reason in the pull request.
+After a renamed or removed benchmark, delete its line. Give every run a folder of its own, because a report of an earlier
+run would count too.
+
+```bash
+dotnet run --project tests/Turkish.HRSolutions.SalaryCalculator.Performance.Tests -c Release -f net11.0 -- \
+  --filter '*' --job short --runtimes net10.0 net11.0 --artifacts .benchmarks/<run-name>
+dotnet run --file tools/salary-tool.cs -- check-allocations .benchmarks/<run-name>
+dotnet run --file tools/salary-tool.cs -- compare-benchmarks .benchmarks/<before-run> .benchmarks/<after-run>
+
+# Record the numbers of a CI run
+gh run download <run-id> --name benchmarks --dir .benchmarks/ci/results
+dotnet run --file tools/salary-tool.cs -- check-allocations .benchmarks/ci --update-baseline
+```
+
+`--runtimes` is load-bearing: it labels each case with the runtime name, and `check-allocations` and `compare-benchmarks`
+join on exactly (runtime, case). A run without it is refused, and so is a run with a failed case.
+
+## Only in this repository
+
+A year, a month or a type that the parameters do not know is refused; it never gets the numbers of its neighbour.
+
+### The shape of an arbitration
+
+One entry in the last section of `.editorconfig`, for the narrowest set of files:
+
+```ini
+# CA1716 flags Error as a Visual Basic keyword; Visual Basic callers write [Error], C# and F# callers are unaffected.
+# Winner: the name that the Result pattern is known by; CA1716 remains enabled for every other file.
+[src/Turkish.HRSolutions.SalaryCalculator/Common/Results/Error.cs]
+dotnet_diagnostic.CA1716.severity = none
+```
+
+It says why the rule is wrong **for this code**, which contract wins, and that the rule stays on elsewhere.
+
+### Native AOT
 
 A trim or AOT warning is an error and is never suppressed. Annotate the type or remove the reflection. CI publishes
 `tests/Turkish.HRSolutions.SalaryCalculator.AotConsumer` natively with the whole library in it and runs it: calculators
@@ -169,47 +231,6 @@ dotnet publish tests/Turkish.HRSolutions.SalaryCalculator.AotConsumer -c Release
 
 On Windows the publish needs the C++ linker: [developing-on-windows.md](developing-on-windows.md).
 
-## Performance
-
-Performance is a standing concern weighted by artifact. Shipped hot paths target speed and zero
-avoidable allocation; tooling also avoids obvious redundant parsing, copying, buffering, and
-enumeration. Do not speculate: performance claims are settled by benchmarks in
-`tests/Turkish.HRSolutions.SalaryCalculator.Performance.Tests` with `MemoryDiagnoser` enabled.
-
-Performance changes carry exact before/after evidence. Intentional contract costs, such as twelve immutable months in
-every result, are not disguised as optimization opportunities.
-
-Benchmark cadence follows scope. An increment-level check is targeted and cheap: filter to what the change touches and run
-`--job short`; its exact allocation columns are the before/after comparison, and its
-timings are indicative only — never quoted as evidence. The full suite under the default job runs
-as milestone evidence when an arc of work completes, from a clean copy outside the repository. Whatever the tier,
-before/after runs stay within one environment, one after the other on the same quiet machine, and
-allocation is the primary comparison. [Performance](performance.md) keeps the results.
-
-**The allocation gate.** What the library allocates is compared with
-`tests/Turkish.HRSolutions.SalaryCalculator.Performance.Tests/allocation-baseline.tsv`: one line per runtime and case, with
-the bytes. The tolerance is 16 bytes. `check-allocations` fails a case above its tolerance, and also one below it, so that
-a saving is recorded and cannot be lost again. A measured case without a line fails, and so does an expected
-case that was not measured. Time is never judged in CI. The CI job "Memory" measures every case on both runtimes on each
-change; it does not use `--job dry`, because a dry run's single call counts the warm-up. `AllocationTests` and the native
-program check the same limit without BenchmarkDotNet: a year of the plain cases stays below 6,000 bytes. Work that stops
-and starts again in many brackets costs a few lists more.
-
-To record new numbers, write them with `--update-baseline`; then commit the file and give the reason in the pull request.
-After a renamed or removed benchmark, delete its line. Give every run a folder of its own, because a report of an earlier
-run would count too.
-
-```bash
-dotnet run --project tests/Turkish.HRSolutions.SalaryCalculator.Performance.Tests -c Release -f net11.0 -- \
-  --filter '*' --job short --runtimes net10.0 net11.0 --artifacts .benchmarks/<run-name>
-dotnet run --file tools/salary-tool.cs -- check-allocations .benchmarks/<run-name>
-dotnet run --file tools/salary-tool.cs -- check-allocations .benchmarks/<run-name> --update-baseline
-dotnet run --file tools/salary-tool.cs -- compare-benchmarks .benchmarks/<before-run> .benchmarks/<after-run>
-```
-
-`--runtimes` is load-bearing: it labels each case with the runtime name, and `check-allocations` and `compare-benchmarks`
-join on exactly (runtime, case).
-
 ## Left out, and why
 
 | Rule of opencode-sdk-dotnet | Why not here |
@@ -218,7 +239,11 @@ join on exactly (runtime, case).
 | C# 15 on net472 | Comes with that target framework |
 | Reuse of a tested tree in the merge queue | No merge queue, by decision of the maintainer |
 | The pinned server, its Bun and ripgrep, and the switch for another Bun | No server. Bun runs only the clone detector and the live comparison |
-| The passes for service elections, the packed consumers and native AOT in the test suite; the measured number of test modules | No test here loads a machine for minutes. The native program is a CI job of its own |
+| The passes for service elections and native AOT in the test suite; the measured number of test modules | No test here loads a machine for minutes. The native program is a CI job of its own |
 | Generator checks and formatting of generated output; the generated scope of the clone gate | Nothing is generated |
 | The leg against the distributed server build | No server |
-| Component ladders, cold-start classes, wire columns and generator benchmarks | A calculation is one step of 30 to 400 µs without input or output |
+| Component ladders, wire columns and generator benchmarks | A calculation has no pipeline of components and no wire, and nothing is generated |
+
+These could apply and are not here yet; `../ROADMAP.md` has the work: the suppression ledger, the guards over test code,
+`DOTNET_CLI_HOME` and comments, the test roster, hang dumps and time limits, the ceilings, time limit and saved reports of the
+clone gate, package validation, a consumer built from the packed package, and a cold-start benchmark.

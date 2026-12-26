@@ -54,7 +54,7 @@ See [`testing.md` §1](https://github.com/Blind-Striker/turkish-salary-calculato
 
 Run from the repository root — see [`docs/engineering/quality-gates.md`](https://github.com/Blind-Striker/turkish-salary-calculator/blob/master/docs/engineering/quality-gates.md#completion-gate):
 
-- [ ] The local check in `quality-gates.md` passes
+- [ ] The local check in `quality-gates.md` passes, or the documented exemption applies
 
 ## 📚 Documentation
 
@@ -93,6 +93,7 @@ List any new dependencies or version changes.
 - [ ] Public API compatibility
 - [ ] Both target frameworks, and native AOT
 - [ ] Refusals: an input that must not give an amount
+- [ ] Security implications (parameter files, the build and release workflows)
 - [ ] Tests: a real defect that nothing catches, such as a refusal path, or a new test that protects nothing
 - [ ] Documentation completeness
 

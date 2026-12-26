@@ -18,7 +18,7 @@ our own.
 | Current architecture | `docs/architecture/` | Normative current technical decisions, and how the law is read |
 | Current engineering practice | `docs/engineering/` | Normative current authoring, quality, workflow, and documentation rules |
 | Decision rationale | `docs/adr/` | Accepted decision context, trade-offs, consequences, and reversal triggers |
-| Domain vocabulary | `GLOSSARY.md` | Current terms, Turkish and English, and explicitly avoided synonyms. No code |
+| Domain vocabulary | `GLOSSARY.md` | Current terms, Turkish and English, and explicitly avoided synonyms |
 | Operational state | `docs/ROADMAP.md` | What is next, open, and known to be incomplete; shrinks as work lands |
 | Consumer documentation | `README.md`, `CHANGELOG.md` | How to use the shipped package, complete on its own (Consumer documentation, below) |
 
@@ -85,7 +85,7 @@ live Git and GitHub, then deleted when the follow-up ships or a newer handoff su
 - `CHANGELOG.md` gets an entry under `[Unreleased]` for every user-facing change, in the same pull
   request. A released section is the delta from the previous published package: it states the
   status quo a consumer upgrading from that package meets, never the order of intermediate commits.
-  A change of an amount names the rule of the law behind it.
+  A breaking change stands under `### 💥 Breaking changes`. A change of an amount names the rule of the law behind it.
 - Consumer documentation names the law where its rule matters, but never sends a
   reader to the law, to another calculator or to the Angular project to learn how the library behaves; what a consumer
   needs is stated here.
@@ -97,12 +97,14 @@ live Git and GitHub, then deleted when the follow-up ships or a newer handoff su
   Gazete_).
 - Documents and code are in English. Turkish terms stand beside the English ones in the glossary.
 - Plans, reports and hand-overs do not belong here.
+- The glossary holds no code. Finished work leaves the roadmap; `CHANGELOG.md` keeps it.
 
 ## Left out, and why
 
 | Rule of opencode-sdk-dotnet | Why not here |
 |---|---|
-| Protocol provenance, install instructions and pin mentions, curation rows | No protocol and no pin |
+| Protocol provenance and `### 🔌 Protocol changes`, install instructions and pin mentions, curation rows | No protocol and no pin |
+| The marker for a deliberate fragment of code | `ReadmeExamplesTests` compares every example and knows no exception |
 | `docs/guide/` | The README is short enough to hold everything. A guide begins when it is not |
 | The private companion repository and citations from it | There is none |
-| Status through BadgeSmith | No badge service is connected, and no package is published |
+| Status through BadgeSmith | The rule binds the repositories of the opencode-dotnet organization |

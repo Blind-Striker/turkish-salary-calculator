@@ -1,25 +1,94 @@
 name: Bug report
-description: Anything else that does not work as documented
+description: Something in the library behaves differently than documented
 labels: ["bug", "needs-triage"]
 body:
+  - type: markdown
+    attributes:
+      value: |
+        Before filing: if the library returns an amount that you do not expect, use the
+        [wrong-amount form](https://github.com/Blind-Striker/turkish-salary-calculator/issues/new?template=wrong_amount.yml) instead.
+
   - type: textarea
     id: what-happened
     attributes:
-      label: What happened, and what did you expect?
+      label: What happened, and what did you expect instead?
     validations:
       required: true
 
   - type: textarea
     id: repro
     attributes:
-      label: The smallest code that shows it
+      label: Minimal reproduction
+      description: The smallest snippet that shows it. Remove everything that identifies a person or a company.
       render: csharp
+      value: |
+        using Turkish.HRSolutions.SalaryCalculator;
+        using Turkish.HRSolutions.SalaryCalculator.Application.Extensions;
+
+        var result = SalaryCalculatorBuilder.Create().UseGrossToNet.ForYear(2026).Calculate(60_000m);
     validations:
       required: true
 
   - type: input
     id: version
     attributes:
-      label: Package version or commit, and target framework
+      label: Package version or commit
     validations:
       required: true
+
+  - type: dropdown
+    id: package-source
+    attributes:
+      label: Where did the library come from?
+      options:
+        - NuGet.org
+        - Built from source
+    validations:
+      required: true
+
+  - type: input
+    id: tfm
+    attributes:
+      label: Target framework
+      placeholder: net10.0
+    validations:
+      required: true
+
+  - type: input
+    id: os
+    attributes:
+      label: Operating system
+      placeholder: Windows 11 / Ubuntu 24.04 / macOS 15
+    validations:
+      required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Which part of the library?
+      options:
+        - A calculation or a rule of the law
+        - The builders and requests
+        - Results, errors and warnings
+        - Metadata for forms
+        - Dependency injection
+        - Own parameter files or providers
+        - Something else
+    validations:
+      required: true
+
+  - type: textarea
+    id: errors
+    attributes:
+      label: Error message or stack trace
+      render: text
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before you submit
+      options:
+        - label: I searched existing issues for a duplicate
+          required: true
+        - label: I checked the known gaps in the roadmap
+          required: true

@@ -2,7 +2,7 @@
 
 What changes for a user of the library, by version. The format follows [Keep a Changelog](https://keepachangelog.com/).
 
-## Unreleased
+## [Unreleased]
 
 Nothing has been published yet. This is what the first release contains.
 

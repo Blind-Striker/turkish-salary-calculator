@@ -25,7 +25,7 @@ private helper's name, test internals, a local refactor). **Decide and move on.*
 PR description only if a reviewer might wonder.
 
 A departure from what the law says is never level 0, even where canon is
-silent: how the library reads an unclear rule is the maintainer's decision (`../architecture/calculation.md`, ADR-0001).
+silent: whether to depart from it, and how the library reads an unclear rule, is the maintainer's decision (`../architecture/calculation.md`, ADR-0001).
 Bring it as level 2 with the evidence, the options, and a recommendation, and wait.
 
 ### Level 1 — Recorded fallback
@@ -47,7 +47,7 @@ correction to the maintainer; on approval, the document is corrected in place an
 task resumes. A correction that does not land in
 this change gets a record under the findings rule in `workflow.md`.
 
-Vision and reference documents that no approved plan binds are not protocol subjects: contradicting one is a level-0 note
+Design explorations and specs that no approved plan binds are not protocol subjects: contradicting one is a level-0 note
 in the PR, and the document is corrected opportunistically. A binding constraint of the plan the
 maintainer approved for the current work (a named mechanism, order, or scope) is not reference
 material: contradicting it is level 2, and the mechanism is never swapped without the maintainer.

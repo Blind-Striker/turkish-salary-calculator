@@ -26,7 +26,8 @@ All three must hold:
 3. **A real trade-off** — genuine alternatives existed and one was chosen for specific reasons.
 
 If any leg is missing, skip the ADR: current conventions and process rules belong in the relevant
-`docs/engineering/` home, and current architecture in `docs/architecture/`.
+`docs/engineering/` home, current architecture in `docs/architecture/`, and a dated finding about the law beside its
+rule in `docs/architecture/calculation.md`.
 
 ## Format
 

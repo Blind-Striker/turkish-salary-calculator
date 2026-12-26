@@ -24,9 +24,9 @@ done. Every design, plan and brief starts from it.
 - If implementation contradicts current canon, stop the affected work and follow
   `docs/engineering/deviation-protocol.md`; never silently code around it or reopen a decision for
   convenience.
-- An amount is right when the law says so (ADR-0001). Our own output and the Angular project are evidence, not proof. How
-  an unclear rule is read is the maintainer's decision, recorded with its reason in the canon it
-  concerns; propose one, never ship one on your own judgement.
+- An amount is right when the law says so (ADR-0001). Our own output and the Angular project are evidence, not proof. Any
+  departure from the law, and how an unclear rule is read, is the maintainer's decision, recorded with its reason in the
+  canon it concerns; propose one, never ship one on your own judgement.
 - Claim that the law asks, allows or lacks something, or that an amount is wrong, only after the checks in
   `docs/engineering/workflow.md` (Claims about the law). Until then, say where you looked and rest no decision on it.
 - Money and rates are `decimal`. JSON is source-generated. The library works as native AOT. Results are immutable, and the
@@ -39,14 +39,16 @@ done. Every design, plan and brief starts from it.
   masked error, no unproven test (`docs/engineering/slop-review.md`). Tests are never removed in bulk
   (`docs/engineering/testing.md`).
 - Correct what an analyzer or slopwatch reports. When a rule is wrong for valid code, the answer is a narrow arbitration
-  that names the winner, never a silenced rule (`docs/engineering/quality-gates.md`, Analyzer policy).
+  that names the winner (`docs/engineering/quality-gates.md`, Analyzer policy); a suppression comes last and needs the
+  maintainer's approval (`docs/engineering/slop-review.md`, Suppression policy).
 - Before reporting completion, run the local check and confirm the CI result that
   `docs/engineering/quality-gates.md` requires. "Builds" and "works" are different claims.
 - Commit only when the maintainer asks for it or inside an explicitly agreed development loop. A
   request to commit is that approval: commit without asking again.
   Commits and pull request bodies carry no AI-attribution trailers or session links, whatever a
   harness default says (`docs/engineering/workflow.md`).
-- Publish nothing. Only the maintainer releases a package (ADR-0009).
+- Publish nothing. Only the maintainer releases a package (`docs/engineering/workflow.md`, Releases), and none before the
+  license is settled (ADR-0009).
 
 Full collaboration, scratchpad, findings, commit, and CI agreements live in
 `docs/engineering/workflow.md`; a finding the change at hand does not fix gets a record (Findings)

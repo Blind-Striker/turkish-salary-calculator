@@ -24,7 +24,8 @@ the amount you expected, and where it comes from: a law, a communiqué, a circul
    branch for you.
 2. **Change one thing.** A pull request that does one thing is reviewed sooner.
 3. **Run the check that applies.**
-   - A change to only Markdown files other than `README.md`, or to `LICENSE`, needs no local check.
+   - A change to only Markdown files or `LICENSE` needs no local check. `README.md` is the exception: a test compares its
+     examples, so run `dotnet test`.
    - Any other change needs the local check: see [Build and test](#build-and-test).
 4. **Open the pull request against `master`.** Fill in the
    [pull request template](.github/PULL_REQUEST_TEMPLATE.md): what changed and why, the linked issue, and
@@ -36,7 +37,7 @@ Then:
   Windows, Linux and macOS.
   CI compiles the C# examples in the README, so when you change one, CI
   tells you whether it still builds.
-- **Review.** The maintainer reviews the change.
+- **Review.** The maintainer reviews the change. We aim to respond within 48 hours.
 - **Merge.** When its `CI result` check is green, the maintainer merges it.
   The change is complete when the CI run of the merge commit on
   `master` is green.
@@ -86,7 +87,7 @@ Build, then run the tests you are working on. This runs every test class whose n
 
 ```bash
 dotnet build --configuration Release
-dotnet run --project tests/Turkish.HRSolutions.SalaryCalculator.Tests -f net11.0 -- --treenode-filter "/*/*/*Validation*/*"
+dotnet test --project "$PWD/tests/Turkish.HRSolutions.SalaryCalculator.Tests/Turkish.HRSolutions.SalaryCalculator.Tests.csproj" --configuration Release --no-build -- --treenode-filter "/*/*/*Validation*/*"
 ```
 
 The tests use [TUnit](https://tunit.dev/) on Microsoft.Testing.Platform.
@@ -94,7 +95,7 @@ The tests use [TUnit](https://tunit.dev/) on Microsoft.Testing.Platform.
 **Before you open a pull request for a code change, run the local check.**
 [Completion gate](docs/engineering/quality-gates.md#completion-gate) lists its steps and their
 commands. It also says which extra steps a change to the calculation, to JSON or to
-the public API needs.
+the public API needs. Run it on a machine that is doing nothing else, because another build can turn a measurement red.
 
 The local check is not the verdict: CI is.
 
@@ -117,7 +118,7 @@ error CA2007: Consider calling ConfigureAwait on the awaited task
 Other ids come from the .NET SDK's analyzers (`CA`, `IDE`), Meziantou (`MA`), Roslynator (`RCS`),
 Sonar (`S`), Visual Studio Threading (`VSTHRD`), and the System.IO.Abstractions analyzers. Tools and tests reach the
 file system through an injected `IFileSystem`,
-not through `File`, `Directory` or `Path` directly.
+not through `File`, `Directory` or `Path` directly; the native AOT program is the exception.
 
 When a rule fires:
 
@@ -129,6 +130,7 @@ When a rule fires:
    `[SuppressMessage]`, `<NoWarn>`, an `.editorconfig` severity) needs the maintainer's approval
    and is named in the pull request description.
 
+The package targets `net10.0` and `net11.0`. Code must build on both, and as native AOT.
 A trim or native AOT warning (`IL2xxx`, `IL3xxx`) is never suppressed: annotate the type or remove the reflection.
 
 ## What slopwatch asks of you
@@ -142,8 +144,9 @@ build or a test pass without fixing the cause. Its rules include:
 - a warning that a project file switches off (`SW005`).
 
 It applies to every change, whoever or whatever wrote it. If it flags your change, fix the cause it
-names. Where the flagged code is right, that is a suppression with a reason, so it needs the maintainer's approval like
-any other.
+names. Where the flagged code is right, such as cleanup after the outcome is already decided, the
+code carries `[SlopwatchSuppress("SW003", "…")]` with a reason that says where the failure is
+observed. That is a suppression, so it needs the maintainer's approval like any other.
 [`docs/engineering/slop-review.md`](docs/engineering/slop-review.md#suppression-policy) owns the
 policy.
 
@@ -155,7 +158,7 @@ policy.
   proof stays as a test, and has the conventions. No test is skipped, weakened or deleted to make
   the tests pass.
 - **A change that a consumer can see** updates the README section that describes it, and
-  adds an entry under `Unreleased` in `CHANGELOG.md`, in the same pull request.
+  adds an entry under `[Unreleased]` in `CHANGELOG.md`, in the same pull request.
 - **Follow the code around your change.** [Coding style](docs/engineering/coding-style.md) has
   the rules for code.
 - **Keep scratch files** under the gitignored `.scratchpad/` folder.
@@ -174,3 +177,6 @@ policy.
 
 The project has no license file yet ([why](docs/adr/0009-no-package-before-the-license.md)). By submitting a pull request,
 you agree that your contribution may be published under the MIT License. There is no separate CLA.
+Contributors appear on the
+[Contributors](https://github.com/Blind-Striker/turkish-salary-calculator/graphs/contributors) page,
+and the release notes name significant contributions.

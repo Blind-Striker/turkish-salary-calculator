@@ -7,7 +7,7 @@ is_global = true
 # VSTHRD010 (invoke single-threaded types on the main thread) cannot fire in this repository. It
 # reports a member only when a vs-threading.MembersRequiringMainThread or
 # vs-threading.MainThreadAssertingMethods list names it. Microsoft.VisualStudio.Threading.Analyzers
-# 18.7.23 ships the first list empty and the second with only WPF's Dispatcher.VerifyAccess, and no
+# 18.13.4 ships the first list empty and the second with only WPF's Dispatcher.VerifyAccess, and no
 # project references WPF or the Visual Studio SDK. The analyzer has no early exit, so it runs on every
 # compilation; opencode-sdk-dotnet measured 7-12% of its analyzer time.
 # Winner: the absence of main-thread-affine types. Remove this entry when a vs-threading.*.txt list,

@@ -22,17 +22,24 @@ with "'vswhere.exe' is not recognized" inside the linker command and then MSB307
 `C:\Program Files (x86)\Microsoft Visual Studio\Installer` on that process's `PATH` rather than
 clearing the variable.
 
-CI publishes the native program on Linux only. A result from Windows is evidence that CI does not have; say so in the pull
-request.
-
 ## Driving WSL from a Windows shell
 
 Put the WSL side in a script file and run it as `MSYS_NO_PATHCONV=1 wsl.exe -- bash
 /mnt/c/<path>.sh` — Git Bash otherwise mangles the quoting and rewrites `/tmp` paths into Windows
 ones.
 
+Clone into the WSL filesystem instead of reusing the Windows checkout over `/mnt/<drive>`: one
+shared `tools/jscpd/node_modules` holds the platform package of whichever OS installed last,
+so the two installs clobber each other's binary.
+
+## Only in this repository
+
+CI publishes the native program on Linux only. A result from Windows is evidence that CI does not have; say so in the pull
+request.
+
 ## Left out, and why
 
 | Rule of opencode-sdk-dotnet | Why not here |
 |---|---|
-| The machine-wide opencode configuration, provider variables, live legs against a server in WSL | No server |
+| The machine-wide opencode configuration, provider variables, live legs against a server in WSL, stopping it by pattern, the switch for another Bun | No server |
+| The packed-consumer fixture that sets `PATH` itself | There is no packed consumer yet |

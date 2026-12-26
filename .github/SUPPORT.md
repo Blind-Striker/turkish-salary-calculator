@@ -39,7 +39,7 @@ Never report a vulnerability in a public issue. Follow the private reporting ins
 
 ## Support policy
 
-**Package versions.** Only the latest release on NuGet.org is supported.
+**Package versions.** Only the latest release on NuGet.org is supported; until the first one, it is `master`.
 
 **.NET versions.** Support covers the runtimes the package targets: .NET 10 and .NET 11.
 

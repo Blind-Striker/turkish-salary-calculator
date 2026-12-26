@@ -33,6 +33,7 @@ the same failure:
 - a payroll amount, a rate, a limit or the date on which one changed;
 - the public API and the format of the parameter files;
 - a refusal: an input, a year or a parameter file that must not give an amount;
+- process behaviour, cancellation and the release of resources, in the repository's tools;
 - rare data that a consumer can receive, such as an unknown employee type or a month without a wage.
 
 Keep a test that alone catches a product regression, whichever folder it lives in. Test a helper
@@ -76,8 +77,9 @@ sized to need:
 
 ### Test layout
 
-- A test mirrors its subject's source path below `Unit/`: `Application/Services/SalaryCalculator.cs` is tested in
-  `Unit/Application/Services/SalaryCalculatorTests.cs`. Test namespaces follow test folders, so a test folder named
+- A test mirrors its subject's source path with every `Internal` segment dropped, in the library's test project below
+  `Unit/`: `Application/Validation/CapabilityPolicy.cs` is tested in
+  `Unit/Application/Validation/CapabilityPolicyTests.cs`. Test namespaces follow test folders, so a test folder named
   like a BCL type shadows it there.
 - A helper or fixture used by one slice lives in that slice's folder. Helpers and fixtures used by several slices stay in
   the test project's root `Support/` and `Fixtures/`. There is no separate test-support project.
@@ -88,8 +90,8 @@ sized to need:
 
 ## 2. Filesystem rule
 
-**One library supplies the repository's only filesystem double** through the shared
-`System.IO.Abstractions.IFileSystem` contract (the TestableIO analyzer enforces it wherever an abstractions assembly is
+**TestableIO supplies the repository's only filesystem double** through the shared
+`System.IO.Abstractions.IFileSystem` contract (sealed decision; its analyzer enforces it wherever an abstractions assembly is
 referenced — even test code reaches `Path` through `IFileSystem.Path`):
 
 - Unit and contract tests: `MockFileSystem`.
@@ -100,15 +102,16 @@ referenced — even test code reaches `Path` through `IFileSystem.Path`):
   the same fake with a failure, not a second one.
 - Repository tooling and tests consume `IFileSystem` directly. The shipped library carries no
   filesystem-abstraction dependency: the file access it performs sits behind its own internal
-  seam, `IParameterSource`. `FileParameterSource` is the only type that opens a file. A test that gives the library its own
-  parameter file goes through the public door, so it writes a real one, through `TemporaryFile`.
+  seam, `IParameterSource`. `FileParameterSource` is the only type that opens a file. A unit test hands
+  the library its text through that seam. Only a test that goes through the public door (`FromFiles`, a file provider)
+  writes a real file, through `TemporaryFile`.
 
 ## 3. Test data policy — no inline dumps
 
 **Raw JSON/XML/string-literal dumps pasted inline in test methods are forbidden.** A
 test body states *intent*; the data it runs on lives in one of three sanctioned homes:
 
-1. **Fixture files** — in the folder of the slice that uses them, or the test
+1. **Fixture files**, copied beside the test program — in the folder of the slice that uses them, or the test
    project's root `Fixtures/` when several slices share them, loaded by name. The default for file-shaped data:
    one small file per quirk, named for the construct it isolates, reviewable on its own.
 2. **Typed builders** — for variation families where files would multiply: red tests
@@ -129,13 +132,13 @@ goes through 1 or 2.
 
 Representative fixtures prove runtime behavior, not exhaustive coverage of the law. Do not
 invent one hand-written payroll per branch and call that breadth: `EveryParameterHasAWitnessTests` checks
-mechanically that each number of the parameter files is covered, while a small corpus of sourced payrolls gives the
+mechanically that each number of the parameter files on which an amount depends is covered, while a small corpus of sourced payrolls gives the
 amounts. Documentation states the observed count rather than projecting completeness onto it.
 
 ## 4. Fakes and mocks
 
 - **Substitute at seams only** (over interfaces). Records, value objects, and
-  pure classes are constructed, never mocked. No mocking library is referenced: the three provider interfaces are the only
+  pure classes are constructed, never mocked. No mocking library is referenced: the two provider interfaces and `IParameterSource` are the only
   seams, and the parameter files are a better fake than a mock.
 - **Never hand-build types you do not own** where a published contract can be exercised
   instead: a parameter set is read by the library's own reader, not assembled in a test. This is the authorship side of
@@ -161,8 +164,9 @@ amounts. Documentation states the observed count rather than projecting complete
 - Parallel keys and `[NotInParallel]` order tests inside one host only, while the hosts of one
   run — one per target framework — run at the same time. A resource two hosts must not use at
   once takes a named lock that the operating system releases with a dead holder. A test whose load a runner cannot carry
-  beside another host's timed tests runs in a pass of its own (`quality-gates.md`).
-- A test that starts processes or compiles carries a `[ParallelLimiter<…>]` of its own
+  beside another host's timed tests carries a category, and the gate runs that category in a pass of its own. No test
+  needs one today.
+- Parallel tests that start processes or compile carry a `[ParallelLimiter<…>]` of its own
   (`AngularParityParallelLimit`), because more of them at once only starve the hosts beside it.
 - A test releases every thread, handle and process it starts, directly or through a process it launches.
 - A test does not block a thread-pool thread on a release that another pool item must perform; it
@@ -175,9 +179,9 @@ amounts. Documentation states the observed count rather than projecting complete
 
 ## 6. The outside process is hermetic
 
-The live comparison starts the Angular project under Bun. That process calculates from what the fixture sends it and from
-the pinned submodule, and from nothing else on the machine. No test, and no developer running `dotnet test`, exports
-anything to make that true.
+The live comparison starts the Angular project under Bun. That process gets its input from the fixture and its code from
+the pinned submodule. It inherits the environment of the test run, and nothing in it is read. No test, and no developer
+running `dotnet test`, exports anything to make that true.
 
 - **Fail fast, never skip.** A missing submodule or a missing install is an instructive error that names the command to
   run, not a skipped test.
@@ -186,23 +190,25 @@ anything to make that true.
   handles.
 - **A cleanup that can fail stands in a fixture, an `[After]` hook or a `using`,** not in `Dispose` or `DisposeAsync` of
   the test class: TUnit drops an exception from there without a word, and the run stays green.
-- **The event decides a verdict, never the clock.** Every upper bound in a test is a hang guard: it decides no verdict,
-  and only a hang reaches it.
+- **The event decides a verdict, never the clock.** A test whose verdict rests on a product bound
+  passing, or not passing, runs that bound on a manual `TimeProvider`, which moves only when the test
+  moves it, and moves it only after the event the verdict rests on. A test that needs the bound running first waits for
+  the timer to be created. Every other upper bound in a test is a hang guard: it decides no verdict, and only a
+  hang reaches it.
 - **A wrapper's deadline stays above the bound it wraps.** When a test helper wraps an operation
   that has its own named bound, the wrapper's deadline stays above that bound, so the named failure
   is the one reported.
-- **No test calls a website.** Results of public calculators are read once by a person, recorded with their date, and
-  compared from the record. The calculator may change or disappear; the record does not.
 
 ## 7. Anti-patterns (never)
 
 - Inline data dumps (§3).
-- Real file I/O in a unit or contract test; raw `System.IO` anywhere in tests. A parameter file
-  that the public door opens (§2) is the one exception.
+- Real file I/O in a unit or contract test; raw `System.IO` anywhere in tests. Fixture files
+  beside the test program and a parameter file that the public door opens (§2) are the exceptions.
 - Count assertions against the parameter files — a count describes one state of the law, and a
   count test turns every legitimate new year into noise.
 - `Skip`. This document sanctions no skip mechanism; a missing prerequisite is an instructive
-  failure (§6).
+  failure (§6). A platform-gated leg is not a skip: it asserts the arm the platform can reach,
+  names the branch it took, and both branches assert.
 - Retrying, widening a bound for, or quarantining a flaky test. A flaky test is fixed at its root
   cause; a test is deleted only with evidence that its subject is gone, that another test proves
   the same thing, or that it protects nothing §1 names.
@@ -215,7 +221,7 @@ anything to make that true.
 
 A change to a rule about permissions, security, data loss, writes to a user's machine, or about work
 that never ends or ends with a wrong or incomplete result carries one mutation proof for each rule
-that it changes. A payroll amount that is not what the law says is a wrong result. Other changes need none. A planted
+that it changes. Other changes need none. A planted
 fault that no test notices gets a test only when the behaviour is promised; otherwise one sentence in the pull request
 says that it is not.
 
@@ -240,7 +246,8 @@ anyone relies on them.
 ## 9. Only in this repository
 
 **An amount is right when the law or an independent calculator confirms it, not when it equals our own output.** Two
-implementations that agree can both be wrong, and here they were.
+implementations that agree can both be wrong, and here they were. An amount that is not what the law says is a wrong
+result in the sense of section 8.
 
 | Layer | Question | Runs |
 |---|---|---|
@@ -258,19 +265,24 @@ A **witness** is a calculation whose answer comes from the law or from somebody 
 
 - `LawExamples.cs` is the answer key, rule by rule: worked examples of the communiqués, official tables, both sides of every
   date on which a rule changed, and payrolls that must be refused. **A new edge case is a new row here**, with its source.
-- `calculator-references.tsv` and `rnd-references.tsv` are results of public calculators, with the date they were read.
-- `EveryParameterHasAWitnessTests` changes every number of the two parameter files, one at a time. When no witness notices,
-  it fails and names the number. It shows that a wrong number is noticed; that the present one is right follows from the
+- `calculator-references.tsv` and `rnd-references.tsv` are results of public calculators; the scenario type names the
+  day on which they were read. **No test calls a website:** the calculator may change or disappear, the record does not.
+- `EveryParameterHasAWitnessTests` changes every number of the two parameter files, one at a time, except the few on which
+  no amount depends and which the test names. When no witness notices, it fails and names the number. It shows that a wrong number is noticed; that the present one is right follows from the
   witnesses. It also decides how many rows are enough: a row that adds no rule, no boundary and no number is one too
   many.
-- `EveryCombinationTests` runs every year, type, family, disability, number of days and wage level. It checks no amount, only
+- `EveryCombinationTests` runs every year and type with a selection of families, disability, days and wage levels. It checks no amount, only
   promises: nothing is negative, no money comes from nowhere, the way back finds the same gross, a higher wage never pays less.
 - `Parity/angular-outputs.jsonl` holds inputs and outputs of the Angular project. Only `AngularRecorder` writes it. Read
   the diff before you commit a new recording.
 - A difference that the law explains is listed in the test, with the rule. A difference without a rule is a bug.
 
 Test through the public door. The expected amount comes from the law, a public calculator or a computation that is written
-out in the test; never paste our own output. Compare amounts to one kuruş.
+out in the test; never paste our own output. Compare amounts to one kuruş; a public calculator that rounds
+before it adds gets the tolerance that its scenario type names and explains.
+
+`[Explicit]` marks the live comparison and the recorder, because they need Bun and the submodule: a plain `dotnet test`
+does not run them, and CI runs the comparison by name with a minimum number of tests.
 
 ### Commands
 
@@ -281,7 +293,9 @@ dotnet test
 # One class, or one test
 dotnet run --project tests/Turkish.HRSolutions.SalaryCalculator.Tests -f net11.0 -- --treenode-filter "/*/*/RequestValidationTests/*"
 
-# The live comparison: needs Bun and the submodule (git submodule update --init)
+# The live comparison: needs Bun and, once, these two lines
+git submodule update --init
+(cd tests/tools/angular-parity-fixtures && bun install --frozen-lockfile --ignore-scripts)
 dotnet run --project tests/Turkish.HRSolutions.SalaryCalculator.Tests -f net11.0 -- --treenode-filter "/*/*/AngularParityTests/*"
 
 # Record the Angular outputs again: after an update of external/maas-hesaplama, or for a new scenario
@@ -298,7 +312,13 @@ that it does not have; use the witnesses for that.
 
 | Rule of opencode-sdk-dotnet | Why not here |
 |---|---|
-| §1: the wire contract, secrets, process behaviour and the generator in the list of last tests | The library has none of them. The amounts, the parameter files and the refusals stand there instead |
+| §1: the wire contract, secrets and the generator in the list of last tests | There are none. The amounts, the parameter files and the refusals stand there instead |
+| §1: test files that several projects compile through links (`tests/Shared/`) | No file is shared yet |
+| §3: fixtures as embedded resources | They are copied beside the test program, because the parameter files that ship with the library are tested as files |
 | §3: generated record readers, bound-model corpus, transport and union tests | Nothing is generated, and nothing goes over a wire |
 | §5: emitter snapshots, the launcher's exit watches, handle census and sampling-gap detector, shared SDK compilations | They test the launcher and the generator |
 | §6: isolation of the OpenCode server (environment map, scrubbed credentials, machine-wide configuration, run roots, model discovery, client locations, plugin tests, another build of the server) | No server. The rules that hold for any outside process stayed |
+| §6: cleanup steps with a budget of their own, each timed | The one outside process ends by itself after each answer |
+
+The guards that enforce sections 1, 3, 5 and 7 in the original are not here yet. They are the current work in
+`../ROADMAP.md`.

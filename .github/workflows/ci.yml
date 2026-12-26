@@ -95,6 +95,9 @@ jobs:
         with:
           bun-version: 1.5.0
 
+      - name: Install the packages of the Angular calculator CLI
+        run: cd tests/tools/angular-parity-fixtures && bun install --frozen-lockfile --ignore-scripts
+
       - name: Compare
         run: >
           dotnet run --project tests/Turkish.HRSolutions.SalaryCalculator.Tests --configuration Release --framework net11.0

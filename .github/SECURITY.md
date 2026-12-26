@@ -52,7 +52,7 @@ and anything in the build or release that lets somebody else's code into a packa
 
 ## Response Timeline
 
-We aim to respond to security vulnerability reports within **48 hours** and will keep you informed
+We will respond to security vulnerability reports within **48 hours** and will keep you informed
 throughout the process of fixing the vulnerability.
 
 ## Security Updates
