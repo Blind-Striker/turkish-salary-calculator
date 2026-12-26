@@ -2,7 +2,23 @@
   "CALCULATION_CONSTANTS": {
     "monthDayCount": 30,
     "stampTaxRate": 0.00759,
-    "additionalAgiFrom": 201610,
+    "additionalAgi": [
+      {
+        "firstMonth": 201610,
+        "lastMonth": 201612,
+        "netWageFloor": 1300.99
+      },
+      {
+        "firstMonth": 201709,
+        "lastMonth": 201712,
+        "netWageFloor": 1404.06
+      },
+      {
+        "firstMonth": 201801,
+        "lastMonth": 202112,
+        "netWageFloor": null
+      }
+    ],
     "teknokentWagesExemptUntil": 202101,
     "employee": {
       "SGKDeductionRate": 0.14,

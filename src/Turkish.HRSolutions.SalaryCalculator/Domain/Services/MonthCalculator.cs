@@ -67,10 +67,10 @@ internal readonly struct MonthCalculator
 
         if (parameters.IsAgiCalculationEnabled
             && !parameters.Year.MinWageEmployeeTaxExemption
-            && payrollMonth >= parameters.Constants.AdditionalAgiFrom
-            && input.WorkedDays == parameters.Constants.MonthDayCount)
+            && input.WorkedDays == parameters.Constants.MonthDayCount
+            && parameters.Constants.FindAdditionalAgi(payrollMonth) is { } additionalAgi)
         {
-            _netWageFloor = CalcNetMinimumWage(parameters, minGrossWage);
+            _netWageFloor = additionalAgi.NetWageFloor ?? CalcNetMinimumWage(parameters, minGrossWage);
         }
 
         if (parameters.EmployeeType.ResearchAndDevelopmentTaxExemption && employer.RnDWageCap is { } cap && input.ResearchAndDevelopmentDays > 0)
@@ -264,6 +264,16 @@ internal readonly struct MonthCalculator
 
     private decimal? FindGrossFromNet()
     {
+        // The additional AGI pays the same net wage for a range of salaries. The lowest one of them is the minimum wage.
+        if (_netWageFloor is not null && _parameters.IsAgiIncludedInNet)
+        {
+            var minimum = CalculateEmployee(_minGrossWage.Amount);
+            if (minimum.NetSalary + minimum.AgiAmount > _input.Amount - SearchTolerance)
+            {
+                return _minGrossWage.Amount;
+            }
+        }
+
         // The entered net salary is for a full month; a partial month pays its share.
         var desiredNet = _input.Amount * (_input.WorkedDays / (decimal)_parameters.Constants.MonthDayCount);
         var left = desiredNet / NetSearchFactor;

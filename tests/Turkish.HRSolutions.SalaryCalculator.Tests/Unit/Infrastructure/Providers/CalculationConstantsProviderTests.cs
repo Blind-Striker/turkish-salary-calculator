@@ -13,7 +13,7 @@ public sealed class CalculationConstantsProviderTests
                                      {
                                        "CALCULATION_CONSTANTS": {
                                          "monthDayCount": 30,
-                                         "stampTaxRate": 0.00759, "additionalAgiFrom": null, "teknokentWagesExemptUntil": null,
+                                         "stampTaxRate": 0.00759, "additionalAgi": [], "teknokentWagesExemptUntil": null,
                                          "employee": {
                                            "SGKDeductionRate": 0.14,
                                            "SGDPDeductionRate": 0.075,
@@ -149,10 +149,10 @@ public sealed class CalculationConstantsProviderTests
     [Arguments("201613")]
     public async Task FromFile_Should_RefuseAMonth_When_ItIsNotOne(string month)
     {
-        using var file = await TemporaryFile.CreateAsync(ValidJson.Replace("\"additionalAgiFrom\": null", "\"additionalAgiFrom\": " + month, StringComparison.Ordinal));
+        using var file = await TemporaryFile.CreateAsync(ValidJson.Replace("\"teknokentWagesExemptUntil\": null", "\"teknokentWagesExemptUntil\": " + month, StringComparison.Ordinal));
 
         var error = await Assert.That(CalculationConstantsProvider.FromFile(file.Path).LoadErrors).HasSingleItem();
 
-        await Assert.That(error.Message).Contains("additionalAgiFrom");
+        await Assert.That(error.Message).Contains("teknokentWagesExemptUntil");
     }
 }

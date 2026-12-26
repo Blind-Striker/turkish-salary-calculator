@@ -154,6 +154,15 @@ public static class LawExamples
         yield return FinalNet(ministry, Year(2020, 2_943m, single), 12, 2_324.70m);
         yield return FinalNet(ministry, Year(2021, 3_577.50m, single), 12, 2_825.90m);
 
+        // In 2016 and 2017 only the last months are covered. Earlier high wages push September 2016 and August 2017 into a higher
+        // bracket: 1,647 and 1,777.50 pay the ordinary 20 % and 27 %, with an AGI of 123.53 and 133.31.
+        var cutInSeptember2016 = MonthlyInput.FillForward((MonthsOfYear.January, 2_500m), (MonthsOfYear.September, 1_647m)).Value;
+        yield return FinalNet(c294 + ", article 1", Year(2016, 0m, single) with { Months = cutInSeptember2016 }, 9, 1_230.99m);
+        yield return FinalNet(c294 + ", article 1", Year(2016, 0m, single) with { Months = cutInSeptember2016 }, 10, 1_300.99m);
+        var cutInAugust2017 = MonthlyInput.FillForward((MonthsOfYear.January, 10_000m), (MonthsOfYear.August, 1_777.50m)).Value;
+        yield return FinalNet(c299 + ", article 1", Year(2017, 0m, single) with { Months = cutInAugust2017 }, 8, 1_222.76m);
+        yield return FinalNet(c299 + ", article 1", Year(2017, 0m, single) with { Months = cutInAugust2017 }, 9, 1_404.06m);
+
         // Article 14(8): nothing is made up when days without pay are the reason.
         var leaveInDecember = MonthlyInput.FillForward((MonthsOfYear.January, 2_029.50m, 30, 0), (MonthsOfYear.December, 2_029.50m, 20, 0)).Value;
         yield return Agi(c303 + ", article 14(8)", Year(2018, 0m, single) with { Months = leaveInDecember }, 12, 152.21m);
@@ -167,6 +176,13 @@ public static class LawExamples
         // The wish for the net minimum wage is met by the gross minimum wage in every month, not by a higher one.
         var netMinimumWage = Year(2021, 2_825.90m, single) with { Mode = CalculationMode.NetToGross, IsAgiIncludedInNet = true };
         yield return new LawExample(ministry, netMinimumWage, 12, "gross", static month => month.CalculatedGrossSalary, 3_577.50m);
+
+        // One kuruş more is a real wish: (2,825.91 - 268.3125 AGI) / (85 % x 80 % - 0.759 %) in the second bracket.
+        var oneKurusMore = netMinimumWage with { Months = MonthlyInput.Uniform(2_825.91m) };
+        yield return new LawExample(ministry + " and one kuruş", oneKurusMore, 12, "gross", static month => month.CalculatedGrossSalary, 3_803.63m);
+
+        var netMinimumWage2016 = netMinimumWage with { Year = 2016, Months = MonthlyInput.Uniform(1_300.99m) };
+        yield return new LawExample(c294, netMinimumWage2016, 12, "gross", static month => month.CalculatedGrossSalary, 1_647m);
     }
 
     /// <summary>50 % for the employee, 10 % for a spouse without income, 7.5 % for each of two children, 10 % for the third, 5 % for others, at most 85 %.</summary>

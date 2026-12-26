@@ -23,6 +23,9 @@ public sealed class EveryCombinationTests
 
     private static readonly ISalaryCalculator Calculator = SalaryCalculatorBuilder.Create();
 
+    /// <summary>What the first months pay, as a multiple of the later wage. After high wages even the minimum wage is in a high bracket.</summary>
+    private static readonly decimal[] EarlierWages = [1m, 14m];
+
     private static readonly bool[] YesAndNo = [false, true];
 
     private static readonly (int Worked, int RnD)[] RnDDays = [(30, 30), (30, 11), (17, 5)];
@@ -102,6 +105,7 @@ public sealed class EveryCombinationTests
         return from type in CalculationConstantsProvider.Embedded.AllEmployeeTypes
                where type.ExistsInYear(year)
                from days in type.ResearchAndDevelopmentTaxExemption ? RnDDays : OrdinaryDays
+               from earlierWage in EarlierWages
                from gross in new[] { minimum, minimum * 1.05m, minimum * 4m, minimum * 12m, minimum * 60m }
                from degree in new[] { DisabilityDegreeId.None, DisabilityDegreeId.First }
                from isPensioner in YesAndNo
@@ -109,7 +113,7 @@ public sealed class EveryCombinationTests
                select new SalaryCalculationRequest(
                    CalculationMode.GrossToNet,
                    year,
-                   Months(type, year, gross, days.Worked, days.RnD),
+                   Months(type, year, gross, days.Worked, days.RnD, earlierWage),
                    EmployeeTypeId.FromId(type.Id),
                    degree,
                    isPensioner,
@@ -117,8 +121,8 @@ public sealed class EveryCombinationTests
                    Agi: family);
     }
 
-    /// <summary>A raise in May, a cut in October, and no work in the months in which the type does not exist.</summary>
-    private static MonthlyInput[] Months(EmployeeTypeConstant type, int year, decimal gross, int workedDays, int rndDays)
+    /// <summary>A raise or a cut in May, a cut in October, and no work in the months in which the type does not exist.</summary>
+    private static MonthlyInput[] Months(EmployeeTypeConstant type, int year, decimal gross, int workedDays, int rndDays, decimal earlierWage = 1m)
         =>
         [
             .. MonthsOfYear.AllMonths.Select(month =>
@@ -128,7 +132,14 @@ public sealed class EveryCombinationTests
                     return new MonthlyInput(month, 0m, 0);
                 }
 
-                return new MonthlyInput(month, month.Number is < 5 or > 9 ? gross : gross * 1.1m, workedDays, rndDays);
+                var factor = month.Number switch
+                {
+                    < 5 => earlierWage,
+                    < 10 => 1.1m,
+                    _ => 1m,
+                };
+
+                return new MonthlyInput(month, gross * factor, workedDays, rndDays);
             }),
         ];
 
@@ -206,12 +217,12 @@ public sealed class EveryCombinationTests
         var fromNet = Back(CalculationMode.NetToGross, static (month, input) => month.NetSalary * 30m / input.WorkedDays);
         var fromCost = Back(CalculationMode.TotalToGross, static (month, _) => month.EmployerTotalCost);
 
-        return Compare("net", fromNet).Concat(Compare("cost", fromCost)).Concat(request.Agi is null || request.Months[0].WorkedDays is > 0 and < 30 ? [] : BrokenWish());
+        return Compare("net", fromNet).Concat(Compare("cost", fromCost)).Concat(request.Agi is null ? [] : BrokenWish());
 
         // AGI makes several gross wages pay the same, so the way back is right when it pays the wish with no higher wage.
         IEnumerable<string> BrokenWish()
         {
-            var paid = Back(CalculationMode.NetToGross, static (month, _) => month.FinalNetSalary, isAgiIncluded: true).Value;
+            var paid = Back(CalculationMode.NetToGross, static (month, input) => month.FinalNetSalary * 30m / input.WorkedDays, isAgiIncluded: true).Value;
 
             return year.MonthlyBreakdowns
                 .Zip(paid.MonthlyBreakdowns)

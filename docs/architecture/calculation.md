@@ -37,8 +37,8 @@ reduce that. The sum with the net wage and AGI is the total cost.
 spouse without income, 7.5 % for each of the first two children, 10 % for the third and 5 % for each other child, at most 85 % and
 never more than the income tax. An unmarried employee can have supported children too.
 
-**The additional AGI, from October 2016.** When the tax brackets push the net wage of a full month below the net minimum wage of an
-unmarried employee, AGI makes up the difference (Income Tax Communiqués 294, 299 and 303), but not when days without pay are the
+**The additional AGI, October to December 2016, September to December 2017, and 2018 to 2021.** When the tax brackets push the net wage of a full month below the net minimum wage of an
+unmarried employee, AGI makes up the difference (Income Tax Communiqués 294, 299 and 303; the first two name the net wage), but not when days without pay are the
 reason. The communiqué also leaves out a drop that a premium caused. The library takes every entered wage as the regular one and
 knows no premiums, so enter such a year without the premium. Verginet leaves the whole rule out.
 

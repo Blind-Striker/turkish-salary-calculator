@@ -16,7 +16,7 @@ internal sealed class AngularConstantsProvider : ICalculationConstantsProvider
 
     public CalculationConstant Constants { get; } = Library.Constants with
     {
-        AdditionalAgiFrom = null,
+        AdditionalAgi = [],
         TeknokentWagesExemptUntil = null,
         Employer =
         [
