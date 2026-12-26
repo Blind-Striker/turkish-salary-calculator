@@ -7,7 +7,7 @@ namespace Turkish.HRSolutions.SalaryCalculator.Application.Parameters;
 /// </summary>
 internal static class YearParameterValidator
 {
-    private const string Years = "yearParameters";
+    internal const string Years = "yearParameters";
 
     private static readonly int[] DisabilityDegrees = [1, 2, 3];
 
@@ -18,12 +18,12 @@ internal static class YearParameterValidator
             return;
         }
 
-        faults.RequireKeys(new ParameterPlace(Years), "year", years, static year => year.Year, required: []);
-
-        foreach (var year in years)
+        for (var i = 0; i < years.Length; i++)
         {
+            var year = years[i];
             var place = new ParameterPlace(Years, year.Year);
 
+            faults.Require(ParameterLookup.Find(years[..i], static other => other.Year, year.Year) is null, place.At("year"), "must not stand twice in the list", year.Year);
             faults.Require(PayrollMonth.IsYear(year.Year), place.At("year"), "must be from 2000 to 2100", year.Year);
             CheckMinGrossWages(place.In("minGrossWages"), year.MinGrossWages.AsSpan(), faults);
             CheckTaxSlices(place.In("taxSlices"), year.TaxSlices.AsSpan(), faults);

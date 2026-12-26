@@ -31,32 +31,11 @@ public sealed class SalaryParameters
     private readonly bool _isEmbedded;
     private readonly ImmutableArray<YearParameter> _years;
 
-    /// <summary>A calculation walks through these arrays. The immutable lists of the constants are trees and slower to walk.</summary>
-    private readonly EmployeeTypeConstant[] _employeeTypes;
-    private readonly EmployeeEducationTypeConstant[] _educationTypes;
-    private readonly DisabilityConstant[] _disabilityOptions;
-    private readonly AgiConstant[] _agiOptions;
-
     private SalaryParameters(ImmutableArray<YearParameter> years, PayrollConstants constants, bool isEmbedded = false)
     {
         _isEmbedded = isEmbedded;
         _years = years;
         Constants = constants;
-        _employeeTypes = [.. constants.EmployeeTypes];
-        _educationTypes = [.. constants.EducationTypes];
-        _disabilityOptions = [.. constants.DisabilityOptions];
-        _agiOptions = [.. constants.AgiOptions];
-    }
-
-    /// <summary>The same constants with other years. They share everything that belongs to the constants.</summary>
-    private SalaryParameters(ImmutableArray<YearParameter> years, SalaryParameters constants)
-    {
-        _years = years;
-        Constants = constants.Constants;
-        _employeeTypes = constants._employeeTypes;
-        _educationTypes = constants._educationTypes;
-        _disabilityOptions = constants._disabilityOptions;
-        _agiOptions = constants._agiOptions;
     }
 
     /// <summary>
@@ -84,9 +63,7 @@ public sealed class SalaryParameters
     /// Names the data, so that a result can be traced to it: <c>embedded</c> and the version of the library, or <c>custom</c> and
     /// a hash. Equal data has an equal revision, whether it came from a file, a text or a database.
     /// </summary>
-    /// <remarks>
-    /// The hash is worked out on the first read. It takes a number as it is written, so <c>33030.0</c> and <c>33030</c> differ.
-    /// </remarks>
+    /// <remarks>The hash is worked out on the first read.</remarks>
     public string Revision => field ??= _isEmbedded ? ParameterRevision.OfEmbedded() : ParameterRevision.OfCustom(_years, Constants);
 
     /// <summary>
@@ -202,13 +179,13 @@ public sealed class SalaryParameters
 
     internal YearParameter? FindYear(int year) => FindYear(_years, year);
 
-    internal decimal FindAgiRate(SpouseStatus spouse, int numberOfChildren) => AgiRatePolicy.Find(_agiOptions, spouse, numberOfChildren);
+    internal decimal FindAgiRate(SpouseStatus spouse, int numberOfChildren) => AgiRatePolicy.Find(Constants.AgiOptions.AsSpan(), spouse, numberOfChildren);
 
-    internal EmployeeTypeConstant? FindEmployeeType(EmployeeTypeId id) => ParameterLookup.Find(_employeeTypes, static type => type.Id, id.Value);
+    internal EmployeeTypeConstant? FindEmployeeType(EmployeeTypeId id) => ParameterLookup.Find(Constants.EmployeeTypes.AsSpan(), static type => type.Id, id.Value);
 
-    internal DisabilityConstant? FindDisability(DisabilityDegreeId id) => ParameterLookup.Find(_disabilityOptions, static option => option.Degree, id.Value);
+    internal DisabilityConstant? FindDisability(DisabilityDegreeId id) => ParameterLookup.Find(Constants.DisabilityOptions.AsSpan(), static option => option.Degree, id.Value);
 
-    internal EmployeeEducationTypeConstant? FindEducationType(EducationTypeId id) => ParameterLookup.Find(_educationTypes, static type => type.Id, id.Value);
+    internal EmployeeEducationTypeConstant? FindEducationType(EducationTypeId id) => ParameterLookup.Find(Constants.EducationTypes.AsSpan(), static type => type.Id, id.Value);
 
     private static SalaryParameters ReadEmbedded()
     {
@@ -234,7 +211,7 @@ public sealed class SalaryParameters
         ParameterValidator.CheckYears(years, Constants, faults);
         faults.ThrowIfAny();
 
-        return new SalaryParameters(Merge(_years, years), this);
+        return new SalaryParameters(Merge(_years, years), Constants);
     }
 
     /// <summary>The replacements and every other current year, in ascending order.</summary>

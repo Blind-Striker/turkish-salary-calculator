@@ -196,7 +196,8 @@ preferences.
 **Speed and memory** ([ADR-0008](../adr/0008-allocate-only-the-result.md))
 
 - On the path of the search: no LINQ, no closures, no collections, no boxing. `readonly struct` values passed by `in`.
-- Elsewhere, write the clearest code. A claim about speed needs a benchmark.
+- Elsewhere too, avoid needless work and allocation, and keep the code easy to read. Code that is harder to read for speed
+  needs a benchmark that shows what it saves.
 - C# 15 is used where it says something better. A `union` over value types boxes, so it stays off the search path.
 
 **Errors and text**

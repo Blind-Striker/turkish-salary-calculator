@@ -111,13 +111,13 @@ public sealed class SalaryCalculatorMetadataServiceTests
 
         var degrees = service.GetDisabilityDegrees();
 
-        await Assert.That(degrees.SequenceEqual(
+        await Assert.That(degrees).IsEquivalentTo(
         [
             new DisabilityDegreeInfo(DisabilityDegreeId.None, "Engelli Değil"),
             new DisabilityDegreeInfo(DisabilityDegreeId.First, "1. Derece Engelli"),
             new DisabilityDegreeInfo(DisabilityDegreeId.Second, "2. Derece Engelli"),
             new DisabilityDegreeInfo(DisabilityDegreeId.Third, "3. Derece Engelli"),
-        ])).IsTrue();
+        ], CollectionOrdering.Matching);
     }
 
     [Test]

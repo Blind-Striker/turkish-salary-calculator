@@ -1,3 +1,4 @@
+using TUnit.Assertions.Enums;
 using Turkish.HRSolutions.SalaryCalculator.Application.Parameters;
 using Turkish.HRSolutions.SalaryCalculator.Common.Exceptions;
 using Turkish.HRSolutions.SalaryCalculator.Common.Results;
@@ -20,8 +21,8 @@ public sealed class SalaryParametersTests
     [Test]
     public async Task Embedded_Should_Contain_Every_Supported_Year_In_Order()
     {
-        await Assert.That(Embedded.AvailableYears.SequenceEqual(Enumerable.Range(2016, 11))).IsTrue();
-        await Assert.That(Embedded.Years.Select(static year => year.Year).SequenceEqual(Embedded.AvailableYears)).IsTrue();
+        await Assert.That(Embedded.AvailableYears).IsEquivalentTo(Enumerable.Range(2016, 11), CollectionOrdering.Matching);
+        await Assert.That(Embedded.Years.Select(static year => year.Year)).IsEquivalentTo(Embedded.AvailableYears, CollectionOrdering.Matching);
         await Assert.That(Embedded.FindYear(1900)).IsNull();
     }
 
@@ -30,7 +31,7 @@ public sealed class SalaryParametersTests
     {
         var parameters = Embedded.WithYears([Year2026 with { Year = 2027 }]);
 
-        await Assert.That(parameters.AvailableYears.SequenceEqual(Enumerable.Range(2016, 12))).IsTrue();
+        await Assert.That(parameters.AvailableYears).IsEquivalentTo(Enumerable.Range(2016, 12), CollectionOrdering.Matching);
         await Assert.That(Embedded.AvailableYears).DoesNotContain(2027);
     }
 
@@ -43,7 +44,7 @@ public sealed class SalaryParametersTests
 
         await Assert.That(parameters.FindYear(2026)).IsSameReferenceAs(corrected);
         await Assert.That(parameters.FindYear(2025)).IsSameReferenceAs(Embedded.FindYear(2025));
-        await Assert.That(parameters.AvailableYears.SequenceEqual(Embedded.AvailableYears)).IsTrue();
+        await Assert.That(parameters.AvailableYears).IsEquivalentTo(Embedded.AvailableYears, CollectionOrdering.Matching);
     }
 
     /// <summary>The first employer rates start in January 2016, so a year before has no rates.</summary>
@@ -53,7 +54,19 @@ public sealed class SalaryParametersTests
         var exception = await Assert.That(() => Embedded.WithYears([Year2026 with { Year = 2015 }])).ThrowsExactly<SalaryCalculatorConfigurationException>();
 
         var error = await Assert.That(exception!.Errors).HasSingleItem();
-        await Assert.That(error.Message).Contains("CALCULATION_CONSTANTS.employer[4]");
+        await Assert.That(error.Message).IsEqualTo(
+            "yearParameters[2015].year: must not be before the first rates in CALCULATION_CONSTANTS.employer, which start in 201601, but it is 2015.");
+    }
+
+    [Test]
+    public async Task WithYears_Should_Name_The_Year_That_Stands_Twice()
+    {
+        var year = Year2026 with { Year = 2027 };
+
+        var exception = await Assert.That(() => Embedded.WithYears([year, year])).ThrowsExactly<SalaryCalculatorConfigurationException>();
+
+        var error = await Assert.That(exception!.Errors).HasSingleItem();
+        await Assert.That(error.Message).IsEqualTo("yearParameters[2027].year: must not stand twice in the list, but it is 2027.");
     }
 
     [Test]
@@ -63,7 +76,7 @@ public sealed class SalaryParametersTests
 
         var parameters = Embedded.WithYearsFromFile(file.Path);
 
-        await Assert.That(parameters.AvailableYears.SequenceEqual(Enumerable.Range(2016, 12))).IsTrue();
+        await Assert.That(parameters.AvailableYears).IsEquivalentTo(Enumerable.Range(2016, 12), CollectionOrdering.Matching);
     }
 
     [Test]
@@ -89,7 +102,7 @@ public sealed class SalaryParametersTests
         var parameters = SalaryParameters.FromData(years, Embedded.Constants);
         years.Clear();
 
-        await Assert.That(parameters.AvailableYears).IsEquivalentTo([2026]);
+        await Assert.That(parameters.AvailableYears).IsEquivalentTo([2026], CollectionOrdering.Matching);
     }
 
     [Test]
@@ -108,7 +121,7 @@ public sealed class SalaryParametersTests
             "yearParameters[2027].disabledMonthlyIncomeTaxDiscountBases",
             "CALCULATION_CONSTANTS.additionalAgi",
             "CALCULATION_CONSTANTS.employer",
-        ]);
+        ], CollectionOrdering.Matching);
     }
 
     /// <summary>A program without nullable annotations, or a mapper, can leave anything out.</summary>
@@ -120,7 +133,7 @@ public sealed class SalaryParametersTests
         [
             constants with { CalculationConstants = null! },
             constants with { CalculationConstants = constants.CalculationConstants with { Employee = null! } },
-            constants with { EmployeeTypes = null! },
+            constants with { EmployeeTypes = default },
             constants with { EmployeeTypes = constants.EmployeeTypes.SetItem(0, constants.EmployeeTypes[0] with { Text = null! }) },
             constants with { EducationTypes = constants.EducationTypes.SetItem(0, constants.EducationTypes[0] with { Text = null! }) },
             constants with { DisabilityOptions = constants.DisabilityOptions.SetItem(0, constants.DisabilityOptions[0] with { Text = null! }) },
@@ -139,7 +152,7 @@ public sealed class SalaryParametersTests
     {
         var exception = await Assert.That(() => SalaryParameters.FromFiles("no-years.json", "no-constants.json")).ThrowsExactly<SalaryCalculatorConfigurationException>();
 
-        await Assert.That(exception!.Errors.Select(static error => error.Code)).IsEquivalentTo([ErrorCode.ConfigurationFileNotFound, ErrorCode.ConfigurationFileNotFound]);
+        await Assert.That(exception!.Errors.Select(static error => error.Code)).IsEquivalentTo([ErrorCode.ConfigurationFileNotFound, ErrorCode.ConfigurationFileNotFound], CollectionOrdering.Matching);
         await Assert.That(exception.Message).Contains("no-years.json");
         await Assert.That(exception.Message).Contains("no-constants.json");
         await Assert.That(exception.InnerException).IsTypeOf<FileNotFoundException>();
@@ -158,7 +171,7 @@ public sealed class SalaryParametersTests
         using var years = await TemporaryFile.CreateAsync(ByteOrderMark + ParameterJson.Read(ParameterJson.YearsFile));
         using var constants = await TemporaryFile.CreateAsync(ByteOrderMark + ParameterJson.Read(ParameterJson.ConstantsFile));
 
-        await Assert.That(SalaryParameters.FromFiles(years.Path, constants.Path).AvailableYears.SequenceEqual(Embedded.AvailableYears)).IsTrue();
+        await Assert.That(SalaryParameters.FromFiles(years.Path, constants.Path).AvailableYears).IsEquivalentTo(Embedded.AvailableYears, CollectionOrdering.Matching);
     }
 
     [Test]
@@ -190,6 +203,19 @@ public sealed class SalaryParametersTests
         await Assert.That(fromData.Revision).IsEqualTo(fromText.Revision);
         await Assert.That(changed.Revision).IsNotEqualTo(fromText.Revision);
         await Assert.That(fromText.Revision).IsSameReferenceAs(fromText.Revision);
+    }
+
+    /// <summary>A column of the type <c>decimal(18,2)</c> gives 33030.00 for the 33030 of a file.</summary>
+    [Test]
+    public async Task Revision_Should_Not_Depend_On_Zeros_At_The_End_Of_A_Number()
+    {
+        var rates = Embedded.Constants.CalculationConstants;
+        var plain = SalaryParameters.FromData([WithWage(33_030m)], Embedded.Constants with { CalculationConstants = rates with { StampTaxRate = 0.007m } });
+        var padded = SalaryParameters.FromData([WithWage(33_030.00m)], Embedded.Constants with { CalculationConstants = rates with { StampTaxRate = 0.00700m } });
+
+        await Assert.That(padded.Revision).IsEqualTo(plain.Revision);
+
+        static YearParameter WithWage(decimal wage) => Year2026 with { MinGrossWages = [new MinGrossWage(StartMonth: 1, Amount: wage, SgkCeil: 297_270m)] };
     }
 
     [Test]

@@ -12,9 +12,6 @@ public sealed record YearlySalarySnapshot
 {
     private const int MonthsInHalfYear = 6;
 
-    /// <summary>The parameters, or a revision as a text. One field for both keeps a result small.</summary>
-    private readonly object? _parameters;
-
     // ═══════════════════════════════════════════════════════════════
     // Metadata
     // ═══════════════════════════════════════════════════════════════
@@ -30,16 +27,12 @@ public sealed record YearlySalarySnapshot
     /// </summary>
     public string ParameterRevision
     {
-        get => Parameters?.Revision ?? _parameters as string ?? string.Empty;
-        init => _parameters = value;
+        get => field ?? Parameters?.Revision ?? string.Empty;
+        init;
     }
 
     /// <summary>The parameters that the calculator used. Their revision is worked out only when somebody reads it.</summary>
-    internal SalaryParameters? Parameters
-    {
-        get => _parameters as SalaryParameters;
-        init => _parameters = value;
-    }
+    internal SalaryParameters? Parameters { get; init; }
 
     /// <summary>
     /// Detailed breakdown for each month.

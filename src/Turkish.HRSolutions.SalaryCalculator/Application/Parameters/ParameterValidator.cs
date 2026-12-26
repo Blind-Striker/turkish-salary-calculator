@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using System.Globalization;
 using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Parameters;
 
 namespace Turkish.HRSolutions.SalaryCalculator.Application.Parameters;
@@ -46,17 +47,15 @@ internal static class ParameterValidator
             return;
         }
 
-        var firstMonth = int.MaxValue;
-
         foreach (var year in years)
         {
-            if (year is not null && PayrollMonth.IsYear(year.Year))
+            if (year is not null && PayrollMonth.IsYear(year.Year) && earliest.FirstMonth > PayrollMonth.From(year.Year, 1))
             {
-                firstMonth = Math.Min(firstMonth, PayrollMonth.From(year.Year, 1));
+                faults.Add(
+                    new ParameterPlace(YearParameterValidator.Years, year.Year, Property: "year"),
+                    string.Create(CultureInfo.InvariantCulture, $"must not be before the first rates in CALCULATION_CONSTANTS.employer, which start in {earliest.FirstMonth}"),
+                    year.Year.ToString(CultureInfo.InvariantCulture));
             }
         }
-
-        var place = new ParameterPlace("CALCULATION_CONSTANTS.employer", employer.Length - 1);
-        faults.Require(earliest.FirstMonth <= firstMonth, place, "must start no later than January of the first year", earliest.FirstMonth);
     }
 }

@@ -26,10 +26,10 @@ internal static class PayrollConstantsValidator
     public static void Check(PayrollConstants constants, ParameterFaults faults)
     {
         CheckRates(constants.CalculationConstants, faults);
-        CheckEmployeeTypes(ToArray(constants.EmployeeTypes), faults);
-        CheckEducationTypes(ToArray(constants.EducationTypes), faults);
-        CheckDisabilityOptions(ToArray(constants.DisabilityOptions), faults);
-        CheckAgiOptions(ToArray(constants.AgiOptions), faults);
+        CheckEmployeeTypes(constants.EmployeeTypes.AsSpan(), faults);
+        CheckEducationTypes(constants.EducationTypes.AsSpan(), faults);
+        CheckDisabilityOptions(constants.DisabilityOptions.AsSpan(), faults);
+        CheckAgiOptions(constants.AgiOptions.AsSpan(), faults);
     }
 
     private static void CheckRates(CalculationConstant? rates, ParameterFaults faults)
@@ -182,7 +182,11 @@ internal static class PayrollConstantsValidator
 
         for (var i = 0; i < options.Length; i++)
         {
-            faults.RequireText(list.Entry(i).At("text"), options[i].Text);
+            var place = list.Entry(i);
+
+            // A year has a deduction for the three degrees of the law, so another one would give none without a word.
+            faults.Require(SelectableDegrees.Contains(options[i].Degree), place.At("degree"), "must be -1, 1, 2 or 3", options[i].Degree);
+            faults.RequireText(place.At("text"), options[i].Text);
         }
     }
 
@@ -233,6 +237,4 @@ internal static class PayrollConstantsValidator
     }
 
     private static bool IsPayrollMonthOrNull(int? month) => month is not { } value || PayrollMonth.IsValid(value);
-
-    private static T[] ToArray<T>(ImmutableList<T>? list) => list is null ? [] : [.. list];
 }

@@ -1,4 +1,5 @@
 using System.Globalization;
+using TUnit.Assertions.Enums;
 using Turkish.HRSolutions.SalaryCalculator.Application.Parameters;
 using Turkish.HRSolutions.SalaryCalculator.Common.Exceptions;
 using Turkish.HRSolutions.SalaryCalculator.Common.Results;
@@ -87,17 +88,18 @@ public sealed class ParameterValidatorTests
 
         var exception = await RefuseAsync(file, ParameterJson.Change(file, path, value));
 
-        await Assert.That(exception.Errors.Select(static error => error.Code).Distinct()).IsEquivalentTo([ErrorCode.InvalidParameter]);
+        await Assert.That(exception.Errors.Select(static error => error.Code).Distinct()).IsEquivalentTo([ErrorCode.InvalidParameter], CollectionOrdering.Matching);
         await Assert.That(exception.Message).Contains(path.Split('.')[^1] + ": must");
     }
 
     /// <summary>A period that starts too late, a type that is gone, a family without an option, and a degree that nobody can select.</summary>
     [Test]
-    [Arguments(ParameterJson.ConstantsFile, "$.CALCULATION_CONSTANTS.employer[4].startYear", "2017", "CALCULATION_CONSTANTS.employer[4]: must start no later than January of the first year")]
+    [Arguments(ParameterJson.ConstantsFile, "$.CALCULATION_CONSTANTS.employer[4].startYear", "2017", "yearParameters[2016].year: must not be before the first rates in CALCULATION_CONSTANTS.employer, which start in 201701")]
     [Arguments(ParameterJson.ConstantsFile, "$.CALCULATION_CONSTANTS.employer[4].startYear", "2027", "CALCULATION_CONSTANTS.employer[4]: must start before the entry above it")]
     [Arguments(ParameterJson.ConstantsFile, "$.AGI_OPTIONS[6].equality", "\"Eq\"", "AGI_OPTIONS: must have an entry of the type Working for 10 children")]
     [Arguments(ParameterJson.ConstantsFile, "$.EMPLOYEE_TYPES[0].id", "11", "EMPLOYEE_TYPES: must have an entry with the id 1")]
     [Arguments(ParameterJson.ConstantsFile, "$.AGI_OPTIONS[0].children", "1", "AGI_OPTIONS: must have an entry of the type Unmarried for 0 children")]
+    [Arguments(ParameterJson.ConstantsFile, "$.DISABILITY_OPTIONS", """[{ "id": 1, "degree": -1, "text": "-" }, { "id": 2, "degree": 1, "text": "1" }, { "id": 3, "degree": 2, "text": "2" }, { "id": 4, "degree": 3, "text": "3" }, { "id": 5, "degree": 4, "text": "4" }]""", "DISABILITY_OPTIONS[4].degree: must be -1, 1, 2 or 3")]
     [Arguments(ParameterJson.YearsFile, "$.yearParameters[0].disabledMonthlyIncomeTaxDiscountBases", """[{ "degree": 1, "amount": 4 }, { "degree": 2, "amount": 3 }, { "degree": 3, "amount": 2 }, { "degree": 4, "amount": 1 }]""", "yearParameters[2026].disabledMonthlyIncomeTaxDiscountBases[3].degree: must be from 1 to 3")]
     public async Task FromJson_Should_Refuse_What_The_Entries_Do_Not_Cover(string file, string path, string value, string expected)
     {
@@ -117,7 +119,7 @@ public sealed class ParameterValidatorTests
         [
             "yearParameters[2026].minGrossWages[0].amount: must be above 0, but it is -1.",
             "CALCULATION_CONSTANTS.employee.SGKDeductionRate: must be at least 0 and below 1, but it is 14.",
-        ]);
+        ], CollectionOrdering.Matching);
     }
 
     [Test]

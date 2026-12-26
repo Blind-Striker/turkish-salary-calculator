@@ -52,18 +52,6 @@ public class SalaryCalculatorConfigurationException : InvalidOperationException
     /// Initializes a new instance of <see cref="SalaryCalculatorConfigurationException"/>.
     /// </summary>
     /// <param name="message">The error message describing the configuration failure.</param>
-    /// <param name="resourceName">The name of the resource that failed to load.</param>
-    /// <param name="innerException">The inner exception that caused this failure (optional).</param>
-    public SalaryCalculatorConfigurationException(string message, string resourceName, Exception? innerException = null)
-        : base(message, innerException)
-    {
-        ResourceName = resourceName;
-    }
-
-    /// <summary>
-    /// Initializes a new instance of <see cref="SalaryCalculatorConfigurationException"/>.
-    /// </summary>
-    /// <param name="message">The error message describing the configuration failure.</param>
     /// <param name="errors">Every fault that was found.</param>
     /// <param name="innerException">The inner exception that caused this failure, or null.</param>
     public SalaryCalculatorConfigurationException(string message, IReadOnlyList<Error> errors, Exception? innerException)
@@ -76,17 +64,4 @@ public class SalaryCalculatorConfigurationException : InvalidOperationException
     /// Every fault that was found, so that all of them can be corrected at once. Empty when the message says everything.
     /// </summary>
     public IReadOnlyList<Error> Errors { get; } = [];
-
-    /// <summary>
-    /// Gets the name of the resource or provider that failed to load (if applicable).
-    /// </summary>
-    public string? ResourceName { get; }
-
-    /// <inheritdoc />
-    public override string ToString()
-    {
-        return ResourceName is null
-            ? base.ToString()
-            : $"{base.ToString()}{Environment.NewLine}Resource: {ResourceName}";
-    }
 }

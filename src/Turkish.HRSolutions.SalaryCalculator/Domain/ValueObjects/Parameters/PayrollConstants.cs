@@ -13,7 +13,7 @@ namespace Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Parameters;
 /// <param name="AgiOptions">The minimum living allowance rates for years before 2022.</param>
 public sealed record PayrollConstants(
     [property: JsonPropertyName("CALCULATION_CONSTANTS")] CalculationConstant CalculationConstants,
-    [property: JsonPropertyName("EMPLOYEE_EDUCATION_TYPES")] ImmutableList<EmployeeEducationTypeConstant> EducationTypes,
-    [property: JsonPropertyName("DISABILITY_OPTIONS")] ImmutableList<DisabilityConstant> DisabilityOptions,
-    [property: JsonPropertyName("EMPLOYEE_TYPES")] ImmutableList<EmployeeTypeConstant> EmployeeTypes,
-    [property: JsonPropertyName("AGI_OPTIONS")] ImmutableList<AgiConstant> AgiOptions);
+    [property: JsonPropertyName("EMPLOYEE_EDUCATION_TYPES")] ImmutableArray<EmployeeEducationTypeConstant> EducationTypes,
+    [property: JsonPropertyName("DISABILITY_OPTIONS")] ImmutableArray<DisabilityConstant> DisabilityOptions,
+    [property: JsonPropertyName("EMPLOYEE_TYPES")] ImmutableArray<EmployeeTypeConstant> EmployeeTypes,
+    [property: JsonPropertyName("AGI_OPTIONS")] ImmutableArray<AgiConstant> AgiOptions);

@@ -41,6 +41,10 @@ public class EntryPointBenchmarks
     [Benchmark]
     public ISalaryCalculator CreateWithOneMoreYear() => SalaryCalculatorBuilder.Create(SalaryParameters.Embedded.WithYears([_nextYear]));
 
+    /// <summary>The name of such parameters, which a scoped source pays when somebody reads or stores the revision of a result.</summary>
+    [Benchmark]
+    public string ReadRevision() => SalaryParameters.Embedded.WithYears([_nextYear]).Revision;
+
     /// <summary>The fluent way to a year.</summary>
     [Benchmark]
     public Result<YearlySalarySnapshot> Builder() => _calculator.UseGrossToNet.ForYear(2026).Calculate(60_000m);
