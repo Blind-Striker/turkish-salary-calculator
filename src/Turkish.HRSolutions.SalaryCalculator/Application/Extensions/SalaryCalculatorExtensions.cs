@@ -1,7 +1,4 @@
-using Turkish.HRSolutions.SalaryCalculator.Application.Builders;
-using Turkish.HRSolutions.SalaryCalculator.Application.Services;
-
-namespace Turkish.HRSolutions.SalaryCalculator.Application.Extensions;
+namespace Turkish.HRSolutions.SalaryCalculator;
 
 /// <summary>
 /// The fluent entry points of <see cref="ISalaryCalculator"/>. A request record does the same without them.

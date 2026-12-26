@@ -1,7 +1,4 @@
-using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Enums;
-using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Identifiers;
-
-namespace Turkish.HRSolutions.SalaryCalculator.Application.Requests;
+namespace Turkish.HRSolutions.SalaryCalculator;
 
 /// <summary>
 /// Fluent builder for <see cref="SalaryCalculationRequest"/>.

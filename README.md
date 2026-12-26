@@ -21,7 +21,6 @@ the minimum living allowance (_AGI_), disability, pensioners and the R&D incenti
 
 ```csharp
 using Turkish.HRSolutions.SalaryCalculator;
-using Turkish.HRSolutions.SalaryCalculator.Application.Extensions;
 
 var calculator = SalaryCalculatorBuilder.Create();
 var result = calculator.UseGrossToNet.ForYear(2026).Calculate(60_000m);
@@ -42,18 +41,7 @@ The same gross wage gives another net wage later in the year, because the income
 
 Create the calculator once and share it. It is thread-safe and keeps no state between calculations.
 
-The examples below continue with this `calculator` and use these namespaces:
-
-```csharp
-using Turkish.HRSolutions.SalaryCalculator;
-using Turkish.HRSolutions.SalaryCalculator.Application.Extensions;
-using Turkish.HRSolutions.SalaryCalculator.Application.Parameters;
-using Turkish.HRSolutions.SalaryCalculator.Application.Requests;
-using Turkish.HRSolutions.SalaryCalculator.Application.Validation;
-using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Enums;
-using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Identifiers;
-using Turkish.HRSolutions.SalaryCalculator.Infrastructure.DependencyInjection;
-```
+The examples below continue with this `calculator`. They need no other `using`: every type of the library is in this one namespace.
 
 ## The other two directions
 

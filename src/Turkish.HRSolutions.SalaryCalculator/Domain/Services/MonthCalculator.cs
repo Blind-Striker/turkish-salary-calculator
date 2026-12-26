@@ -1,8 +1,6 @@
 using System.Runtime.InteropServices;
 using Turkish.HRSolutions.SalaryCalculator.Domain.Models;
-using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Enums;
 using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Models;
-using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Parameters;
 using static Turkish.HRSolutions.SalaryCalculator.Domain.Services.CalculationFormulasDomainService;
 
 namespace Turkish.HRSolutions.SalaryCalculator.Domain.Services;

@@ -1,7 +1,4 @@
-using Turkish.HRSolutions.SalaryCalculator.Application.Services;
-using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Enums;
-
-namespace Turkish.HRSolutions.SalaryCalculator.Application.Builders;
+namespace Turkish.HRSolutions.SalaryCalculator;
 
 /// <summary>
 /// Finds the gross salary that costs the employer a given total amount.

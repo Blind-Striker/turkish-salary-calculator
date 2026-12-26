@@ -1,6 +1,4 @@
-using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Identifiers;
-
-namespace Turkish.HRSolutions.SalaryCalculator.Application.Validation;
+namespace Turkish.HRSolutions.SalaryCalculator;
 
 /// <summary>
 /// Information about a disability degree for metadata queries.

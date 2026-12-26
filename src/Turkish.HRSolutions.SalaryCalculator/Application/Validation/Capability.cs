@@ -1,4 +1,4 @@
-namespace Turkish.HRSolutions.SalaryCalculator.Application.Validation;
+namespace Turkish.HRSolutions.SalaryCalculator;
 
 /// <summary>
 /// Represents calculator capabilities that can be enabled or disabled

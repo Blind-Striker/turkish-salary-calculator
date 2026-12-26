@@ -1,6 +1,3 @@
-using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Enums;
-using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Parameters;
-
 namespace Turkish.HRSolutions.SalaryCalculator.Application.Validation;
 
 /// <summary>

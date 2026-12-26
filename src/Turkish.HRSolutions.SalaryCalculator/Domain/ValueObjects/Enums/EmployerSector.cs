@@ -1,4 +1,4 @@
-namespace Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Enums;
+namespace Turkish.HRSolutions.SalaryCalculator;
 
 /// <summary>
 /// The sector of the workplace. It decides how many points the employer discount takes off the SGK premium.

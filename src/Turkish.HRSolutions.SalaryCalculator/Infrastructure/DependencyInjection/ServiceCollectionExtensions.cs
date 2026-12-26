@@ -1,9 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using Turkish.HRSolutions.SalaryCalculator.Application.Parameters;
-using Turkish.HRSolutions.SalaryCalculator.Application.Services;
 
-namespace Turkish.HRSolutions.SalaryCalculator.Infrastructure.DependencyInjection;
+namespace Turkish.HRSolutions.SalaryCalculator;
 
 /// <summary>
 /// Extension methods for registering Turkish Salary Calculator services with DI.

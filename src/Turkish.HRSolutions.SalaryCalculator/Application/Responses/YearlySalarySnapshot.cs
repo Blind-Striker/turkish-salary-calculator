@@ -1,6 +1,4 @@
-using Turkish.HRSolutions.SalaryCalculator.Application.Parameters;
-
-namespace Turkish.HRSolutions.SalaryCalculator.Application.Responses;
+namespace Turkish.HRSolutions.SalaryCalculator;
 
 /// <summary>
 /// Immutable snapshot of a complete year's salary calculation.

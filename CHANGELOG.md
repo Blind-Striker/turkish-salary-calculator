@@ -19,6 +19,7 @@ Nothing has been published yet. This is what the first release contains.
 - Each result names the wages and rates behind it (`ParameterRevision`).
 - Parameter files name their format version. Another version, an unknown name and a name that stands twice are refused.
 - Registration for dependency injection, also with parameters from a scoped service.
+- One namespace for every public type: `using Turkish.HRSolutions.SalaryCalculator;` is enough.
 - .NET 10 and .NET 11, native AOT.
 
 ### Different from maas-hesaplama

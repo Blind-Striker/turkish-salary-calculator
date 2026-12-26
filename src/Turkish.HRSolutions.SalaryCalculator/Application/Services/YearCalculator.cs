@@ -1,12 +1,7 @@
 using System.Collections.Immutable;
 using System.Globalization;
-using Turkish.HRSolutions.SalaryCalculator.Application.Parameters;
-using Turkish.HRSolutions.SalaryCalculator.Application.Requests;
-using Turkish.HRSolutions.SalaryCalculator.Application.Responses;
-using Turkish.HRSolutions.SalaryCalculator.Common.Results;
 using Turkish.HRSolutions.SalaryCalculator.Domain.Models;
 using Turkish.HRSolutions.SalaryCalculator.Domain.Services;
-using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Enums;
 using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Models;
 using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Parameters;
 using static Turkish.HRSolutions.SalaryCalculator.Domain.Services.CalculationFormulasDomainService;

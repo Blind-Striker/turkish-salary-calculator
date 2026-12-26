@@ -1,7 +1,4 @@
-using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Enums;
-using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Parameters;
-
-namespace Turkish.HRSolutions.SalaryCalculator.Application.Responses;
+namespace Turkish.HRSolutions.SalaryCalculator;
 
 /// <summary>
 /// Immutable snapshot of a single month's salary calculation.

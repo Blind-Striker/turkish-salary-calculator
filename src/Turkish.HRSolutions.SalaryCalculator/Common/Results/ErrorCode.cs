@@ -1,4 +1,4 @@
-namespace Turkish.HRSolutions.SalaryCalculator.Common.Results;
+namespace Turkish.HRSolutions.SalaryCalculator;
 
 /// <summary>
 /// Unified error codes for all validation, calculation, and configuration errors.

@@ -1,4 +1,4 @@
-namespace Turkish.HRSolutions.SalaryCalculator.Application.Builders;
+namespace Turkish.HRSolutions.SalaryCalculator;
 
 /// <summary>
 /// Fluent builder for AGI (Minimum Living Allowance) settings.

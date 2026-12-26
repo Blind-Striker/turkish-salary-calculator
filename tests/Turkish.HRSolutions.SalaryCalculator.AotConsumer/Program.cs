@@ -1,11 +1,6 @@
 using System.Globalization;
 using Microsoft.Extensions.DependencyInjection;
 using Turkish.HRSolutions.SalaryCalculator;
-using Turkish.HRSolutions.SalaryCalculator.Application.Parameters;
-using Turkish.HRSolutions.SalaryCalculator.Application.Requests;
-using Turkish.HRSolutions.SalaryCalculator.Application.Services;
-using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Enums;
-using Turkish.HRSolutions.SalaryCalculator.Infrastructure.DependencyInjection;
 
 // Uses the library as a native program does: calculators from every source, every mode, and the memory of one year.
 // The exit code is the number of faults.

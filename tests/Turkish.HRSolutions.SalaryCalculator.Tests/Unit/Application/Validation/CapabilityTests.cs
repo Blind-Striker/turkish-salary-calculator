@@ -1,5 +1,3 @@
-using Turkish.HRSolutions.SalaryCalculator.Application.Validation;
-
 namespace Turkish.HRSolutions.SalaryCalculator.Tests.Unit.Application.Validation;
 
 /// <summary>

@@ -26,6 +26,11 @@ setting is an optional `init` property of the record, a method on `SalaryCalcula
   each has one definition. An average divides by the months with a salary. The half-year totals and averages are there for the
   half-yearly cost reports of TÜBİTAK projects.
 
+## One namespace
+
+Every public type declares `Turkish.HRSolutions.SalaryCalculator`, also `AddSalaryCalculator`, so one `using` finds the whole
+library. Internal types keep the namespace of their folder. `NamespacePolicyTests` checks both.
+
 ## Errors and warnings
 
 `Calculate` returns all errors at once and never throws for input

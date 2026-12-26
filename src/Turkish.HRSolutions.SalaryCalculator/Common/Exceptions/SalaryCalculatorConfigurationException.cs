@@ -1,6 +1,4 @@
-using Turkish.HRSolutions.SalaryCalculator.Common.Results;
-
-namespace Turkish.HRSolutions.SalaryCalculator.Common.Exceptions;
+namespace Turkish.HRSolutions.SalaryCalculator;
 
 /// <summary>
 /// Exception thrown when salary calculator configuration fails during initialization.

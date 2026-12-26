@@ -1,12 +1,6 @@
 using Turkish.HRSolutions.SalaryCalculator.Application.Builders.Internal;
-using Turkish.HRSolutions.SalaryCalculator.Application.Requests;
-using Turkish.HRSolutions.SalaryCalculator.Application.Responses;
-using Turkish.HRSolutions.SalaryCalculator.Application.Services;
-using Turkish.HRSolutions.SalaryCalculator.Common.Results;
-using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Enums;
-using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Identifiers;
 
-namespace Turkish.HRSolutions.SalaryCalculator.Application.Builders;
+namespace Turkish.HRSolutions.SalaryCalculator;
 
 /// <summary>
 /// Collects the settings of a calculation step by step. The three entry points (<c>UseGrossToNet</c>, <c>UseNetToGross</c>

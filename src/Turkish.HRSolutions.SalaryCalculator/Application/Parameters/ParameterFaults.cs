@@ -1,6 +1,4 @@
 using System.Globalization;
-using Turkish.HRSolutions.SalaryCalculator.Common.Exceptions;
-using Turkish.HRSolutions.SalaryCalculator.Common.Results;
 
 namespace Turkish.HRSolutions.SalaryCalculator.Application.Parameters;
 

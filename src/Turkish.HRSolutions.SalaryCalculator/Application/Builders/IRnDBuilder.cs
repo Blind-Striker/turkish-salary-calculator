@@ -1,6 +1,4 @@
-using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Identifiers;
-
-namespace Turkish.HRSolutions.SalaryCalculator.Application.Builders;
+namespace Turkish.HRSolutions.SalaryCalculator;
 
 /// <summary>
 /// Fluent builder for R&amp;D (Law 5746) exemption settings.

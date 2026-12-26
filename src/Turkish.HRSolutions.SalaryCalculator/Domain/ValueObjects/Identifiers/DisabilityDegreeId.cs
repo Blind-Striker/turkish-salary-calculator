@@ -1,4 +1,4 @@
-namespace Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Identifiers;
+namespace Turkish.HRSolutions.SalaryCalculator;
 
 /// <summary>
 /// Identifies a disability degree for tax deduction calculation.

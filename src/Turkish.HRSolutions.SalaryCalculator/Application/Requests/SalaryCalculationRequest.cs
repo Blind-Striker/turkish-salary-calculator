@@ -1,8 +1,6 @@
 using System.Collections.Immutable;
-using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Enums;
-using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Identifiers;
 
-namespace Turkish.HRSolutions.SalaryCalculator.Application.Requests;
+namespace Turkish.HRSolutions.SalaryCalculator;
 
 /// <summary>
 /// Unified salary calculation request that supports all calculation modes.
@@ -32,7 +30,7 @@ namespace Turkish.HRSolutions.SalaryCalculator.Application.Requests;
 /// </para>
 /// <para>
 /// <b>Alternative:</b> Use the mode-specific fluent builders
-/// (<see cref="Builders.GrossToNetBuilder"/>, etc.) for a more guided API.
+/// (<see cref="GrossToNetBuilder"/>, etc.) for a more guided API.
 /// </para>
 /// </remarks>
 /// <param name="Mode">The calculation mode determining how the salary amount is interpreted.</param>

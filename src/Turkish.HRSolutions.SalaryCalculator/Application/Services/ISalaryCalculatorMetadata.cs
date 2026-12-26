@@ -1,9 +1,4 @@
-using Turkish.HRSolutions.SalaryCalculator.Application.Validation;
-using Turkish.HRSolutions.SalaryCalculator.Common.Results;
-using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Enums;
-using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Identifiers;
-
-namespace Turkish.HRSolutions.SalaryCalculator.Application.Services;
+namespace Turkish.HRSolutions.SalaryCalculator;
 
 /// <summary>
 /// Service for querying calculator metadata, constants, and capabilities.

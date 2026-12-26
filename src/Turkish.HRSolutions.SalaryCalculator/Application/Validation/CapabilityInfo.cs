@@ -1,4 +1,4 @@
-namespace Turkish.HRSolutions.SalaryCalculator.Application.Validation;
+namespace Turkish.HRSolutions.SalaryCalculator;
 
 /// <summary>
 /// Which settings a form should offer for a year, an employee type and a pensioner status.
