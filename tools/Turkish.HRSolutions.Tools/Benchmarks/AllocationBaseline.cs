@@ -24,10 +24,7 @@ public static class AllocationBaseline
         ArgumentNullException.ThrowIfNull(baseline);
         ArgumentNullException.ThrowIfNull(measured);
 
-        var recorded = baseline
-            .Split('\n', StringSplitOptions.RemoveEmptyEntries)
-            .Select(static line => line.TrimEnd('\r').Split('\t'))
-            .ToDictionary(static columns => (Runtime: columns[0], Name: columns[1]), static columns => long.Parse(columns[2], CultureInfo.InvariantCulture));
+        var recorded = Read(baseline);
 
         return
         [
@@ -43,8 +40,30 @@ public static class AllocationBaseline
     }
 
     /// <summary>
-    /// BenchmarkDotNet divides by the number of calls, so a byte or two is noise. The smallest object has 24 bytes. A large case
-    /// may move by a thousandth, because the runtime grows its own buffers now and then.
+    /// Records a run. Benchmarks that it did not measure keep their line, so a filtered run or one runtime loses nothing.
     /// </summary>
-    private static bool IsSame(long recorded, long measured) => Math.Abs(measured - recorded) < Math.Max(24, recorded / 1_000);
+    public static string Update(string baseline, IReadOnlyList<BenchmarkCase> measured)
+    {
+        ArgumentNullException.ThrowIfNull(baseline);
+        ArgumentNullException.ThrowIfNull(measured);
+
+        var recorded = Read(baseline);
+        foreach (var each in measured)
+        {
+            recorded[(each.Runtime, each.Name)] = each.Bytes;
+        }
+
+        return Format(recorded.Select(static line => new BenchmarkCase(line.Key.Runtime, line.Key.Name, line.Value, Nanoseconds: 0)));
+    }
+
+    private static Dictionary<(string Runtime, string Name), long> Read(string baseline) => baseline
+        .Split('\n', StringSplitOptions.RemoveEmptyEntries)
+        .Select(static line => line.TrimEnd('\r').Split('\t'))
+        .ToDictionary(static columns => (Runtime: columns[0], Name: columns[1]), static columns => long.Parse(columns[2], CultureInfo.InvariantCulture));
+
+    /// <summary>
+    /// Runtimes round and pad small objects, so 16 bytes are never a finding. A large case may move by a thousandth, because the
+    /// runtime grows its own buffers now and then.
+    /// </summary>
+    private static bool IsSame(long recorded, long measured) => Math.Abs(measured - recorded) <= Math.Max(16, recorded / 1_000);
 }

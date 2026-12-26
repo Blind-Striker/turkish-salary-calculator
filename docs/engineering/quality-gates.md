@@ -52,8 +52,9 @@ dotnet publish tests/Turkish.HRSolutions.SalaryCalculator.AotConsumer -c Release
 ## Speed and memory
 
 **Memory is a gate.** `allocation-baseline.tsv` holds the bytes of every benchmark on both runtimes. The CI job "Memory" measures all of
-them and `check-allocations` fails on one object more, on one less, and on a benchmark that only one side knows. A gain is recorded
-too, so that it stays. `AllocationTests` and the native program say the same without BenchmarkDotNet: a year stays below 6,000
+them and `check-allocations` fails on more than 16 bytes in either direction, and on a benchmark that only one side knows. A gain is
+recorded too, so that it stays. A dry run (`--job dry`) is no evidence: its single call counts the warm-up. After a renamed or
+removed benchmark, delete its line. `AllocationTests` and the native program say the same without BenchmarkDotNet: a year stays below 6,000
 bytes.
 
 ```bash

@@ -17,6 +17,30 @@ public sealed class AllocationBaselineTests
         await Assert.That(AllocationBaseline.Compare(Baseline, [Year with { Bytes = year }, File with { Bytes = file }])).IsEmpty();
     }
 
+    /// <summary>The examples of the gold standard for a run that measured 2,376 bytes.</summary>
+    [Test]
+    [Arguments(2_360, 0)]
+    [Arguments(2_359, 1)]
+    [Arguments(2_392, 0)]
+    [Arguments(2_393, 1)]
+    public async Task Compare_Should_Tolerate_SixteenBytes_InEitherDirection(long recorded, int differences)
+    {
+        var baseline = AllocationBaseline.Format([Year with { Bytes = recorded }]);
+
+        await Assert.That(AllocationBaseline.Compare(baseline, [Year with { Bytes = 2_376 }])).Count().IsEqualTo(differences);
+    }
+
+    [Test]
+    public async Task Update_Should_KeepTheLines_That_TheRunDidNotMeasure()
+    {
+        var otherRuntime = Year with { Runtime = ".NET 10.0" };
+        var baseline = AllocationBaseline.Format([Year, File, otherRuntime]);
+
+        var updated = AllocationBaseline.Update(baseline, [Year with { Bytes = 5_000 }]);
+
+        await Assert.That(updated).IsEqualTo(AllocationBaseline.Format([Year with { Bytes = 5_000 }, File, otherRuntime]));
+    }
+
     /// <summary>One small object more, one small object less, and a tenth more in the large case.</summary>
     [Test]
     [Arguments(5_784, 214_000, "Year")]

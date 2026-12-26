@@ -16,14 +16,14 @@ internal sealed class CheckAllocationsCommand(IFileSystem fileSystem, IAnsiConso
     public override async Task<int> ExecuteAsync(CommandContext context, Settings settings, CancellationToken cancellationToken)
     {
         var measured = await run.ReadAsync(settings.Run, cancellationToken).ConfigureAwait(false);
+        var baseline = await fileSystem.File.ReadAllTextAsync(AllocationBaseline.FilePath, cancellationToken).ConfigureAwait(false);
         if (settings.UpdateBaseline)
         {
-            await fileSystem.File.WriteAllTextAsync(AllocationBaseline.FilePath, AllocationBaseline.Format(measured), cancellationToken).ConfigureAwait(false);
+            await fileSystem.File.WriteAllTextAsync(AllocationBaseline.FilePath, AllocationBaseline.Update(baseline, measured), cancellationToken).ConfigureAwait(false);
             console.MarkupLineInterpolated(CultureInfo.InvariantCulture, $"{measured.Count} benchmarks recorded in {AllocationBaseline.FilePath}");
             return 0;
         }
 
-        var baseline = await fileSystem.File.ReadAllTextAsync(AllocationBaseline.FilePath, cancellationToken).ConfigureAwait(false);
         var differences = AllocationBaseline.Compare(baseline, measured);
         foreach (var difference in differences)
         {
