@@ -1,0 +1,162 @@
+using System.Globalization;
+using Turkish.HRSolutions.SalaryCalculator.Application.Providers;
+using Turkish.HRSolutions.SalaryCalculator.Application.Requests;
+using Turkish.HRSolutions.SalaryCalculator.Common.Results;
+using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Identifiers;
+using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Parameters;
+
+namespace Turkish.HRSolutions.SalaryCalculator.Application.Validation;
+
+/// <summary>
+/// Checks a request before the calculation. Errors stop it; warnings name settings that have no effect.
+/// </summary>
+internal sealed class RequestValidator(IYearParameterProvider yearProvider, ICalculationConstantsProvider constantsProvider)
+{
+    private const int MonthsInYear = 12;
+
+    /// <summary>
+    /// Returns a failure with every input error, or a success with the warnings.
+    /// </summary>
+    public Result Validate(SalaryCalculationRequest request)
+    {
+        var year = yearProvider.GetParameter(request.Year);
+        var employeeType = constantsProvider.GetEmployeeType(request.EmployeeType);
+
+        var issues = new List<Error>();
+        CheckYear(request.Year, year, issues);
+        CheckEmployeeType(request.EmployeeType, employeeType, issues);
+        CheckMonths(request.Months, issues);
+
+        if (issues.Count > 0 || year is null || employeeType is null)
+        {
+            return Result.Failure(issues);
+        }
+
+        CheckUnusedSettings(request, CapabilityPolicy.Resolve(employeeType, year, request.IsPensioner, request.Mode), issues);
+
+        return issues.Count > 0 ? Result.Success(issues) : Result.Success();
+    }
+
+    private void CheckYear(int year, YearParameter? parameter, List<Error> issues)
+    {
+        if (year == 0)
+        {
+            issues.Add(new Error(ErrorCode.YearNotSpecified, "Calculation year is required."));
+        }
+        else if (parameter is null)
+        {
+            issues.Add(new Error(
+                ErrorCode.YearNotSupported,
+                string.Create(CultureInfo.InvariantCulture, $"Year {year} is not supported. Available years: {string.Join(", ", yearProvider.AvailableYears)}")));
+        }
+    }
+
+    private static void CheckEmployeeType(EmployeeTypeId id, EmployeeTypeConstant? employeeType, List<Error> issues)
+    {
+        if (id.Value == 0)
+        {
+            issues.Add(new Error(ErrorCode.InvalidEmployeeType, "Employee type is required."));
+        }
+        else if (employeeType is null)
+        {
+            issues.Add(new Error(ErrorCode.InvalidEmployeeType, string.Create(CultureInfo.InvariantCulture, $"Employee type {id.Value} is not defined.")));
+        }
+    }
+
+    private static void CheckMonths(IReadOnlyList<MonthlyInput> months, List<Error> issues)
+    {
+        if (months.Count == 0)
+        {
+            issues.Add(new Error(ErrorCode.InvalidMonthCount, "At least one monthly input is required."));
+        }
+        else if (months.Count != MonthsInYear)
+        {
+            issues.Add(new Error(ErrorCode.InvalidMonthCount, $"Expected 12 monthly inputs, but got {months.Count}."));
+        }
+
+        for (var i = 0; i < months.Count; i++)
+        {
+            var month = months[i];
+
+            // A month without salary or without days is allowed: the employee did not work yet, or no longer.
+            if (month.Salary < 0)
+            {
+                issues.Add(Error.Validation(
+                    ErrorCode.InvalidSalaryAmount,
+                    string.Create(CultureInfo.InvariantCulture, $"Month {i + 1}: Salary cannot be negative."),
+                    string.Create(CultureInfo.InvariantCulture, $"Months[{i}].Salary"),
+                    month.Salary));
+            }
+
+            if (month.WorkedDays is < 0 or > 30)
+            {
+                issues.Add(Error.Validation(
+                    ErrorCode.InvalidWorkedDays,
+                    string.Create(CultureInfo.InvariantCulture, $"Month {i + 1}: Worked days must be between 0 and 30."),
+                    string.Create(CultureInfo.InvariantCulture, $"Months[{i}].WorkedDays"),
+                    month.WorkedDays));
+            }
+
+            if (month.RnDDays < 0)
+            {
+                issues.Add(Error.Validation(
+                    ErrorCode.InvalidRnDDays,
+                    string.Create(CultureInfo.InvariantCulture, $"Month {i + 1}: R&D days cannot be negative."),
+                    string.Create(CultureInfo.InvariantCulture, $"Months[{i}].RnDDays"),
+                    month.RnDDays));
+            }
+
+            if (month.RnDDays > month.WorkedDays)
+            {
+                issues.Add(Error.Validation(
+                    ErrorCode.RnDDaysExceedWorkedDays,
+                    string.Create(CultureInfo.InvariantCulture, $"Month {i + 1}: R&D days ({month.RnDDays}) cannot exceed worked days ({month.WorkedDays})."),
+                    string.Create(CultureInfo.InvariantCulture, $"Months[{i}].RnDDays"),
+                    month.RnDDays));
+            }
+        }
+    }
+
+    private static void CheckUnusedSettings(SalaryCalculationRequest request, CapabilityInfo capabilities, List<Error> issues)
+    {
+        if (!capabilities.IsAvailable(Capability.AgiSelection) && request.Agi is not null)
+        {
+            issues.Add(Error.ValidationWarning(ErrorCode.AgiNotApplicable, "AGI settings will be ignored because AGI is not applicable for this configuration."));
+        }
+
+        if (!capabilities.IsAvailable(Capability.EducationType) &&
+            request.RnD?.Education is not null &&
+            request.RnD.Education != EducationTypeId.OtherRnDPersonnel)
+        {
+            issues.Add(Error.ValidationWarning(ErrorCode.EducationExemptionNotApplicable, "Education type will be ignored because education exemption is not applicable for this employee type."));
+        }
+
+        if (!capabilities.IsAvailable(Capability.Discount5746) && request.Apply5746Discount)
+        {
+            issues.Add(Error.ValidationWarning(ErrorCode.Discount5746NotApplicable, "5746 discount will be ignored because it is not applicable for this configuration."));
+        }
+
+        if (!capabilities.IsAvailable(Capability.RnDDaysInput) && HasRnDDays(request.Months))
+        {
+            issues.Add(Error.ValidationWarning(ErrorCode.RnDDaysNotApplicable, "R&D days will be ignored because R&D exemption is not applicable for this employee type."));
+        }
+
+        if (!capabilities.IsAvailable(Capability.AgiIncludedInNet) && request.IsAgiIncludedInNet)
+        {
+            issues.Add(Error.ValidationWarning(ErrorCode.AgiIncludedInNetNotApplicable, "AGI included in net will be ignored because it is only applicable in NET_TO_GROSS mode."));
+        }
+    }
+
+    private static bool HasRnDDays(IReadOnlyList<MonthlyInput> months)
+    {
+        for (var i = 0; i < months.Count; i++)
+        {
+            if (months[i].RnDDays > 0)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+}

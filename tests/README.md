@@ -44,9 +44,10 @@ tests/
     ├── Unit/                                         # Unit tests by layer
     │   ├── Application/                              # Application layer tests
     │   │   ├── Builders/                            # Fluent builder consistency tests
+    │   │   ├── Providers/                           # Refusal of providers without data
     │   │   ├── Requests/                            # Request/MonthlyInput tests
     │   │   ├── Responses/                           # Yearly totals and averages
-    │   │   └── Validation/                          # ValidationEngine tests
+    │   │   └── Validation/                          # What a request may contain, and which settings have an effect
     │   ├── Common/                                   # Cross-cutting concern tests
     │   ├── Domain/                                   # Domain model tests
     │   └── Infrastructure/                           # Infrastructure layer tests
@@ -150,6 +151,7 @@ Tests mirror the source structure:
 |--------------|---------------|
 | `Application/Requests/` | `Unit/Application/Requests/` |
 | `Application/Builders/` | `Unit/Application/Builders/` |
+| `Application/Providers/` | `Unit/Application/Providers/` |
 | `Application/Responses/` | `Unit/Application/Responses/` |
 | `Application/Validation/` | `Unit/Application/Validation/` |
 | `Common/Results/` | `Unit/Common/Results/` |

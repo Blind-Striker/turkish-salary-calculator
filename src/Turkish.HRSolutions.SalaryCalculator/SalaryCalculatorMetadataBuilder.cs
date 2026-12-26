@@ -1,3 +1,4 @@
+using Turkish.HRSolutions.SalaryCalculator.Application.Providers;
 using Turkish.HRSolutions.SalaryCalculator.Application.Services;
 using Turkish.HRSolutions.SalaryCalculator.Common.Exceptions;
 using Turkish.HRSolutions.SalaryCalculator.Infrastructure.Configuration;
@@ -19,10 +20,6 @@ namespace Turkish.HRSolutions.SalaryCalculator;
 /// <item><description>Education types for R&amp;D configuration</description></item>
 /// <item><description>Capability checks for dynamic form behavior</description></item>
 /// </list>
-/// <para>
-/// This is more lightweight than <see cref="SalaryCalculatorBuilder.Create"/> as it
-/// doesn't initialize the full validation and calculation pipeline.
-/// </para>
 /// </remarks>
 /// <example>
 /// <code>
@@ -67,16 +64,14 @@ public static class SalaryCalculatorMetadataBuilder
 
         var (yearProvider, constantsProvider) = configurator.Build();
 
-        // Create capability resolver for metadata queries
-        var capabilityResolver = new CapabilityResolver(yearProvider, constantsProvider);
-        var providerValidation = capabilityResolver.ValidateProviders();
+        return Create(yearProvider, constantsProvider);
+    }
 
-        if (providerValidation.IsFailure)
-        {
-            var errors = providerValidation.Errors.Select(e => $"{e.Code}: {e.Message}");
-            throw new SalaryCalculatorConfigurationException($"Salary calculator providers are invalid: {string.Join("; ", errors)}");
-        }
+    /// <summary>The one place that checks the providers and composes the service; dependency injection uses it too.</summary>
+    internal static ISalaryCalculatorMetadata Create(IYearParameterProvider yearProvider, ICalculationConstantsProvider constantsProvider)
+    {
+        ProviderValidator.ThrowIfInvalid(yearProvider, constantsProvider);
 
-        return new SalaryCalculatorMetadataService(capabilityResolver, yearProvider, constantsProvider);
+        return new SalaryCalculatorMetadataService(yearProvider, constantsProvider);
     }
 }

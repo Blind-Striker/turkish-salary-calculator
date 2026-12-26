@@ -17,4 +17,18 @@ public sealed record AgiConstant(
     [property: JsonPropertyName("type")] string Type,
     [property: JsonPropertyName("children")] int Children,
     [property: JsonPropertyName("equality")] string Equality,
-    [property: JsonPropertyName("rate")] decimal Rate);
+    [property: JsonPropertyName("rate")] decimal Rate)
+{
+    /// <summary>
+    /// Whether the rate applies to this number of children.
+    /// </summary>
+    internal bool Covers(int numberOfChildren) => Equality switch
+    {
+        "Eq" => numberOfChildren == Children,
+        "Gt" => numberOfChildren > Children,
+        "Gte" => numberOfChildren >= Children,
+        "Lt" => numberOfChildren < Children,
+        "Lte" => numberOfChildren <= Children,
+        _ => false,
+    };
+}

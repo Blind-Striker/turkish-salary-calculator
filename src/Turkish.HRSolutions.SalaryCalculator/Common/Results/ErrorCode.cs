@@ -69,7 +69,7 @@ public enum ErrorCode
 
     // ═══════════════════════════════════════════════════════════════
     // Configuration Warnings (3000-3999)
-    // Used by ValidationEngine for capability violation warnings.
+    // The request names a setting that has no effect.
     // ═══════════════════════════════════════════════════════════════
 
     /// <summary>Education exemption only applies to R&amp;D 5746 employee types.</summary>

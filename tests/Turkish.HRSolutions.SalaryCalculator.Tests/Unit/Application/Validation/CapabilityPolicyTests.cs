@@ -1,76 +1,43 @@
-using Turkish.HRSolutions.SalaryCalculator.Application.Providers;
+using Turkish.HRSolutions.SalaryCalculator.Application.Services;
 using Turkish.HRSolutions.SalaryCalculator.Application.Validation;
 using Turkish.HRSolutions.SalaryCalculator.Common.Results;
-using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Enums;
 using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Identifiers;
-using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Parameters;
-using Turkish.HRSolutions.SalaryCalculator.Infrastructure.Providers;
-using Turkish.HRSolutions.SalaryCalculator.Infrastructure.Services;
 
-namespace Turkish.HRSolutions.SalaryCalculator.Tests.Unit.Infrastructure.Services;
+namespace Turkish.HRSolutions.SalaryCalculator.Tests.Unit.Application.Validation;
 
 /// <summary>
-/// Tests for <see cref="CapabilityResolver"/> capability resolution and provider validation.
+/// Tests for which settings have an effect, asked through the metadata service.
 /// </summary>
-public sealed class CapabilityResolverTests
+public sealed class CapabilityPolicyTests
 {
-    private static IYearParameterProvider YearProvider { get; } = new EmbeddedYearParameterProvider();
-    private static ICalculationConstantsProvider ConstantsProvider { get; } = new EmbeddedCalculationConstantsProvider();
-    private static CapabilityResolver Resolver { get; } = new(YearProvider, ConstantsProvider);
+    private static readonly ISalaryCalculatorMetadata Metadata = SalaryCalculatorMetadataBuilder.Create();
 
     // ═══════════════════════════════════════════════════════════════
-    // ValidateProviders Tests
+    // Basic Validation Tests
     // ═══════════════════════════════════════════════════════════════
 
     [Test]
-    public async Task ValidateProviders_Should_Succeed_When_ProvidersAreValid()
+    public async Task GetCapabilities_Should_ReturnCapabilities_When_ValidInput()
     {
-        var result = Resolver.ValidateProviders();
-
-        await Assert.That(result.IsSuccess).IsTrue();
-    }
-
-    [Test]
-    public async Task ValidateProviders_Should_Fail_When_YearProviderHasNoYears()
-    {
-        var emptyYearProvider = new EmptyYearParameterProvider();
-        var resolver = new CapabilityResolver(emptyYearProvider, ConstantsProvider);
-
-        var result = resolver.ValidateProviders();
-
-        await Assert.That(result.IsFailure).IsTrue();
-        await Assert.That(result.Errors.Any(e => e.Code == ErrorCode.InvalidYearParameterProvider)).IsTrue();
-    }
-
-    // ═══════════════════════════════════════════════════════════════
-    // ResolveCapabilities - Basic Validation Tests
-    // ═══════════════════════════════════════════════════════════════
-
-    [Test]
-    public async Task ResolveCapabilities_Should_ReturnCapabilities_When_ValidInput()
-    {
-        var result = Resolver.ResolveCapabilities(
-            2024, EmployeeTypeId.Standard, false, CalculationMode.GrossToNet);
+        var result = Metadata.GetCapabilities(2024, EmployeeTypeId.Standard, false);
 
         await Assert.That(result.IsSuccess).IsTrue();
         await Assert.That(result.Value).IsNotNull();
     }
 
     [Test]
-    public async Task ResolveCapabilities_Should_Fail_When_YearNotSupported()
+    public async Task GetCapabilities_Should_Fail_When_YearNotSupported()
     {
-        var result = Resolver.ResolveCapabilities(
-            1900, EmployeeTypeId.Standard, false, CalculationMode.GrossToNet);
+        var result = Metadata.GetCapabilities(1900, EmployeeTypeId.Standard, false);
 
         await Assert.That(result.IsFailure).IsTrue();
         await Assert.That(result.Errors.Any(e => e.Code == ErrorCode.YearNotSupported)).IsTrue();
     }
 
     [Test]
-    public async Task ResolveCapabilities_Should_Fail_When_EmployeeTypeNotFound()
+    public async Task GetCapabilities_Should_Fail_When_EmployeeTypeNotFound()
     {
-        var result = Resolver.ResolveCapabilities(
-            2024, EmployeeTypeId.FromId(99), false, CalculationMode.GrossToNet);
+        var result = Metadata.GetCapabilities(2024, EmployeeTypeId.FromId(99), false);
 
         await Assert.That(result.IsFailure).IsTrue();
         await Assert.That(result.Errors.Any(e => e.Code == ErrorCode.InvalidEmployeeType)).IsTrue();
@@ -82,11 +49,10 @@ public sealed class CapabilityResolverTests
 
     [Test]
     [MethodDataSource(nameof(AgiSelectionScenarios))]
-    public async Task ResolveCapabilities_Should_DetermineAgiSelection_BasedOnEmployeeTypeAndYear(
+    public async Task GetCapabilities_Should_DetermineAgiSelection_BasedOnEmployeeTypeAndYear(
         int year, int employeeTypeId, bool expectedDisabled)
     {
-        var result = Resolver.ResolveCapabilities(
-            year, EmployeeTypeId.FromId(employeeTypeId), false, CalculationMode.GrossToNet);
+        var result = Metadata.GetCapabilities(year, EmployeeTypeId.FromId(employeeTypeId), false);
 
         await Assert.That(result.IsSuccess).IsTrue();
         var isDisabled = !result.Value.IsAvailable(Capability.AgiSelection);
@@ -110,11 +76,10 @@ public sealed class CapabilityResolverTests
 
     [Test]
     [MethodDataSource(nameof(EducationTypeScenarios))]
-    public async Task ResolveCapabilities_Should_DetermineEducationType_BasedOnEmployeeType(
+    public async Task GetCapabilities_Should_DetermineEducationType_BasedOnEmployeeType(
         int employeeTypeId, bool expectedDisabled)
     {
-        var result = Resolver.ResolveCapabilities(
-            2024, EmployeeTypeId.FromId(employeeTypeId), false, CalculationMode.GrossToNet);
+        var result = Metadata.GetCapabilities(2024, EmployeeTypeId.FromId(employeeTypeId), false);
 
         await Assert.That(result.IsSuccess).IsTrue();
         var isDisabled = !result.Value.IsAvailable(Capability.EducationType);
@@ -135,11 +100,10 @@ public sealed class CapabilityResolverTests
 
     [Test]
     [MethodDataSource(nameof(Discount5746Scenarios))]
-    public async Task ResolveCapabilities_Should_Determine5746Discount_BasedOnPensionerAndEmployeeType(
+    public async Task GetCapabilities_Should_Determine5746Discount_BasedOnPensionerAndEmployeeType(
         int employeeTypeId, bool isPensioner, bool expectedDisabled)
     {
-        var result = Resolver.ResolveCapabilities(
-            2024, EmployeeTypeId.FromId(employeeTypeId), isPensioner, CalculationMode.GrossToNet);
+        var result = Metadata.GetCapabilities(2024, EmployeeTypeId.FromId(employeeTypeId), isPensioner);
 
         await Assert.That(result.IsSuccess).IsTrue();
         var isDisabled = !result.Value.IsAvailable(Capability.Discount5746);
@@ -159,11 +123,10 @@ public sealed class CapabilityResolverTests
 
     [Test]
     [MethodDataSource(nameof(RnDDaysScenarios))]
-    public async Task ResolveCapabilities_Should_DetermineRnDDaysInput_BasedOnEmployeeType(
+    public async Task GetCapabilities_Should_DetermineRnDDaysInput_BasedOnEmployeeType(
         int employeeTypeId, bool expectedDisabled)
     {
-        var result = Resolver.ResolveCapabilities(
-            2024, EmployeeTypeId.FromId(employeeTypeId), false, CalculationMode.GrossToNet);
+        var result = Metadata.GetCapabilities(2024, EmployeeTypeId.FromId(employeeTypeId), false);
 
         await Assert.That(result.IsSuccess).IsTrue();
         var isDisabled = !result.Value.IsAvailable(Capability.RnDDaysInput);
@@ -179,40 +142,15 @@ public sealed class CapabilityResolverTests
     }
 
     // ═══════════════════════════════════════════════════════════════
-    // AGI Included In Net Capability Tests
-    // ═══════════════════════════════════════════════════════════════
-
-    [Test]
-    [MethodDataSource(nameof(AgiIncludedInNetScenarios))]
-    public async Task ResolveCapabilities_Should_DetermineAgiIncludedInNet_BasedOnMode(
-        CalculationMode mode, bool expectedDisabled)
-    {
-        var result = Resolver.ResolveCapabilities(
-            2024, EmployeeTypeId.Standard, false, mode);
-
-        await Assert.That(result.IsSuccess).IsTrue();
-        var isDisabled = !result.Value.IsAvailable(Capability.AgiIncludedInNet);
-        await Assert.That(isDisabled).IsEqualTo(expectedDisabled);
-    }
-
-    public static IEnumerable<Func<(CalculationMode Mode, bool ExpectedDisabled)>> AgiIncludedInNetScenarios()
-    {
-        yield return () => (CalculationMode.GrossToNet, true);
-        yield return () => (CalculationMode.NetToGross, false); // Only enabled for NetToGross
-        yield return () => (CalculationMode.TotalToGross, true);
-    }
-
-    // ═══════════════════════════════════════════════════════════════
     // Min Wage Exemption & AGI Calculation Capability Tests
     // ═══════════════════════════════════════════════════════════════
 
     [Test]
     [MethodDataSource(nameof(MinWageExemptionScenarios))]
-    public async Task ResolveCapabilities_Should_DetermineMinWageExemption_BasedOnYear(
+    public async Task GetCapabilities_Should_DetermineMinWageExemption_BasedOnYear(
         int year, bool minWageExemptionDisabled, bool agiCalculationDisabled)
     {
-        var result = Resolver.ResolveCapabilities(
-            year, EmployeeTypeId.Standard, false, CalculationMode.GrossToNet);
+        var result = Metadata.GetCapabilities(year, EmployeeTypeId.Standard, false);
 
         await Assert.That(result.IsSuccess).IsTrue();
 
@@ -231,21 +169,5 @@ public sealed class CapabilityResolverTests
         // 2022+: MinWageExemption enabled, AGI calculation disabled
         yield return () => (2024, false, true);
         yield return () => (2026, false, true);
-    }
-
-    // ═══════════════════════════════════════════════════════════════
-    // Test Helpers
-    // ═══════════════════════════════════════════════════════════════
-
-    /// <summary>
-    /// Empty provider for testing validation failures.
-    /// </summary>
-    private sealed class EmptyYearParameterProvider : IYearParameterProvider
-    {
-        public IReadOnlyList<int> AvailableYears => [];
-
-        public YearParameter? GetParameter(int year) => null;
-
-        public bool HasYear(int year) => false;
     }
 }

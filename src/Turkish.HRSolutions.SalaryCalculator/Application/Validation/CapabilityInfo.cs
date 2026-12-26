@@ -1,20 +1,9 @@
 namespace Turkish.HRSolutions.SalaryCalculator.Application.Validation;
 
 /// <summary>
-/// Contains capability information returned from validation.
-/// Used as the value type in <see cref="Common.Results.Result{T}"/>.
+/// Which settings have an effect for a year, an employee type and a pensioner status. A form can hide the others.
 /// </summary>
-/// <param name="DisabledCapabilities">Capabilities that are disabled for the current configuration.</param>
-/// <remarks>
-/// <para>
-/// Validation returns <c>Result&lt;CapabilityInfo&gt;</c> where:
-/// </para>
-/// <list type="bullet">
-/// <item><description><c>Result.Errors</c> → blocking validation failures</description></item>
-/// <item><description><c>Result.Warnings</c> → non-blocking issues (settings will be ignored)</description></item>
-/// <item><description><c>Result.Value.DisabledCapabilities</c> → which capabilities are unavailable</description></item>
-/// </list>
-/// </remarks>
+/// <param name="DisabledCapabilities">The settings that have no effect. A calculation ignores them and adds a warning.</param>
 public sealed record CapabilityInfo(Capability DisabledCapabilities)
 {
     /// <summary>
