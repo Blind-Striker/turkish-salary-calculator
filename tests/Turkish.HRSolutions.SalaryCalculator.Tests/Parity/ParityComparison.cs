@@ -85,13 +85,13 @@ internal static class ParityComparison
 
     private static RnDSettings? BuildRnDSettings(DotNetCalculatorContext dotNet, TestInput input, EmployeeTypeId employeeTypeId)
     {
-        var employeeType = dotNet.ConstantsProvider.GetEmployeeType(employeeTypeId);
+        var employeeType = dotNet.Calculator.Parameters.FindEmployeeType(employeeTypeId);
         if (employeeType?.EmployerEducationIncomeTaxExemption != true)
         {
             return null;
         }
 
-        var educationType = dotNet.ConstantsProvider.AllEducationTypes
+        var educationType = dotNet.Calculator.Parameters.Constants.EducationTypes
             .OrderBy(e => Math.Abs(e.ExemptionRate - input.EducationExemptionRate))
             .FirstOrDefault();
 

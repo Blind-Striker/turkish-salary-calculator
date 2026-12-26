@@ -1,12 +1,14 @@
 using BenchmarkDotNet.Attributes;
 using Testably.Abstractions;
 using Turkish.HRSolutions.SalaryCalculator.Application.Extensions;
+using Turkish.HRSolutions.SalaryCalculator.Application.Parameters;
 using Turkish.HRSolutions.SalaryCalculator.Application.Requests;
 using Turkish.HRSolutions.SalaryCalculator.Application.Responses;
 using Turkish.HRSolutions.SalaryCalculator.Application.Services;
 using Turkish.HRSolutions.SalaryCalculator.Application.Validation;
 using Turkish.HRSolutions.SalaryCalculator.Common.Results;
 using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Enums;
+using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Parameters;
 
 namespace Turkish.HRSolutions.SalaryCalculator.Performance.Tests;
 
@@ -23,6 +25,7 @@ public class EntryPointBenchmarks
         CalculationMode.NetToGross, 2021, MonthlyInput.Uniform(6_000m), Agi: AgiSettings.MarriedSpouseNotWorking(2), IsAgiIncludedInNet: true);
 
     private readonly SalaryCalculationRequest _invalid = new(CalculationMode.GrossToNet, 1900, MonthlyInput.Uniform(-1m));
+    private readonly YearParameter _nextYear = SalaryParameters.Embedded.Years[^1] with { Year = 2027 };
     private readonly string _yearsPath = Files.Path.Combine(AppContext.BaseDirectory, "year-constants.json");
     private readonly string _constantsPath = Files.Path.Combine(AppContext.BaseDirectory, "calculation-constants.json");
 
@@ -32,7 +35,15 @@ public class EntryPointBenchmarks
 
     /// <summary>A calculator that reads and checks two parameter files.</summary>
     [Benchmark]
-    public ISalaryCalculator CreateFromFiles() => SalaryCalculatorBuilder.Create(config => config.UseFileSystem(_yearsPath, _constantsPath));
+    public ISalaryCalculator CreateFromFiles() => SalaryCalculatorBuilder.Create(SalaryParameters.FromFiles(_yearsPath, _constantsPath));
+
+    /// <summary>A calculator with one more year on top of the embedded ones, which a scoped source pays for each web request.</summary>
+    [Benchmark]
+    public ISalaryCalculator CreateWithOneMoreYear() => SalaryCalculatorBuilder.Create(SalaryParameters.Embedded.WithYears([_nextYear]));
+
+    /// <summary>The name of such parameters, which a scoped source pays when somebody reads or stores the revision of a result.</summary>
+    [Benchmark]
+    public string ReadRevision() => SalaryParameters.Embedded.WithYears([_nextYear]).Revision;
 
     /// <summary>The fluent way to a year.</summary>
     [Benchmark]

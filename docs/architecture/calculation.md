@@ -9,15 +9,16 @@ The path of one request, the rules with their sources, and what to do for a new 
 
 | Step | Code | What it does |
 |---|---|---|
-| 1 | `RequestValidator` | Refuses wrong input, collects warnings |
-| 2 | `SalaryCalculatorService` | Looks up the parameters of the year and the employee type |
+| 1 | `RequestValidator` | Refuses wrong input, collects warnings, and finds the parameters of the year and the employee type |
+| 2 | `SalaryCalculatorService` | Puts together what stays the same in all twelve months |
 | 3 | `YearCalculator` | Goes through the twelve months and carries three running totals |
 | 4 | `MonthCalculator` | Calculates one month, or searches its gross wage |
 | 5 | `SnapshotComposer` | Builds the result and adds up the months |
 
 `CalculationFormulasDomainService` holds the formulas of the law as pure functions. Parameters are data in `assets/`:
 `year-constants.json` for wages, brackets and disability deductions of each year, `calculation-constants.json` for premium
-rates by period, stamp tax, employee types, AGI and education.
+rates by period, stamp tax, employee types, AGI and education. `ParameterValidator` refuses numbers that cannot be right, before
+the first calculation.
 
 ## One month, from gross to net
 
@@ -151,7 +152,7 @@ Three publications are needed, and a year is not added before all three are out.
    brackets.
 2. Look for a change of premium rates, of the ceiling factor or of the discount. The laws of July and December are the usual
    place. A change is a new period in `calculation-constants.json`, first in the list, and new rows in
-   `CalculationConstantsProviderTests`.
+   `PayrollConstantsTests`.
 3. Copy the published tables of the year into `Reference/OfficialYear.cs`, from the source and not from step 1. Then
    `EveryParameterHasAWitnessTests` names every number that nothing confirms yet.
 4. Read results for the new year from a public calculator and add them to `Reference/calculator-references.tsv`: a wage at

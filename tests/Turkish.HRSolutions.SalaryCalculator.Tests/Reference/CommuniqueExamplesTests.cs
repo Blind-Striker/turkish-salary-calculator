@@ -1,10 +1,9 @@
-using Turkish.HRSolutions.SalaryCalculator.Application.Providers;
+using Turkish.HRSolutions.SalaryCalculator.Application.Parameters;
 using Turkish.HRSolutions.SalaryCalculator.Application.Requests;
 using Turkish.HRSolutions.SalaryCalculator.Application.Services;
 using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Enums;
 using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Identifiers;
 using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Parameters;
-using Turkish.HRSolutions.SalaryCalculator.Infrastructure.Providers;
 
 namespace Turkish.HRSolutions.SalaryCalculator.Tests.Reference;
 
@@ -16,8 +15,11 @@ public sealed class CommuniqueExamplesTests
 {
     private const decimal Kurus = 0.01m;
 
-    private static readonly ISalaryCalculator Calculator =
-        SalaryCalculatorBuilder.Create(config => config.WithCustomYearProvider(new JanuaryWageOf2022()));
+    private static readonly YearParameter Year2022 = SalaryParameters.Embedded.Years.Single(static year => year.Year == 2022);
+
+    /// <summary>The communiqué is older than the raise of July 2022, so its examples use the January wage all year.</summary>
+    private static readonly ISalaryCalculator Calculator = SalaryCalculatorBuilder.Create(SalaryParameters.Embedded.WithYears(
+        [Year2022 with { MinGrossWages = [Year2022.MinGrossWages.Single(static wage => wage.StartMonth == 1)] }]));
 
     [Test]
     [DisplayName("Example 4: a pensioner gets the exemption of a standard employee")]
@@ -75,18 +77,5 @@ public sealed class CommuniqueExamplesTests
         await Assert.That(breakdowns[8].EmployeeIncomeTax).IsEqualTo(637.50m).Within(Kurus);
         await Assert.That(breakdowns[8].EmployeeIncomeTaxExemptionAmount).IsEqualTo(637.50m).Within(Kurus);
         await Assert.That(breakdowns[9].EmployeeIncomeTaxExemptionAmount).IsEqualTo(638.01m).Within(Kurus);
-    }
-
-    /// <summary>The communiqué is older than the raise of July 2022, so its examples use the January wage all year.</summary>
-    private sealed class JanuaryWageOf2022 : IYearParameterProvider
-    {
-        private static readonly YearParameter Year2022 = YearParameterProvider.Embedded.GetParameter(2022)!;
-
-        public IReadOnlyList<int> AvailableYears => [2022];
-
-        public YearParameter? GetParameter(int year)
-            => HasYear(year) ? Year2022 with { MinGrossWages = [Year2022.MinGrossWages.Single(wage => wage.StartMonth == 1)] } : null;
-
-        public bool HasYear(int year) => year == 2022;
     }
 }

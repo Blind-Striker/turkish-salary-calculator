@@ -1,6 +1,6 @@
 using Turkish.HRSolutions.SalaryCalculator.Common.Results;
 
-namespace Turkish.HRSolutions.SalaryCalculator.Infrastructure.Providers;
+namespace Turkish.HRSolutions.SalaryCalculator.Infrastructure;
 
 /// <summary>
 /// Reads a parameter file from the disk, and says exactly why when it cannot.
@@ -11,15 +11,11 @@ internal sealed class FileParameterSource(string path) : IParameterSource
     public string Name { get; } = path;
 
     /// <inheritdoc />
-    public Result<string> ReadText()
+    public Result<byte[]> Read()
     {
         try
         {
-            var text = File.ReadAllText(Name);
-
-            return string.IsNullOrWhiteSpace(text)
-                ? Error.Configuration(ErrorCode.ConfigurationFileEmpty, $"Parameter file is empty: '{Name}'")
-                : Result<string>.Success(text);
+            return Result<byte[]>.Success(File.ReadAllBytes(Name));
         }
         catch (Exception exception) when (exception is FileNotFoundException or DirectoryNotFoundException)
         {

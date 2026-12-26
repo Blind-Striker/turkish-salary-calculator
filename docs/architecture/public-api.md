@@ -37,7 +37,7 @@ an error; a setting that has no effect is a warning.
 | 1000 to 2999 | Wrong input |
 | 3000 to 3999 | Warnings: a setting has no effect |
 | 4000 to 4999 | The calculation found no answer |
-| 5000 to 6005 | Parameters are missing or unreadable |
+| 5000 to 6005 | Parameters are missing, unreadable or cannot be right |
 | 6999 | An unexpected fault, for example an amount that is too large for a `decimal` |
 
 Numbers are stable: a code is never used again for something else. The sample API maps them to HTTP 400, 422 and 500.
@@ -60,14 +60,23 @@ decides the income tax incentive of 17103 and 27103 in those years. There is no 
 
 ## Parameters
 
-`IYearParameterProvider` and `ICalculationConstantsProvider` answer lookups. The library has one class for each, embedded
-or from a file; the embedded ones are shared and parsed once per process.
+`SalaryParameters` holds the wages, brackets and rates of one calculator. It is immutable and checked when it is made
+([ADR-0010](../adr/0010-one-validated-snapshot-of-parameters.md)).
 
-- Providers are checked when the calculator is created. A file that cannot be used, a provider without years or without one of
-  the ten employee types throws `SalaryCalculatorConfigurationException` with every reason. In a file, a missing value, a
-  repeated entry and periods that do not start with the latest are errors.
-- `UseFileSystem` replaces both files. A custom provider replaces one side. With dependency injection, name the other side
-  first: `UseEmbeddedResources()`, then the custom provider.
-- With dependency injection the calculator gets the shorter lifetime of its two providers, so a scoped provider is never
-  held by a singleton.
-- A file is read once. A changed file needs a new calculator.
+| Source | For |
+|---|---|
+| `Embedded` | The parameters of the library, read once per process and shared |
+| `Embedded.WithYears`, `WithYearsFromFile` | Years to add or correct; every other year stays |
+| `WithConstants`, `WithConstantsFromFile` | Other rates or types for the same years. A change in July is one more period, first in the list |
+| `FromFiles`, `FromJson`, `FromData` | Everything of your own: two files, two texts, or objects from a database |
+
+- **One check for every source.** `ParameterValidator` holds the rules. Unusable data throws `SalaryCalculatorConfigurationException`
+  with every fault in `Errors`; a fault names its place, the rule and the value. `WithYears` checks the new years only.
+- **A file says its format.** `formatVersion` is 1. Another version is refused and not guessed at, and so are an unknown name, a name
+  that stands twice and a missing value.
+- **A file is read once.** A changed file needs new parameters and a new calculator.
+- **With dependency injection,** parameters, calculator and metadata live equally long, so a scoped source is never held by a
+  singleton. The last `AddSalaryCalculator` replaces the ones before.
+- **`Revision` names the data:** the version of the library, or a hash of the data in the format of the files. Nobody pays for the
+  hash before it is read. `YearlySalarySnapshot.ParameterRevision` passes it on, so a stored payroll can be traced to its data.
+- `ISalaryCalculator.Parameters` shows what a calculator uses.

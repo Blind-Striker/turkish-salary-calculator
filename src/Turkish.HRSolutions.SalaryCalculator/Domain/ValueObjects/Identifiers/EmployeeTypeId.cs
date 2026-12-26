@@ -10,7 +10,7 @@ namespace Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Identifiers;
 /// </para>
 /// <para>
 /// <b>Important:</b> To check employee type capabilities (IsRnDType, SupportsEducationExemption, etc.),
-/// query the <c>ICalculationConstantsProvider</c> instead of relying on hardcoded logic.
+/// ask <c>ISalaryCalculatorMetadata</c> instead of relying on hardcoded logic.
 /// This ensures custom types work correctly.
 /// </para>
 /// </remarks>

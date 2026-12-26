@@ -1,3 +1,5 @@
+using Turkish.HRSolutions.SalaryCalculator.Application.Parameters;
+
 namespace Turkish.HRSolutions.SalaryCalculator.Application.Responses;
 
 /// <summary>
@@ -18,6 +20,19 @@ public sealed record YearlySalarySnapshot
     /// The calculation year.
     /// </summary>
     public required int Year { get; init; }
+
+    /// <summary>
+    /// The <see cref="SalaryParameters.Revision"/> of the wages, brackets and rates behind this result, so that a payroll can be
+    /// traced to its data later. Empty in a snapshot that no calculator made.
+    /// </summary>
+    public string ParameterRevision
+    {
+        get => field ?? Parameters?.Revision ?? string.Empty;
+        init;
+    }
+
+    /// <summary>The parameters that the calculator used. Their revision is worked out only when somebody reads it.</summary>
+    internal SalaryParameters? Parameters { get; init; }
 
     /// <summary>
     /// Detailed breakdown for each month.

@@ -1,80 +1,59 @@
 using Microsoft.Extensions.DependencyInjection;
-using TUnit.Assertions.Enums;
-using Turkish.HRSolutions.SalaryCalculator.Application.Providers;
+using Turkish.HRSolutions.SalaryCalculator.Application.Parameters;
 using Turkish.HRSolutions.SalaryCalculator.Application.Services;
 using Turkish.HRSolutions.SalaryCalculator.Infrastructure.DependencyInjection;
-using Turkish.HRSolutions.SalaryCalculator.Infrastructure.Providers;
 
 namespace Turkish.HRSolutions.SalaryCalculator.Tests.Unit.Infrastructure.DependencyInjection;
 
 public sealed class ServiceCollectionExtensionsTests
 {
+    private static readonly SalaryParameters With2027 = SalaryParameters.Embedded.WithYears([SalaryParameters.Embedded.Years[^1] with { Year = 2027 }]);
+
     [Test]
-    public async Task AddSalaryCalculator_Should_RegisterDefaults_When_NoActionProvided()
+    public async Task AddSalaryCalculator_Should_Use_The_Embedded_Parameters_When_None_Are_Given()
     {
-        // Arrange
-        var services = new ServiceCollection();
+        await using var provider = new ServiceCollection().AddSalaryCalculator().BuildServiceProvider();
 
-        // Act
-        services.AddSalaryCalculator();
-
-        // Assert
-        await using var serviceProvider = services.BuildServiceProvider();
-        var yearProvider = serviceProvider.GetService<IYearParameterProvider>();
-        var constantsProvider = serviceProvider.GetService<ICalculationConstantsProvider>();
-        var metadata = serviceProvider.GetService<ISalaryCalculatorMetadata>();
-        var calculator = serviceProvider.GetService<ISalaryCalculator>();
-
-        await Assert.That(yearProvider).IsSameReferenceAs(YearParameterProvider.Embedded);
-        await Assert.That(constantsProvider).IsSameReferenceAs(CalculationConstantsProvider.Embedded);
-        await Assert.That(metadata).IsNotNull();
-        await Assert.That(calculator).IsNotNull();
+        await Assert.That(provider.GetRequiredService<SalaryParameters>()).IsSameReferenceAs(SalaryParameters.Embedded);
+        await Assert.That(provider.GetRequiredService<ISalaryCalculator>().Parameters).IsSameReferenceAs(SalaryParameters.Embedded);
+        await Assert.That(provider.GetRequiredService<ISalaryCalculatorMetadata>().GetAvailableYears()).IsSameReferenceAs(SalaryParameters.Embedded.AvailableYears);
     }
 
     [Test]
-    public async Task AddSalaryCalculator_Should_ApplyConfiguration_When_ActionProvided()
+    public async Task AddSalaryCalculator_Should_Use_The_Last_Registration_For_Calculator_And_Metadata()
     {
-        // Arrange
-        var services = new ServiceCollection();
+        await using var provider = new ServiceCollection().AddSalaryCalculator().AddSalaryCalculator().AddSalaryCalculator(With2027).BuildServiceProvider();
 
-        // Act
-        services.AddSalaryCalculator(config => config.UseFileSystem("y.json", "c.json"));
+        var calculator = await Assert.That(provider.GetServices<ISalaryCalculator>()).HasSingleItem();
+        var metadata = await Assert.That(provider.GetServices<ISalaryCalculatorMetadata>()).HasSingleItem();
 
-        // Assert
-        await using var serviceProvider = services.BuildServiceProvider();
-        var yearProvider = serviceProvider.GetService<IYearParameterProvider>();
-
-        await Assert.That(yearProvider!.LoadErrors[0].Message).Contains("y.json");
+        await Assert.That(calculator.Parameters.AvailableYears).Contains(2027);
+        await Assert.That(metadata.GetAvailableYears()).Contains(2027);
+        await Assert.That(provider.GetServices<SalaryParameters>()).HasSingleItem();
     }
 
     [Test]
-    [Arguments(ServiceLifetime.Singleton, ServiceLifetime.Singleton, ServiceLifetime.Singleton)]
-    [Arguments(ServiceLifetime.Scoped, ServiceLifetime.Singleton, ServiceLifetime.Scoped)]
-    [Arguments(ServiceLifetime.Scoped, ServiceLifetime.Transient, ServiceLifetime.Transient)]
-    public async Task AddSalaryCalculator_Should_LiveNoLongerThanItsProviders(ServiceLifetime years, ServiceLifetime constants, ServiceLifetime expected)
+    public async Task AddSalaryCalculator_Should_Make_One_Calculator_For_Each_Scope_When_The_Factory_Is_Scoped()
     {
-        var services = new ServiceCollection();
-        services.AddSalaryCalculator(config => config
-            .WithCustomYearProvider(_ => YearParameterProvider.Embedded, years)
-            .WithCustomConstantsProvider(_ => CalculationConstantsProvider.Embedded, constants));
+        var services = new ServiceCollection()
+            .AddScoped<Wages>()
+            .AddSalaryCalculator(static provider => provider.GetRequiredService<Wages>().Parameters, ServiceLifetime.Scoped);
+        await using var root = services.BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true, ValidateOnBuild = true });
+        await using var first = root.CreateAsyncScope();
+        await using var second = root.CreateAsyncScope();
 
-        var lifetimes = services
-            .Where(service => service.ServiceType == typeof(ISalaryCalculator) || service.ServiceType == typeof(ISalaryCalculatorMetadata))
-            .Select(service => service.Lifetime);
+        var calculator = first.ServiceProvider.GetRequiredService<ISalaryCalculator>();
 
-        await Assert.That(lifetimes).IsEquivalentTo([expected, expected], CollectionOrdering.Matching);
+        await Assert.That(first.ServiceProvider.GetRequiredService<ISalaryCalculator>()).IsSameReferenceAs(calculator);
+        await Assert.That(first.ServiceProvider.GetRequiredService<SalaryParameters>()).IsSameReferenceAs(calculator.Parameters);
+        await Assert.That(second.ServiceProvider.GetRequiredService<ISalaryCalculator>()).IsNotSameReferenceAs(calculator);
+        await Assert.That(second.ServiceProvider.GetRequiredService<ISalaryCalculator>().Parameters).IsNotSameReferenceAs(calculator.Parameters);
+        await Assert.That(() => root.GetRequiredService<ISalaryCalculatorMetadata>()).Throws<InvalidOperationException>();
     }
 
-    [Test]
-    public async Task AddSalaryCalculator_Should_ThrowInvalidOperationException_When_ConfigActionProvided_But_NoProvidersRegistered()
+    /// <summary>A source that belongs to a web request, such as a database context.</summary>
+    private sealed class Wages
     {
-        // Arrange
-        var services = new ServiceCollection();
-
-        // Act & Assert
-        await Assert.That(() => services.AddSalaryCalculator(_ =>
-        {
-            // User provides a configure action but doesn't call any methods to register providers
-        })).Throws<InvalidOperationException>();
+        public SalaryParameters Parameters { get; } = SalaryParameters.Embedded.WithYears([SalaryParameters.Embedded.Years[^1] with { Year = 2027 }]);
     }
 }

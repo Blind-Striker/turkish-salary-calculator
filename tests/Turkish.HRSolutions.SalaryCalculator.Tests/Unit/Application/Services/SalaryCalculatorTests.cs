@@ -1,10 +1,10 @@
 using Turkish.HRSolutions.SalaryCalculator.Application.Extensions;
+using Turkish.HRSolutions.SalaryCalculator.Application.Parameters;
 using Turkish.HRSolutions.SalaryCalculator.Application.Requests;
 using Turkish.HRSolutions.SalaryCalculator.Application.Services;
 using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Enums;
 using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Identifiers;
-using Turkish.HRSolutions.SalaryCalculator.Infrastructure.Providers;
-using Turkish.HRSolutions.SalaryCalculator.Tests.Unit.Infrastructure.Providers;
+using Turkish.HRSolutions.SalaryCalculator.Tests.Support;
 
 namespace Turkish.HRSolutions.SalaryCalculator.Tests.Unit.Application.Services;
 
@@ -172,18 +172,18 @@ public sealed class SalaryCalculatorTests
 
     /// <summary>
     /// Premiums of 98 % leave almost nothing of the minimum wage, so a line through the first two points aims far outside every
-    /// range. With a stamp tax of 75 % two gross wages give the same net, and one of them is below the minimum wage.
+    /// range. With 99 % in the first bracket and a stamp tax of 4.9 %, more gross means less net above the minimum wage. Then two
+    /// gross wages give the same net, and one of them is below the minimum wage.
     /// </summary>
     [Test]
-    [Arguments("\"SGKDeductionRate\": 0.14", "\"SGKDeductionRate\": 0.9810705876", 250_000, false)]
-    [Arguments("\"stampTaxRate\": 0.00759", "\"stampTaxRate\": 0.75", 19_800, true)]
-    public async Task Calculate_Should_FindTheGross_When_TheRatesOfAFileAreExtreme(string rate, string extremeRate, decimal net, bool hasExemption)
+    [Arguments("$.CALCULATION_CONSTANTS.employee.SGKDeductionRate", "0.9810705876", "0.15", 250_000, false)]
+    [Arguments("$.CALCULATION_CONSTANTS.stampTaxRate", "0.049", "0.99", 25_000, true)]
+    public async Task Calculate_Should_Find_The_Gross_When_The_Rates_Of_A_File_Are_Extreme(string path, string rate, string firstBracketRate, decimal net, bool hasExemption)
     {
-        var constants = new EmbeddedParameterSource("calculation-constants.json").ReadText().Value;
-        using var file = await TemporaryFile.CreateAsync(constants.Replace(rate, extremeRate, StringComparison.Ordinal));
-        var calculator = SalaryCalculatorBuilder.Create(config => config
-            .UseEmbeddedResources()
-            .WithCustomConstantsProvider(CalculationConstantsProvider.FromFile(file.Path)));
+        var parameters = SalaryParameters.FromJson(
+            ParameterJson.Change(ParameterJson.YearsFile, "$.yearParameters[0].taxSlices[0].rate", firstBracketRate),
+            ParameterJson.Change(ParameterJson.ConstantsFile, path, rate));
+        var calculator = SalaryCalculatorBuilder.Create(parameters);
         var months = MonthlyInput.FillForward((MonthsOfYear.January, net), (MonthsOfYear.February, 0m)).Value;
 
         var january = calculator.UseNetToGross.ForYear(2026).WithMinWageExemption(hasExemption).Calculate(months).Value.MonthlyBreakdowns[0];

@@ -1,4 +1,5 @@
 using TUnit.Assertions.Enums;
+using Turkish.HRSolutions.SalaryCalculator.Application.Parameters;
 using Turkish.HRSolutions.SalaryCalculator.Application.Services;
 using Turkish.HRSolutions.SalaryCalculator.Application.Validation;
 using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Identifiers;
@@ -23,15 +24,19 @@ public sealed class SalaryCalculatorMetadataBuilderTests
     }
 
     [Test]
-    public async Task Create_Should_ReturnMetadataService_With_EmbeddedResources()
+    public async Task Create_Should_Describe_Your_Own_Parameters()
     {
-        // Act
-        var metadata = SalaryCalculatorMetadataBuilder.Create(config =>
-            config.UseEmbeddedResources());
+        var embedded = SalaryParameters.Embedded;
+        var options = embedded.Constants.DisabilityOptions;
+        var parameters = embedded
+            .WithYears([embedded.Years[^1] with { Year = 2027 }])
+            .WithConstants(embedded.Constants with { DisabilityOptions = options.SetItem(0, options[0] with { Text = "Yok" }) });
 
-        // Assert
-        await Assert.That(metadata).IsNotNull();
-        await Assert.That(metadata.GetAvailableYears()).IsNotEmpty();
+        var metadata = SalaryCalculatorMetadataBuilder.Create(parameters);
+
+        await Assert.That(metadata.GetAvailableYears()).Contains(2027);
+        await Assert.That(metadata.GetCapabilities(2027).IsSuccess).IsTrue();
+        await Assert.That(metadata.GetDisabilityDegrees()[0].Name).IsEqualTo("Yok");
     }
 
     // ═══════════════════════════════════════════════════════════════

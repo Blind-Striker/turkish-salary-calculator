@@ -37,7 +37,7 @@ body:
         - Results, errors and warnings
         - Metadata for forms
         - Dependency injection
-        - Own parameter files or providers
+        - Own parameters
         - Something else
         - Something that is not there yet
     validations:

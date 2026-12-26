@@ -1,4 +1,5 @@
 using System.Globalization;
+using Turkish.HRSolutions.SalaryCalculator.Application.Parameters;
 using Turkish.HRSolutions.SalaryCalculator.Application.Requests;
 using Turkish.HRSolutions.SalaryCalculator.Application.Responses;
 using Turkish.HRSolutions.SalaryCalculator.Application.Services;
@@ -6,7 +7,6 @@ using Turkish.HRSolutions.SalaryCalculator.Common.Results;
 using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Enums;
 using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Identifiers;
 using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Parameters;
-using Turkish.HRSolutions.SalaryCalculator.Infrastructure.Providers;
 
 namespace Turkish.HRSolutions.SalaryCalculator.Tests.Reference;
 
@@ -32,7 +32,7 @@ public sealed class EveryCombinationTests
 
     private static readonly (int Worked, int RnD)[] OrdinaryDays = [(30, 0), (17, 0)];
 
-    public static IEnumerable<int> Years() => YearParameterProvider.Embedded.AvailableYears;
+    public static IEnumerable<int> Years() => SalaryParameters.Embedded.AvailableYears;
 
     [Test]
     [MethodDataSource(nameof(Years))]
@@ -55,7 +55,7 @@ public sealed class EveryCombinationTests
     [MethodDataSource(nameof(Years))]
     public async Task Calculate_Should_NeverPayLess_When_TheWageIsHigher_In(int year)
     {
-        var parameter = YearParameterProvider.Embedded.GetParameter(year)!;
+        var parameter = SalaryParameters.Embedded.FindYear(year)!;
         var minimum = parameter.MinGrossWages.Max(static wage => wage.Amount);
         decimal[] places =
         [
@@ -69,7 +69,7 @@ public sealed class EveryCombinationTests
             .Order()
             .ToList();
 
-        var lower = CalculationConstantsProvider.Embedded.AllEmployeeTypes
+        var lower = SalaryParameters.Embedded.Constants.EmployeeTypes
             .Where(type => type.ExistsInYear(year))
             .AsParallel()
             .SelectMany(type => wages.Zip(wages.Skip(1)).Where(pair => PaysLess(type, year, pair.First, pair.Second)).Select(pair => string.Create(CultureInfo.InvariantCulture, $"type {type.Id}: {pair.Second} pays or costs less than {pair.First}")))
@@ -96,13 +96,13 @@ public sealed class EveryCombinationTests
 
     private static IEnumerable<SalaryCalculationRequest> Requests(int year)
     {
-        var parameter = YearParameterProvider.Embedded.GetParameter(year)!;
+        var parameter = SalaryParameters.Embedded.FindYear(year)!;
         var minimum = parameter.MinGrossWages.Max(static wage => wage.Amount);
         AgiSettings?[] families = parameter.MinWageEmployeeTaxExemption
             ? [null]
             : [null, AgiSettings.Unmarried(), AgiSettings.MarriedSpouseNotWorking(3)];
 
-        return from type in CalculationConstantsProvider.Embedded.AllEmployeeTypes
+        return from type in SalaryParameters.Embedded.Constants.EmployeeTypes
                where type.ExistsInYear(year)
                from days in type.ResearchAndDevelopmentTaxExemption ? RnDDays : OrdinaryDays
                from earlierWage in EarlierWages

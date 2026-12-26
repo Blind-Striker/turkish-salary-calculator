@@ -1,5 +1,5 @@
 using System.Globalization;
-using Turkish.HRSolutions.SalaryCalculator.Application.Providers;
+using Turkish.HRSolutions.SalaryCalculator.Application.Parameters;
 using Turkish.HRSolutions.SalaryCalculator.Application.Requests;
 using Turkish.HRSolutions.SalaryCalculator.Common.Results;
 using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Identifiers;
@@ -10,19 +10,19 @@ namespace Turkish.HRSolutions.SalaryCalculator.Application.Validation;
 /// <summary>
 /// Checks a request before the calculation. Errors stop it; warnings name settings that have no effect.
 /// </summary>
-internal sealed class RequestValidator(IYearParameterProvider yearProvider, ICalculationConstantsProvider constantsProvider)
+internal sealed class RequestValidator(SalaryParameters parameters)
 {
     private const int MonthsInYear = 12;
 
     private static readonly Result Valid = Result.Success();
 
     /// <summary>
-    /// Returns a failure with every input error, or a success with the warnings.
+    /// Returns a failure with every input error, or a success with the warnings, the year and the employee type.
     /// </summary>
-    public Result Validate(SalaryCalculationRequest request)
+    public ValidatedRequest Validate(SalaryCalculationRequest request)
     {
-        var year = yearProvider.GetParameter(request.Year);
-        var employeeType = constantsProvider.GetEmployeeType(request.EmployeeType);
+        var year = parameters.FindYear(request.Year);
+        var employeeType = parameters.FindEmployeeType(request.EmployeeType);
 
         var issues = new List<Error>();
         CheckYear(request.Year, year, issues);
@@ -37,7 +37,7 @@ internal sealed class RequestValidator(IYearParameterProvider yearProvider, ICal
 
         if (issues.Count > 0 || year is null || employeeType is null)
         {
-            return Result.Failure(issues);
+            return new ValidatedRequest(Result.Failure(issues), year, employeeType);
         }
 
         if (request.IsPensioner && employeeType.IsHiringIncentive)
@@ -47,7 +47,7 @@ internal sealed class RequestValidator(IYearParameterProvider yearProvider, ICal
 
         CheckUnusedSettings(request, CapabilityPolicy.Resolve(employeeType, year, request.IsPensioner, request.Mode), issues);
 
-        return issues.Count > 0 ? Result.Success(issues) : Valid;
+        return new ValidatedRequest(issues.Count > 0 ? Result.Success(issues) : Valid, year, employeeType);
     }
 
     private void CheckYear(int year, YearParameter? parameter, List<Error> issues)
@@ -60,7 +60,7 @@ internal sealed class RequestValidator(IYearParameterProvider yearProvider, ICal
         {
             issues.Add(new Error(
                 ErrorCode.YearNotSupported,
-                string.Create(CultureInfo.InvariantCulture, $"Year {year} is not supported. Available years: {string.Join(", ", yearProvider.AvailableYears)}")));
+                string.Create(CultureInfo.InvariantCulture, $"Year {year} is not supported. Available years: {string.Join(", ", parameters.AvailableYears)}")));
         }
     }
 
@@ -120,7 +120,7 @@ internal sealed class RequestValidator(IYearParameterProvider yearProvider, ICal
             issues.Add(new Error(ErrorCode.InvalidEmployerSector, string.Create(CultureInfo.InvariantCulture, $"Employer sector {(int)sector} is not defined.")));
         }
 
-        if (constantsProvider.GetDisability(request.Disability) is null)
+        if (parameters.FindDisability(request.Disability) is null)
         {
             issues.Add(new Error(
                 ErrorCode.InvalidDisabilityDegree,
@@ -132,7 +132,7 @@ internal sealed class RequestValidator(IYearParameterProvider yearProvider, ICal
             issues.Add(new Error(ErrorCode.InvalidNumberOfChildren, "The number of children cannot be negative."));
         }
 
-        if (request.RnD is { } rnd && constantsProvider.GetEducationType(rnd.Education) is null)
+        if (request.RnD is { } rnd && parameters.FindEducationType(rnd.Education) is null)
         {
             issues.Add(new Error(ErrorCode.InvalidEducationType, string.Create(CultureInfo.InvariantCulture, $"Education type {rnd.Education.Value} is not defined.")));
         }

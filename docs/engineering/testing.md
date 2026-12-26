@@ -102,8 +102,8 @@ analyzer enforces it wherever an abstractions assembly is referenced — even te
 - Repository tooling and tests consume `IFileSystem` directly. The shipped library carries no
   filesystem-abstraction dependency: the file access it performs sits behind its own internal
   seam, `IParameterSource`. `FileParameterSource` is the only type that opens a file. A unit test hands
-  the library its text through that seam. Only a test that goes through the public door (`FromFiles`, a file provider)
-  writes a real file, through `TemporaryFile`.
+  the library its text with `SalaryParameters.FromJson`. Only a test that goes through the public door (`FromFiles`,
+  `WithYearsFromFile`, `WithConstantsFromFile`) writes a real file, through `TemporaryFile`.
 
 ## 3. Test data policy — no inline dumps
 
@@ -137,10 +137,10 @@ amounts. Documentation states the observed count rather than projecting complete
 ## 4. Fakes and mocks
 
 - **Substitute at seams only** (over interfaces). Records, value objects, and
-  pure classes are constructed, never mocked. No mocking library is referenced: the two provider interfaces and `IParameterSource` are the only
-  seams, and the parameter files are a better fake than a mock.
+  pure classes are constructed, never mocked. No mocking library is referenced: `IParameterSource` is the only
+  seam, and the parameter files are a better fake than a mock.
 - **Never hand-build types you do not own** where a published contract can be exercised
-  instead: a parameter set is read by the library's own reader, not assembled in a test. This is the authorship side of
+  instead: a parameter set is read by the library's own reader and changed with `with` or `ParameterJson`, not assembled in a test. This is the authorship side of
   the fakes-only-for-published-contracts posture (`quality-gates.md`).
 - **No giant shared `TestBase`.** Shared behavior lives in scenario types and small
   single-responsibility helpers; a base class accumulating unrelated conveniences is

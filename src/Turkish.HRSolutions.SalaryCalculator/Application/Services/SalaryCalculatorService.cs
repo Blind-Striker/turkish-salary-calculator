@@ -1,4 +1,4 @@
-using Turkish.HRSolutions.SalaryCalculator.Application.Providers;
+using Turkish.HRSolutions.SalaryCalculator.Application.Parameters;
 using Turkish.HRSolutions.SalaryCalculator.Application.Requests;
 using Turkish.HRSolutions.SalaryCalculator.Application.Responses;
 using Turkish.HRSolutions.SalaryCalculator.Application.Validation;
@@ -11,15 +11,12 @@ namespace Turkish.HRSolutions.SalaryCalculator.Application.Services;
 /// <summary>
 /// Checks a request, looks up its parameters and calculates the year.
 /// </summary>
-internal sealed class SalaryCalculatorService(IYearParameterProvider yearProvider, ICalculationConstantsProvider constantsProvider) : ISalaryCalculator
+internal sealed class SalaryCalculatorService(SalaryParameters parameters) : ISalaryCalculator
 {
-    private readonly RequestValidator _validator = new(yearProvider, constantsProvider);
+    private readonly RequestValidator _validator = new(parameters);
 
     /// <inheritdoc />
-    public IYearParameterProvider YearProvider { get; } = yearProvider;
-
-    /// <inheritdoc />
-    public ICalculationConstantsProvider ConstantsProvider { get; } = constantsProvider;
+    public SalaryParameters Parameters { get; } = parameters;
 
     /// <inheritdoc />
     public Result<YearlySalarySnapshot> Calculate(SalaryCalculationRequest request)
@@ -27,32 +24,23 @@ internal sealed class SalaryCalculatorService(IYearParameterProvider yearProvide
         ArgumentNullException.ThrowIfNull(request);
 
         var validation = _validator.Validate(request);
-        if (validation.IsFailure)
+        if (validation is not { Result.IsSuccess: true, Year: { } year, EmployeeType: { } employeeType })
         {
-            return Result<YearlySalarySnapshot>.Failure(validation.Errors);
+            return Result<YearlySalarySnapshot>.Failure(validation.Result.Errors);
         }
 
-        // The validation found the year, the employee type and the disability degree, and a calculator is not made without the
-        // standard type. So these lookups succeed.
-        var yearParam = YearProvider.GetParameter(request.Year)!;
-        var employeeType = ConstantsProvider.GetEmployeeType(request.EmployeeType)!;
-        var standardType = ConstantsProvider.GetEmployeeType(EmployeeTypeId.Standard)!;
-        var disability = ConstantsProvider.GetDisability(request.Disability)!;
-        var educationType = request.RnD?.Education ?? EducationTypeId.OtherRnDPersonnel;
-        var agiRate = ConstantsProvider.GetAgiRate(
-            request.Agi?.SpouseStatus ?? SpouseStatus.Unmarried,
-            request.Agi?.NumberOfChildren ?? 0);
-
-        var parameters = new EmployeeYearlyParameters
+        var yearly = new EmployeeYearlyParameters
         {
-            Year = yearParam,
-            Constants = ConstantsProvider.Constants,
+            Year = year,
+            Constants = Parameters.Constants.CalculationConstants,
             EmployeeType = employeeType,
-            StandardEmployeeType = standardType,
-            EducationType = ConstantsProvider.GetEducationType(educationType),
-            AgiRate = agiRate,
-            BasicAgiRate = ConstantsProvider.GetAgiRate(SpouseStatus.Unmarried, 0),
-            DisabilityDegree = disability.Degree,
+
+            // Parameters without the standard type are refused when they are made.
+            StandardEmployeeType = Parameters.FindEmployeeType(EmployeeTypeId.Standard)!,
+            EducationType = Parameters.FindEducationType(request.RnD?.Education ?? EducationTypeId.OtherRnDPersonnel),
+            AgiRate = Parameters.FindAgiRate(request.Agi?.SpouseStatus ?? SpouseStatus.Unmarried, request.Agi?.NumberOfChildren ?? 0),
+            BasicAgiRate = Parameters.FindAgiRate(SpouseStatus.Unmarried, numberOfChildren: 0),
+            DisabilityDegree = request.Disability.Value,
             IsPensioner = request.IsPensioner,
             ApplyMinWageTaxExemption = request.ApplyMinWageExemption,
             DiscountSector = request.EmployerDiscount,
@@ -62,10 +50,10 @@ internal sealed class SalaryCalculatorService(IYearParameterProvider yearProvide
 
         try
         {
-            var result = YearCalculator.Calculate(parameters, request.Mode, request.Months);
+            var result = YearCalculator.Calculate(Parameters, yearly, request.Mode, request.Months);
 
-            return result.IsSuccess && validation.Errors.Count > 0
-                ? Result<YearlySalarySnapshot>.Success(result.Value, validation.Errors)
+            return result.IsSuccess && validation.Result.Errors.Count > 0
+                ? Result<YearlySalarySnapshot>.Success(result.Value, validation.Result.Errors)
                 : result;
         }
         catch (Exception ex)

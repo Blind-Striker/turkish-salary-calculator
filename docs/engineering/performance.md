@@ -28,6 +28,30 @@ trials.
 
 What is left is the answer itself: twelve months of about 400 bytes, the year, and the brackets that the months share.
 
+## Parameters as one object
+
+`SalaryParameters` replaced the providers in December 2026 ([ADR-0010](../adr/0010-one-validated-snapshot-of-parameters.md)).
+Bytes on .NET 10; .NET 11 differs by less than 20.
+
+| | Before | After |
+|---|---:|---:|
+| One year | 5,760 | 5,776 |
+| Create a calculator | 136 | 56 |
+| Create one from two files, now with every value checked | 214,225 | 79,514 |
+| Create one with a year of your own on top | – | 352 |
+| Read the revision of your own parameters, once for each object | – | 18,793 |
+
+The time of one year, old and new in turn in 20 processes each, standard employee, median:
+
+| | .NET 10 | .NET 11 |
+|---|---:|---:|
+| Gross to net | 27.2 µs → 28.0 µs | 26.7 µs → 26.9 µs |
+| Net to gross | 176.6 µs → 181.1 µs | 163.0 µs → 165.4 µs |
+
+On .NET 10 the new version was slower in 15 of 20 rounds, by less than 3 %. On .NET 11 the difference is within the noise. Two
+runs of the same code differ by up to 4 % here, and a single run of the benchmarks showed differences of up to 14 % that this
+comparison did not confirm.
+
 ## What does not help
 
 - **SIMD.** No processor has vector instructions for `decimal`, and `double` loses the kuruş.

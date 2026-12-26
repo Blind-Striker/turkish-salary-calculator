@@ -47,6 +47,7 @@ The examples below continue with this `calculator` and use these namespaces:
 ```csharp
 using Turkish.HRSolutions.SalaryCalculator;
 using Turkish.HRSolutions.SalaryCalculator.Application.Extensions;
+using Turkish.HRSolutions.SalaryCalculator.Application.Parameters;
 using Turkish.HRSolutions.SalaryCalculator.Application.Requests;
 using Turkish.HRSolutions.SalaryCalculator.Application.Validation;
 using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Enums;
@@ -154,6 +155,9 @@ var warnings = ignored.Warnings.ToList();
 
 Amounts are not rounded. Round them where you show them.
 
+`result.Value.ParameterRevision` names the wages and rates behind a result: the version of the library, or a hash of
+[your own](#your-own-rates). Keep it with a payroll that you store.
+
 ## Without the fluent calls
 
 Everything goes through one record, which you can also build yourself, for example from a form:
@@ -188,17 +192,28 @@ var hasRnDDays = metadata.IsCapabilityAvailable(Capability.RnDDaysInput, 2026, E
 
 ## Your own rates
 
-The wages, brackets and rates are two JSON files inside the library. To use a year before the next release, copy
-[the files](https://github.com/Blind-Striker/turkish-salary-calculator/tree/master/assets), change them and pass the paths:
+The wages, brackets and rates are two JSON files inside the library. To use a year before the next release, write a file with
+that year and put it on top of them:
 
 ```csharp
-var custom = SalaryCalculatorBuilder.Create(config => config.UseFileSystem(yearsPath, constantsPath));
+var parameters = SalaryParameters.Embedded.WithYearsFromFile(yearsPath);
+var custom = SalaryCalculatorBuilder.Create(parameters);
+services.AddSalaryCalculator(parameters);
 ```
 
-A database or another source works too: implement `IYearParameterProvider` or `ICalculationConstantsProvider` and pass it with
-`WithCustomYearProvider` or `WithCustomConstantsProvider`. With dependency injection, call `UseEmbeddedResources()` before it
-when you replace only one of the two. A file that is missing, broken or incomplete throws
-`SalaryCalculatorConfigurationException` when the calculator is created.
+- **The file holds only the years that you add or correct.** It has the structure of
+  [`year-constants.json`](https://github.com/Blind-Striker/turkish-salary-calculator/blob/v0.1.0/assets/year-constants.json) of
+  the release that you use. The other years stay those of the library, so a correction in a later release reaches them.
+- **Rates that change** are in
+  [`calculation-constants.json`](https://github.com/Blind-Striker/turkish-salary-calculator/blob/v0.1.0/assets/calculation-constants.json).
+  `WithConstantsFromFile` replaces that file, and `WithConstants` takes the data itself, for example a copy of
+  `parameters.Constants` with one more period.
+- **Another source:** `FromFiles` replaces both files, `FromJson` reads two texts, and `FromData` and `WithYears` take objects.
+  When the source belongs to a web request, such as a database context, give `AddSalaryCalculator` a function that makes the
+  parameters, and `ServiceLifetime.Scoped`.
+- **Everything is checked at once, when the parameters are made.** A file that is missing or incomplete, or a rate that cannot be
+  right, throws `SalaryCalculatorConfigurationException`, and its `Errors` name every fault with its place.
+- **A file is read once.** After a change, make new parameters and a new calculator.
 
 ## What it does not do
 

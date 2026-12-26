@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Testably.Abstractions;
 using TUnit.Assertions.Enums;
 using Turkish.HRSolutions.SalaryCalculator.Application.Extensions;
+using Turkish.HRSolutions.SalaryCalculator.Application.Parameters;
 using Turkish.HRSolutions.SalaryCalculator.Application.Requests;
 using Turkish.HRSolutions.SalaryCalculator.Application.Responses;
 using Turkish.HRSolutions.SalaryCalculator.Application.Services;
@@ -252,14 +253,18 @@ public sealed partial class ReadmeExamplesTests
     [Test]
     public async Task Own_rates()
     {
+        var services = new ServiceCollection();
         var yearsPath = FileSystem.Path.Combine(AppContext.BaseDirectory, "Documentation", "year-constants.json");
-        var constantsPath = FileSystem.Path.Combine(AppContext.BaseDirectory, "Documentation", "calculation-constants.json");
 
         // README
-        var custom = SalaryCalculatorBuilder.Create(config => config.UseFileSystem(yearsPath, constantsPath));
+        var parameters = SalaryParameters.Embedded.WithYearsFromFile(yearsPath);
+        var custom = SalaryCalculatorBuilder.Create(parameters);
+        services.AddSalaryCalculator(parameters);
         // end
 
         await Assert.That(custom.Calculate(new SalaryCalculationRequest(CalculationMode.GrossToNet, 2026, MonthlyInput.Uniform(60_000m))).IsSuccess).IsTrue();
+        await using var provider = services.BuildServiceProvider();
+        await Assert.That(provider.GetRequiredService<ISalaryCalculator>().Parameters).IsSameReferenceAs(parameters);
     }
 
     /// <summary>The lines without indentation and empty lines, which are different in a document and in a class.</summary>

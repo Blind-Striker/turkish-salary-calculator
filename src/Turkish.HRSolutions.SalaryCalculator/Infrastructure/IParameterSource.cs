@@ -1,14 +1,14 @@
 using Turkish.HRSolutions.SalaryCalculator.Common.Results;
 
-namespace Turkish.HRSolutions.SalaryCalculator.Infrastructure.Providers;
+namespace Turkish.HRSolutions.SalaryCalculator.Infrastructure;
 
 /// <summary>
-/// Where the text of a parameter file comes from.
+/// Where the bytes of a parameter file come from.
 /// </summary>
 internal interface IParameterSource
 {
     /// <summary>The name for error messages.</summary>
     public string Name { get; }
 
-    public Result<string> ReadText();
+    public Result<byte[]> Read();
 }
