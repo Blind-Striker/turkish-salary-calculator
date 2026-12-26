@@ -277,8 +277,8 @@ public static class ParityScenarios
             foreach (var (degree, multiple) in new[] { (0, 40), (1, 3), (2, 3), (3, 3) })
             {
                 yield return CreateScenario(
-                    "every-year-" + year + "-" + multiple + "x-disability" + degree,
-                    "Year " + year + ", " + multiple + " times the minimum wage, disability degree " + degree,
+                    string.Create(CultureInfo.InvariantCulture, $"every-year-{year}-{multiple}x-disability{degree}"),
+                    string.Create(CultureInfo.InvariantCulture, $"Year {year}, {multiple} times the minimum wage, disability degree {degree}"),
                     year,
                     "GROSS_TO_NET",
                     employeeTypeId: 1,
