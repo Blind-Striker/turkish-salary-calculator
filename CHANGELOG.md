@@ -31,6 +31,7 @@ Nothing has been published yet. This is what the first release contains.
 - The employer's SGK premium is 20.75 % from September 2024 and 21.75 % from 2026, and SGDP 24.75 % from September 2024.
 - The employer discount depends on sector and date.
 - The minimum wage exemption is not reduced for disabled employees and pensioners (Income Tax Communiqué 319).
+- The disability deduction is not divided by worked days (Income Tax Communiqué 203).
 - The tax incentive of R&D wages stops at forty times the gross minimum wage from August 2025 (Law 7555).
 - AGI: 85 % for a spouse without income and three children, and the additional AGI up to the net minimum wage in the last months of
   2016 and 2017 and from 2018 on.

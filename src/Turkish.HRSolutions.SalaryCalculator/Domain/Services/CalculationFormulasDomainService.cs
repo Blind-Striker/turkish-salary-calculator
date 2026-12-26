@@ -9,13 +9,14 @@ internal static class CalculationFormulasDomainService
         return grossSalary * dayCount / monthDayCount;
     }
 
+    /// <summary>The wage that is taxed. A disability deduction above the wage leaves nothing to tax, and nothing for another month.</summary>
     public static decimal CalcIncomeTaxBase(
         decimal calculatedGrossSalary,
         decimal employeeSgkDeduction,
         decimal employeeUnemploymentInsuranceDeduction,
         decimal employeeDisabledIncomeTaxBaseAmount = 0)
     {
-        return calculatedGrossSalary - (employeeSgkDeduction + employeeUnemploymentInsuranceDeduction + employeeDisabledIncomeTaxBaseAmount);
+        return Math.Max(calculatedGrossSalary - (employeeSgkDeduction + employeeUnemploymentInsuranceDeduction + employeeDisabledIncomeTaxBaseAmount), 0m);
     }
 
     public static decimal CalcSgkBase(MinGrossWage minGrossWage, decimal grossSalary, int workedDays, int monthDayCount)
@@ -23,13 +24,17 @@ internal static class CalculationFormulasDomainService
         return Math.Min(grossSalary, minGrossWage.SgkCeil) * workedDays / monthDayCount;
     }
 
-    public static decimal CalcDisabledIncomeTaxBaseAmount(YearParameter yearParameter, int disabilityDegree, int workedDays, int monthDayCount)
+    /// <summary>
+    /// The disability deduction of a month. A monthly wage gets the whole amount, also for a part of a month (Income Tax
+    /// Communiqué 203, section I).
+    /// </summary>
+    public static decimal CalcDisabledIncomeTaxBaseAmount(YearParameter yearParameter, int disabilityDegree)
     {
         foreach (var option in yearParameter.DisabledMonthlyIncomeTaxDiscountBases)
         {
             if (option.Degree == disabilityDegree)
             {
-                return option.Amount * workedDays / monthDayCount;
+                return option.Amount;
             }
         }
 

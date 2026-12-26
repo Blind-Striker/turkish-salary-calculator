@@ -25,7 +25,9 @@ the first calculation.
 1. **Gross.** The entered wage, but at least the minimum wage, then the share of the worked days (a month has 30).
 2. **SGK base.** The gross wage up to the SGK ceiling, for the worked days.
 3. **Employee's premiums.** 14 % SGK and 1 % unemployment insurance. A pensioner pays 7.5 % SGDP and nothing else.
-4. **Income tax base.** Gross minus these premiums minus the disability deduction.
+4. **Income tax base.** Gross minus these premiums minus the disability deduction. The deduction is a monthly amount and is not divided
+   by worked days: "the monthly amounts, even if it covers only a part of a period" (Income Tax Communiqué 203, section I). A wage that is
+   paid by the day gets a daily deduction; the library calculates monthly wages only.
 5. **Income tax.** The brackets apply to the sum of the bases since January, so the month pays the part it adds.
 6. **Stamp tax.** 0.759 % of the gross wage.
 7. **Exemption.** Since 2022, the taxes on the minimum wage are given back. Before, AGI does something similar.
@@ -127,6 +129,7 @@ The flags in `calculation-constants.json` decide which rules apply. `EmployeeTyp
 
 On purpose, and only here:
 
+- the whole disability deduction in a month with fewer than 30 worked days, where the original divides it;
 - employer rates and the discount by period; the original has one value for every year;
 - the exemption of disabled employees and pensioners since 2022;
 - the R&D wage cap since August 2025;
