@@ -1,10 +1,8 @@
 using System.Globalization;
 using System.Text.Json.Nodes;
+using Turkish.HRSolutions.SalaryCalculator.Application.Parameters;
 using Turkish.HRSolutions.SalaryCalculator.Common.Exceptions;
-using Turkish.HRSolutions.SalaryCalculator.Infrastructure.Configuration;
-using Turkish.HRSolutions.SalaryCalculator.Infrastructure.Providers;
 using Turkish.HRSolutions.SalaryCalculator.Tests.Support;
-using Turkish.HRSolutions.SalaryCalculator.Tests.Unit.Infrastructure.Providers;
 
 namespace Turkish.HRSolutions.SalaryCalculator.Tests.Reference;
 
@@ -26,9 +24,9 @@ public sealed class EveryParameterHasAWitnessTests
     [Test]
     public async Task EveryNumber_Of_TheYears_Should_HaveAWitness()
     {
-        var unnoticed = await FindUnnoticedAsync(
-            "year-constants.json",
-            static (path, calculator) => calculator.WithCustomYearProvider(YearParameterProvider.FromFile(path)));
+        var constants = ParameterJson.Read(ParameterJson.ConstantsFile);
+
+        var unnoticed = FindUnnoticed(ParameterJson.YearsFile, years => SalaryParameters.FromJson(years, constants));
 
         await Assert.That(unnoticed).IsEmpty();
     }
@@ -36,17 +34,16 @@ public sealed class EveryParameterHasAWitnessTests
     [Test]
     public async Task EveryNumber_Of_TheConstants_Should_HaveAWitness()
     {
-        var unnoticed = await FindUnnoticedAsync(
-            "calculation-constants.json",
-            static (path, calculator) => calculator.WithCustomConstantsProvider(CalculationConstantsProvider.FromFile(path)));
+        var years = ParameterJson.Read(ParameterJson.YearsFile);
+
+        var unnoticed = FindUnnoticed(ParameterJson.ConstantsFile, constants => SalaryParameters.FromJson(years, constants));
 
         await Assert.That(unnoticed).IsEmpty();
     }
 
-    private static async Task<List<string>> FindUnnoticedAsync(string file, Action<string, IStandaloneCalculatorConfigurator> use)
+    private static List<string> FindUnnoticed(string file, Func<string, SalaryParameters> read)
     {
-        var text = ParameterJson.Read(file);
-        var root = JsonNode.Parse(text)!;
+        var root = JsonNode.Parse(ParameterJson.Read(file))!;
         var unnoticed = new List<string>();
 
         foreach (var number in Numbers(root).Where(static number => !HasNoEffect(number)).ToList())
@@ -57,39 +54,34 @@ public sealed class EveryParameterHasAWitnessTests
             var key = number.GetPropertyName();
 
             var scaled = original == 0m ? 0.01m : original * 1.01m;
-            if (!await IsNoticedAsync(scaled).ConfigureAwait(false) || !await IsNoticedAsync(original + 1m).ConfigureAwait(false))
+            if (!IsNoticedAs(scaled) || !IsNoticedAs(original + 1m))
             {
                 unnoticed.Add(string.Create(CultureInfo.InvariantCulture, $"{path} = {original}"));
             }
 
             holder[key] = original;
 
-            async Task<bool> IsNoticedAsync(decimal changed)
+            bool IsNoticedAs(decimal changed)
             {
                 holder[key] = changed;
-                using var temporary = await TemporaryFile.CreateAsync(root.ToJsonString()).ConfigureAwait(false);
-                return IsNoticed(temporary.Path, use);
+                return IsNoticed(root.ToJsonString(), read);
             }
         }
 
         return unnoticed;
     }
 
-    private static bool IsNoticed(string path, Action<string, IStandaloneCalculatorConfigurator> use)
+    private static bool IsNoticed(string text, Func<string, SalaryParameters> read)
     {
         try
         {
-            var calculator = SalaryCalculatorBuilder.Create(config =>
-            {
-                _ = config.UseEmbeddedResources();
-                use(path, config);
-            });
+            var calculator = SalaryCalculatorBuilder.Create(read(text));
 
             return Array.Exists(Witnesses, witness => witness.Differences(calculator.Calculate(witness.Request)).Any());
         }
         catch (SalaryCalculatorConfigurationException)
         {
-            // The file is refused, for example because a year now exists twice. That is the best answer.
+            // The parameters are refused, for example because a year now exists twice. That is the best answer.
             return true;
         }
     }

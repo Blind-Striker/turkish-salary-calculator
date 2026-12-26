@@ -1,6 +1,6 @@
 using System.Globalization;
-using Turkish.HRSolutions.SalaryCalculator.Application.Providers;
-using Turkish.HRSolutions.SalaryCalculator.Application.Services;
+using Turkish.HRSolutions.SalaryCalculator.Application.Parameters;
+using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Identifiers;
 using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Parameters;
 
 namespace Turkish.HRSolutions.SalaryCalculator.Tests.Parity;
@@ -8,33 +8,26 @@ namespace Turkish.HRSolutions.SalaryCalculator.Tests.Parity;
 /// <summary>
 /// Static data source for parity test scenarios.
 /// AOT-compatible: uses static methods returning IEnumerable{Func{T}}.
-/// All scenario data is driven by library providers (no hardcoded values).
+/// All scenario data is driven by the parameters of the library (no hardcoded values).
 /// </summary>
 public static partial class ParityScenarios
 {
-    /// <summary>Calculator instance for accessing providers.</summary>
-    private static readonly ISalaryCalculator Calculator = SalaryCalculatorBuilder.Create(static config => config.UseEmbeddedResources().WithCustomConstantsProvider(new AngularConstantsProvider()));
-
-    /// <summary>Year parameter provider from calculator.</summary>
-    private static readonly IYearParameterProvider YearProvider = Calculator.YearProvider;
-
-    /// <summary>Calculation constants provider from calculator.</summary>
-    private static readonly ICalculationConstantsProvider ConstantsProvider = Calculator.ConstantsProvider;
+    private static readonly SalaryParameters Parameters = AngularParameters.Value;
 
     /// <summary>The last year that the Angular project knows. Raise it when an update of the submodule brings a new year.</summary>
     private const int LatestAngularYear = 2026;
 
     /// <summary>The years that both sides know.</summary>
-    private static IReadOnlyList<int> AvailableYears { get; } = [.. YearProvider.AvailableYears.Where(year => year <= LatestAngularYear)];
+    private static IReadOnlyList<int> AvailableYears { get; } = [.. Parameters.AvailableYears.Where(year => year <= LatestAngularYear)];
 
-    /// <summary>All employee types from provider.</summary>
-    private static IReadOnlyList<EmployeeTypeConstant> AllEmployeeTypes => ConstantsProvider.AllEmployeeTypes;
+    /// <summary>All employee types of the library.</summary>
+    private static IReadOnlyList<EmployeeTypeConstant> AllEmployeeTypes => Parameters.Constants.EmployeeTypes;
 
-    /// <summary>All AGI options from provider.</summary>
-    private static IReadOnlyList<AgiConstant> AllAgiOptions => ConstantsProvider.AllAgiOptions;
+    /// <summary>All AGI options of the library.</summary>
+    private static IReadOnlyList<AgiConstant> AllAgiOptions => Parameters.Constants.AgiOptions;
 
-    /// <summary>All education types from provider.</summary>
-    private static IReadOnlyList<EmployeeEducationTypeConstant> AllEducationTypes => ConstantsProvider.AllEducationTypes;
+    /// <summary>All education types of the library.</summary>
+    private static IReadOnlyList<EmployeeEducationTypeConstant> AllEducationTypes => Parameters.Constants.EducationTypes;
 
     /// <summary>Most recent available year.</summary>
     private static int LatestYear => AvailableYears.Max();
@@ -201,7 +194,7 @@ public static partial class ParityScenarios
         // Disability degrees 1, 2, 3 (skip 0 = no disability)
         foreach (var degree in new[] { 1, 2, 3 })
         {
-            var disability = ConstantsProvider.GetDisability(degree);
+            var disability = Parameters.FindDisability(DisabilityDegreeId.FromDegree(degree));
             if (disability is null)
             {
                 continue;
@@ -270,7 +263,7 @@ public static partial class ParityScenarios
     {
         foreach (var year in AvailableYears)
         {
-            var minimumWage = YearProvider.GetParameter(year)!.MinGrossWages.Max(wage => wage.Amount);
+            var minimumWage = Parameters.FindYear(year)!.MinGrossWages.Max(wage => wage.Amount);
 
             foreach (var (degree, multiple) in new[] { (0, 40), (1, 3), (2, 3), (3, 3) })
             {
@@ -516,5 +509,5 @@ public static partial class ParityScenarios
     }
 
     private static EmployeeTypeConstant GetEmployeeType(int id) =>
-        ConstantsProvider.GetEmployeeType(id) ?? throw new InvalidOperationException(string.Create(CultureInfo.InvariantCulture, $"Employee type {id} not found"));
+        Parameters.FindEmployeeType(EmployeeTypeId.FromId(id)) ?? throw new InvalidOperationException(string.Create(CultureInfo.InvariantCulture, $"Employee type {id} not found"));
 }

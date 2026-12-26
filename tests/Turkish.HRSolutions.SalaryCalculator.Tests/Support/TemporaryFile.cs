@@ -1,6 +1,6 @@
 using Testably.Abstractions;
 
-namespace Turkish.HRSolutions.SalaryCalculator.Tests.Unit.Infrastructure.Providers;
+namespace Turkish.HRSolutions.SalaryCalculator.Tests.Support;
 
 /// <summary>
 /// A file on the disk that is gone after the test.

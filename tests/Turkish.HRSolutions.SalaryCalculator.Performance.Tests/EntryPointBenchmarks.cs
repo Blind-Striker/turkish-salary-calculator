@@ -35,11 +35,11 @@ public class EntryPointBenchmarks
 
     /// <summary>A calculator that reads and checks two parameter files.</summary>
     [Benchmark]
-    public ISalaryCalculator CreateFromFiles() => SalaryCalculatorBuilder.Create(config => config.UseFileSystem(_yearsPath, _constantsPath));
+    public ISalaryCalculator CreateFromFiles() => SalaryCalculatorBuilder.Create(SalaryParameters.FromFiles(_yearsPath, _constantsPath));
 
-    /// <summary>One year on top of the embedded parameters, which a scoped source pays for each web request.</summary>
+    /// <summary>A calculator with one more year on top of the embedded ones, which a scoped source pays for each web request.</summary>
     [Benchmark]
-    public SalaryParameters CreateWithOneMoreYear() => SalaryParameters.Embedded.WithYears([_nextYear]);
+    public ISalaryCalculator CreateWithOneMoreYear() => SalaryCalculatorBuilder.Create(SalaryParameters.Embedded.WithYears([_nextYear]));
 
     /// <summary>The fluent way to a year.</summary>
     [Benchmark]

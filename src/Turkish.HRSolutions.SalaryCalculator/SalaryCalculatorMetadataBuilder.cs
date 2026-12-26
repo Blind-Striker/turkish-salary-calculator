@@ -1,7 +1,5 @@
-using Turkish.HRSolutions.SalaryCalculator.Application.Providers;
+using Turkish.HRSolutions.SalaryCalculator.Application.Parameters;
 using Turkish.HRSolutions.SalaryCalculator.Application.Services;
-using Turkish.HRSolutions.SalaryCalculator.Common.Exceptions;
-using Turkish.HRSolutions.SalaryCalculator.Infrastructure.Configuration;
 using Turkish.HRSolutions.SalaryCalculator.Infrastructure.Services;
 
 namespace Turkish.HRSolutions.SalaryCalculator;
@@ -41,33 +39,8 @@ namespace Turkish.HRSolutions.SalaryCalculator;
 public static class SalaryCalculatorMetadataBuilder
 {
     /// <summary>
-    /// Creates and configures a new instance of the salary calculator metadata service.
+    /// Creates the metadata of the library's parameters, or of your own.
     /// </summary>
-    /// <param name="configure">Optional configuration action for custom data sources.</param>
-    /// <returns>An initialized ISalaryCalculatorMetadata instance.</returns>
-    /// <example>
-    /// <code>
-    /// // Default (Embedded)
-    /// var metadata = SalaryCalculatorMetadataBuilder.Create();
-    ///
-    /// // Custom file system
-    /// var metadata = SalaryCalculatorMetadataBuilder.Create(config =>
-    ///     config.UseFileSystem("years.json", "constants.json"));
-    /// </code>
-    /// </example>
-    /// <exception cref="SalaryCalculatorConfigurationException">Thrown if providers are invalid.</exception>
-    public static ISalaryCalculatorMetadata Create(Action<IStandaloneCalculatorConfigurator>? configure = null)
-    {
-        var (yearProvider, constantsProvider) = StandaloneCalculatorConfigurator.Apply(configure);
-
-        return Create(yearProvider, constantsProvider);
-    }
-
-    /// <summary>The one place that checks the providers and composes the service; dependency injection uses it too.</summary>
-    internal static ISalaryCalculatorMetadata Create(IYearParameterProvider yearProvider, ICalculationConstantsProvider constantsProvider)
-    {
-        new ProviderValidator(yearProvider, constantsProvider).ThrowIfInvalid();
-
-        return new SalaryCalculatorMetadataService(yearProvider, constantsProvider);
-    }
+    /// <param name="parameters">The parameters of the calculator that the metadata describes, or null for those that ship with the library.</param>
+    public static ISalaryCalculatorMetadata Create(SalaryParameters? parameters = null) => new SalaryCalculatorMetadataService(parameters ?? SalaryParameters.Embedded);
 }

@@ -1,4 +1,4 @@
-using Turkish.HRSolutions.SalaryCalculator.Application.Providers;
+using Turkish.HRSolutions.SalaryCalculator.Application.Parameters;
 using Turkish.HRSolutions.SalaryCalculator.Application.Requests;
 using Turkish.HRSolutions.SalaryCalculator.Application.Responses;
 using Turkish.HRSolutions.SalaryCalculator.Common.Results;
@@ -19,29 +19,15 @@ namespace Turkish.HRSolutions.SalaryCalculator.Application.Services;
 /// for expected validation failures.
 /// </para>
 /// <para>
-/// Provider access is exposed for introspection (available years, employee types, etc.).
-/// Providers are immutable and guaranteed valid at construction time.
+/// A calculator is immutable and safe to share between threads.
 /// </para>
 /// </remarks>
 public interface ISalaryCalculator
 {
     /// <summary>
-    /// Gets the year parameter provider used by this calculator instance.
+    /// The wages, brackets and rates that this calculator uses, for example to list the years or to show a bracket.
     /// </summary>
-    /// <remarks>
-    /// Provides access to available years, tax brackets, minimum wages, and other year-specific parameters.
-    /// Immutable and guaranteed valid — set and validated at construction time.
-    /// </remarks>
-    public IYearParameterProvider YearProvider { get; }
-
-    /// <summary>
-    /// Gets the calculation constants provider used by this calculator instance.
-    /// </summary>
-    /// <remarks>
-    /// Provides access to employee types, AGI options, disability degrees, and other constants.
-    /// Immutable and guaranteed valid — set and validated at construction time.
-    /// </remarks>
-    public ICalculationConstantsProvider ConstantsProvider { get; }
+    public SalaryParameters Parameters { get; }
 
     /// <summary>
     /// Calculates salary using the unified request type.

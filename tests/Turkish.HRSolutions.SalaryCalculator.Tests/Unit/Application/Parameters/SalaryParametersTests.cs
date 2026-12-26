@@ -3,7 +3,6 @@ using Turkish.HRSolutions.SalaryCalculator.Common.Exceptions;
 using Turkish.HRSolutions.SalaryCalculator.Common.Results;
 using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Parameters;
 using Turkish.HRSolutions.SalaryCalculator.Tests.Support;
-using Turkish.HRSolutions.SalaryCalculator.Tests.Unit.Infrastructure.Providers;
 
 namespace Turkish.HRSolutions.SalaryCalculator.Tests.Unit.Application.Parameters;
 

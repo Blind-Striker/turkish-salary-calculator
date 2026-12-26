@@ -14,9 +14,10 @@ Nothing has been published yet. This is what the first release contains.
 - Employer premium rates by period, and the employer discount by sector (`WithEmployerDiscount`).
 - All input errors at once, and warnings for settings without effect.
 - Metadata for forms: years, types, and which settings have an effect.
-- Embedded parameters, or your own files or providers. Registration for dependency injection.
-- Parameter files name their format version. A rate, wage or type that cannot be right, an unknown name and a name that stands
-  twice are refused before the first calculation, all of them at once.
+- Embedded parameters, a year of your own on top of them, or your own files, texts or objects (`SalaryParameters`). A rate, wage or
+  type that cannot be right is refused when the parameters are made, and the exception names every fault.
+- Parameter files name their format version. Another version, an unknown name and a name that stands twice are refused.
+- Registration for dependency injection, also with parameters from a scoped service.
 - .NET 10 and .NET 11, native AOT.
 
 ### Different from maas-hesaplama

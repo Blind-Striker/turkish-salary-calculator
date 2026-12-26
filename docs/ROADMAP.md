@@ -24,9 +24,6 @@ What is next, what waits, and what is known to be wrong. Finished work leaves th
   differently ([calculation](architecture/calculation.md), "The R&D wage cap"). A ruling of the Revenue Administration would settle it.
 - **Pensioners from March 2023 to August 2024.** Law 7438 gave the employers of some new pensioners 5 points off the SGDP
   premium. The library has no setting for it.
-- **Custom providers are checked only roughly.** A year without a wage or a month without rates is found by the calculation
-  (`CalculationFailed`), not when the calculator is created. A check of plausible ranges, for example a rate above 100 %, does
-  not exist.
 - **Two employers in one year, carried-over premium bases (_devreden matrah_), bonuses and private insurance** are not
   modelled.
 - **A person hired during the year:** the exemption restarts at zero (Communiqué 319, example 15). A month without wage
@@ -39,7 +36,6 @@ Nothing here has a date.
 **For users of the library**
 - Names and descriptions in English beside Turkish, outside the parameter files.
 - An employee type without a default, for customers with their own parameter files.
-- Own values for one year on top of the embedded ones, without a full file.
 - Older frameworks after the first release: .NET 8, .NET Standard 2.0 and .NET Framework.
 - `Validate(request)`: the errors and warnings of a request without a calculation.
 - Requests and results that go through `System.Text.Json` and back.

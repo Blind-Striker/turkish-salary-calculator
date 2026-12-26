@@ -1,7 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
-using Turkish.HRSolutions.SalaryCalculator.Application.Providers;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using Turkish.HRSolutions.SalaryCalculator.Application.Parameters;
 using Turkish.HRSolutions.SalaryCalculator.Application.Services;
-using Turkish.HRSolutions.SalaryCalculator.Infrastructure.Configuration;
 
 namespace Turkish.HRSolutions.SalaryCalculator.Infrastructure.DependencyInjection;
 
@@ -11,94 +11,63 @@ namespace Turkish.HRSolutions.SalaryCalculator.Infrastructure.DependencyInjectio
 public static class ServiceCollectionExtensions
 {
     /// <summary>
-    /// Configures Turkish salary calculator services.
+    /// Registers <see cref="ISalaryCalculator"/>, <see cref="ISalaryCalculatorMetadata"/> and the <see cref="SalaryParameters"/> that both use.
     /// </summary>
     extension(IServiceCollection services)
     {
         /// <summary>
-        /// Adds Turkish Salary Calculator services to the service collection using the Configurator pattern.
+        /// Adds the calculator with the parameters that ship with the library.
         /// </summary>
-        /// <param name="configure">Delegate to configure the calculator (optional).</param>
+        /// <returns>The service collection for chaining.</returns>
+        public IServiceCollection AddSalaryCalculator() => services.AddSalaryCalculator(static _ => SalaryParameters.Embedded);
+
+        /// <summary>
+        /// Adds the calculator with your own parameters. They were checked when they were made, so a wrong file stops the program here
+        /// and not at the first request.
+        /// </summary>
+        /// <param name="parameters">The parameters. Every scope shares them.</param>
         /// <returns>The service collection for chaining.</returns>
         /// <example>
         /// <code>
-        /// // Default (Embedded resources)
-        /// services.AddSalaryCalculator();
-        ///
-        /// // Advanced: Use FileSystem
-        /// services.AddSalaryCalculator(config =>
-        ///     config.UseFileSystem("/data/years.json", "/data/constants.json"));
-        ///
-        /// // Expert: Custom Providers with Scoped/Transient lifecycles
-        /// services.AddSalaryCalculator(config =>
-        ///     config.UseEmbeddedResources().WithCustomYearProvider&lt;MySqlYearProvider&gt;(ServiceLifetime.Scoped));
+        /// services.AddSalaryCalculator(SalaryParameters.Embedded.WithYearsFromFile("2027.json"));
         /// </code>
         /// </example>
-        public IServiceCollection AddSalaryCalculator(Action<IServiceCollectionCalculatorConfigurator>? configure = null)
+        public IServiceCollection AddSalaryCalculator(SalaryParameters parameters)
+        {
+            ArgumentNullException.ThrowIfNull(parameters);
+
+            return services.AddSalaryCalculator(_ => parameters);
+        }
+
+        /// <summary>
+        /// Adds the calculator with parameters that need another service, for example a database. A later call replaces an earlier one.
+        /// </summary>
+        /// <param name="parameters">Makes the parameters.</param>
+        /// <param name="lifetime">How long the parameters, the calculator and the metadata live. With a scoped source, take <see cref="ServiceLifetime.Scoped"/>.</param>
+        /// <returns>The service collection for chaining.</returns>
+        /// <example>
+        /// <code>
+        /// services.AddSalaryCalculator(
+        ///     provider => SalaryParameters.Embedded.WithYears(provider.GetRequiredService&lt;IWageRepository&gt;().ReadYears()),
+        ///     ServiceLifetime.Scoped);
+        /// </code>
+        /// </example>
+        public IServiceCollection AddSalaryCalculator(Func<IServiceProvider, SalaryParameters> parameters, ServiceLifetime lifetime = ServiceLifetime.Singleton)
         {
             ArgumentNullException.ThrowIfNull(services);
+            ArgumentNullException.ThrowIfNull(parameters);
 
-            var configurator = new ServiceCollectionCalculatorConfigurator(services);
+            services.RemoveAll<SalaryParameters>();
+            services.RemoveAll<ISalaryCalculator>();
+            services.RemoveAll<ISalaryCalculatorMetadata>();
 
-            if (configure is null)
-            {
-                // Default to embedded if no configuration provided
-                configurator.UseEmbeddedResources();
-            }
-            else
-            {
-                // Apply user configuration
-                configure(configurator);
-
-                // Fail-fast: Ensure providers are registered when user supplies a configure action
-                // This makes it explicit that when you provide configuration, you must register providers
-                ValidateProvidersRegistered(services);
-            }
-
-            // A calculator keeps its providers, so it must not live longer than they do.
-            var lifetime = services
-                .Where(static service => service.ServiceType == typeof(IYearParameterProvider) || service.ServiceType == typeof(ICalculationConstantsProvider))
-                .Max(static service => service.Lifetime);
-
+            services.Add(ServiceDescriptor.Describe(typeof(SalaryParameters), parameters, lifetime));
             services.Add(ServiceDescriptor.Describe(
-                typeof(ISalaryCalculatorMetadata),
-                static provider => SalaryCalculatorMetadataBuilder.Create(
-                    provider.GetRequiredService<IYearParameterProvider>(), provider.GetRequiredService<ICalculationConstantsProvider>()),
-                lifetime));
+                typeof(ISalaryCalculator), static provider => SalaryCalculatorBuilder.Create(provider.GetRequiredService<SalaryParameters>()), lifetime));
             services.Add(ServiceDescriptor.Describe(
-                typeof(ISalaryCalculator),
-                static provider => SalaryCalculatorBuilder.Create(
-                    provider.GetRequiredService<IYearParameterProvider>(), provider.GetRequiredService<ICalculationConstantsProvider>()),
-                lifetime));
+                typeof(ISalaryCalculatorMetadata), static provider => SalaryCalculatorMetadataBuilder.Create(provider.GetRequiredService<SalaryParameters>()), lifetime));
 
             return services;
         }
-    }
-
-    private static void ValidateProvidersRegistered(IServiceCollection services)
-    {
-        var hasYearProvider = services.Any(sd => sd.ServiceType == typeof(IYearParameterProvider));
-        var hasConstantsProvider = services.Any(sd => sd.ServiceType == typeof(ICalculationConstantsProvider));
-
-        if (hasYearProvider && hasConstantsProvider)
-        {
-            return;
-        }
-
-        var missing = new List<string>();
-        if (!hasYearProvider)
-        {
-            missing.Add(nameof(IYearParameterProvider));
-        }
-
-        if (!hasConstantsProvider)
-        {
-            missing.Add(nameof(ICalculationConstantsProvider));
-        }
-
-        throw new InvalidOperationException(
-            "When providing a configure action, you must register all required providers. " +
-            "Missing: " + string.Join(", ", missing) + ". " +
-            "Call UseEmbeddedResources(), UseFileSystem(), or WithCustom...Provider() to register providers.");
     }
 }

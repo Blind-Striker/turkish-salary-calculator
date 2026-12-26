@@ -8,16 +8,15 @@ namespace Turkish.HRSolutions.SalaryCalculator.Domain.Services;
 /// </summary>
 internal static class AgiRatePolicy
 {
-    public static decimal Find(IReadOnlyList<AgiConstant> options, SpouseStatus spouse, int numberOfChildren)
+    public static decimal Find(ReadOnlySpan<AgiConstant> options, SpouseStatus spouse, int numberOfChildren)
     {
         AgiConstant? nearest = null;
 
         // Without a spouse, supported children count as they do beside a working spouse, who adds nothing either.
         var type = spouse == SpouseStatus.Unmarried && numberOfChildren > 0 ? SpouseStatus.WorkingKey : spouse.EffectiveAgiTypeKey;
 
-        for (var i = 0; i < options.Count; i++)
+        foreach (var option in options)
         {
-            var option = options[i];
             if (!option.Type.Equals(type, StringComparison.OrdinalIgnoreCase))
             {
                 continue;

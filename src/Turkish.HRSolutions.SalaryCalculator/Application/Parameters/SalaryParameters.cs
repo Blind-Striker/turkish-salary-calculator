@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using Turkish.HRSolutions.SalaryCalculator.Common.Exceptions;
+using Turkish.HRSolutions.SalaryCalculator.Domain.Services;
 using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Identifiers;
 using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Parameters;
 using Turkish.HRSolutions.SalaryCalculator.Infrastructure;
@@ -201,6 +202,8 @@ public sealed class SalaryParameters
 
     internal YearParameter? FindYear(int year) => FindYear(_years, year);
 
+    internal decimal FindAgiRate(SpouseStatus spouse, int numberOfChildren) => AgiRatePolicy.Find(_agiOptions, spouse, numberOfChildren);
+
     internal EmployeeTypeConstant? FindEmployeeType(EmployeeTypeId id) => ParameterLookup.Find(_employeeTypes, static type => type.Id, id.Value);
 
     internal DisabilityConstant? FindDisability(DisabilityDegreeId id) => ParameterLookup.Find(_disabilityOptions, static option => option.Degree, id.Value);
@@ -253,5 +256,17 @@ public sealed class SalaryParameters
         return merged.DrainToImmutable();
     }
 
-    private static YearParameter? FindYear(ImmutableArray<YearParameter> years, int year) => ParameterLookup.Find(years.AsSpan(), static entry => entry.Year, year);
+    /// <summary>Starts at the end, because most payrolls are of the latest year.</summary>
+    private static YearParameter? FindYear(ImmutableArray<YearParameter> years, int year)
+    {
+        for (var i = years.Length - 1; i >= 0; i--)
+        {
+            if (years[i].Year == year)
+            {
+                return years[i];
+            }
+        }
+
+        return null;
+    }
 }

@@ -105,13 +105,19 @@ public sealed class SalaryCalculatorMetadataServiceTests
     }
 
     [Test]
-    public async Task GetDisabilityDegrees_Should_ReturnFourDegrees()
+    public async Task GetDisabilityDegrees_Should_Return_Four_Degrees_With_Their_Names()
     {
         var service = CreateService();
 
         var degrees = service.GetDisabilityDegrees();
 
-        await Assert.That(degrees.Count).IsEqualTo(4);
+        await Assert.That(degrees.SequenceEqual(
+        [
+            new DisabilityDegreeInfo(DisabilityDegreeId.None, "Engelli Değil"),
+            new DisabilityDegreeInfo(DisabilityDegreeId.First, "1. Derece Engelli"),
+            new DisabilityDegreeInfo(DisabilityDegreeId.Second, "2. Derece Engelli"),
+            new DisabilityDegreeInfo(DisabilityDegreeId.Third, "3. Derece Engelli"),
+        ])).IsTrue();
     }
 
     [Test]

@@ -1,10 +1,10 @@
 using Turkish.HRSolutions.SalaryCalculator.Application.Extensions;
+using Turkish.HRSolutions.SalaryCalculator.Application.Parameters;
 using Turkish.HRSolutions.SalaryCalculator.Application.Requests;
 using Turkish.HRSolutions.SalaryCalculator.Application.Services;
 using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Enums;
 using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Identifiers;
 using Turkish.HRSolutions.SalaryCalculator.Tests.Support;
-using Turkish.HRSolutions.SalaryCalculator.Tests.Unit.Infrastructure.Providers;
 
 namespace Turkish.HRSolutions.SalaryCalculator.Tests.Unit.Application.Services;
 
@@ -180,9 +180,10 @@ public sealed class SalaryCalculatorTests
     [Arguments("$.CALCULATION_CONSTANTS.stampTaxRate", "0.049", "0.99", 25_000, true)]
     public async Task Calculate_Should_Find_The_Gross_When_The_Rates_Of_A_File_Are_Extreme(string path, string rate, string firstBracketRate, decimal net, bool hasExemption)
     {
-        using var years = await TemporaryFile.CreateAsync(ParameterJson.Change(ParameterJson.YearsFile, "$.yearParameters[0].taxSlices[0].rate", firstBracketRate));
-        using var constants = await TemporaryFile.CreateAsync(ParameterJson.Change(ParameterJson.ConstantsFile, path, rate));
-        var calculator = SalaryCalculatorBuilder.Create(config => config.UseFileSystem(years.Path, constants.Path));
+        var parameters = SalaryParameters.FromJson(
+            ParameterJson.Change(ParameterJson.YearsFile, "$.yearParameters[0].taxSlices[0].rate", firstBracketRate),
+            ParameterJson.Change(ParameterJson.ConstantsFile, path, rate));
+        var calculator = SalaryCalculatorBuilder.Create(parameters);
         var months = MonthlyInput.FillForward((MonthsOfYear.January, net), (MonthsOfYear.February, 0m)).Value;
 
         var january = calculator.UseNetToGross.ForYear(2026).WithMinWageExemption(hasExemption).Calculate(months).Value.MonthlyBreakdowns[0];

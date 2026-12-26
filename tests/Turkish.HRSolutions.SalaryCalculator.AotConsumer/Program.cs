@@ -1,7 +1,7 @@
 using System.Globalization;
 using Microsoft.Extensions.DependencyInjection;
 using Turkish.HRSolutions.SalaryCalculator;
-using Turkish.HRSolutions.SalaryCalculator.AotConsumer;
+using Turkish.HRSolutions.SalaryCalculator.Application.Parameters;
 using Turkish.HRSolutions.SalaryCalculator.Application.Requests;
 using Turkish.HRSolutions.SalaryCalculator.Application.Services;
 using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Enums;
@@ -17,9 +17,9 @@ var constants = Path.Combine(AppContext.BaseDirectory, "parameters", "calculatio
 (string Name, ISalaryCalculator Calculator)[] calculators =
 [
     ("embedded", SalaryCalculatorBuilder.Create()),
-    ("files", SalaryCalculatorBuilder.Create(config => config.UseFileSystem(years, constants))),
+    ("files", SalaryCalculatorBuilder.Create(SalaryParameters.FromFiles(years, constants))),
+    ("one more file", SalaryCalculatorBuilder.Create(SalaryParameters.Embedded.WithYearsFromFile(years))),
     ("injected", Inject(services => services.AddSalaryCalculator())),
-    ("injected by type", Inject(services => services.AddSalaryCalculator(config => config.UseEmbeddedResources().WithCustomYearProvider<OwnYears>()))),
 ];
 
 (CalculationMode Mode, decimal Amount, decimal ExpectedGross)[] cases =
@@ -49,6 +49,13 @@ foreach (var (name, calculator) in calculators)
         Console.WriteLine(string.Create(CultureInfo.InvariantCulture, $"{(isRight ? "ok   " : "FAULT")} {name}, {mode}: gross {gross:F2}, {bytes} bytes"));
     }
 }
+
+// The version comes from an attribute and the hash from JSON that is written, which a trimmed program can lose.
+var embedded = SalaryParameters.Embedded.Revision;
+var custom = SalaryParameters.FromFiles(years, constants).Revision;
+var areNamed = embedded.StartsWith("embedded 0", StringComparison.Ordinal) && custom.Length == "custom 0123456789ab".Length;
+faults += areNamed ? 0 : 1;
+Console.WriteLine($"{(areNamed ? "ok   " : "FAULT")} revisions: {embedded}, {custom}");
 
 return faults;
 

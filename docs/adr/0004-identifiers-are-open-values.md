@@ -7,4 +7,4 @@ The law adds employee types, and a customer can need one before the library know
 not in the identifier. An enum would make every new value a breaking change and could not carry a customer's own type.
 
 The identifier says nothing about its rules on purpose: a helper such as `IsRnDType` would lie for a custom type. Ask the
-constants provider or the capabilities.
+parameters or the capabilities.
