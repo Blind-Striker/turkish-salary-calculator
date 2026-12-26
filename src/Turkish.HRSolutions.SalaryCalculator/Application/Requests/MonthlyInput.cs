@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Runtime.InteropServices;
 using Turkish.HRSolutions.SalaryCalculator.Common.Results;
 using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Enums;
@@ -76,6 +77,8 @@ public readonly record struct MonthlyInput
     public static Result<IReadOnlyList<MonthlyInput>> FillForward(
         params (MonthsOfYear month, decimal salary, int workedDays, int rndDays)[] entries)
     {
+        ArgumentNullException.ThrowIfNull(entries);
+
         if (entries.Length == 0)
         {
             return Result<IReadOnlyList<MonthlyInput>>.Failure(
@@ -102,8 +105,8 @@ public readonly record struct MonthlyInput
                 return Result<IReadOnlyList<MonthlyInput>>.Failure(
                     Error.Validation(
                         ErrorCode.FillForwardNonSequentialMonths,
-                        $"FillForward entries must be in chronological order. Entry {i} ({entries[i].month}) is not after entry {i - 1} ({entries[i - 1].month}).",
-                        $"entries[{i}].month",
+                        string.Create(CultureInfo.InvariantCulture, $"FillForward entries must be in chronological order. Entry {i} ({entries[i].month}) is not after entry {i - 1} ({entries[i - 1].month})."),
+                        string.Create(CultureInfo.InvariantCulture, $"entries[{i}].month"),
                         entries[i].month));
             }
         }
@@ -172,6 +175,8 @@ public readonly record struct MonthlyInput
     public static Result<IReadOnlyList<MonthlyInput>> FillBackward(
         params (MonthsOfYear month, decimal salary, int workedDays, int rndDays)[] entries)
     {
+        ArgumentNullException.ThrowIfNull(entries);
+
         if (entries.Length == 0)
         {
             return Result<IReadOnlyList<MonthlyInput>>.Failure(
@@ -186,7 +191,7 @@ public readonly record struct MonthlyInput
                 Error.Validation(
                     ErrorCode.FillBackwardMustEndWithDecember,
                     $"FillBackward entries must end with December. Last entry was {entries[^1].month}.",
-                    $"entries[{entries.Length - 1}].month",
+                    string.Create(CultureInfo.InvariantCulture, $"entries[{entries.Length - 1}].month"),
                     entries[^1].month));
         }
 
@@ -198,8 +203,8 @@ public readonly record struct MonthlyInput
                 return Result<IReadOnlyList<MonthlyInput>>.Failure(
                     Error.Validation(
                         ErrorCode.FillBackwardNonSequentialMonths,
-                        $"FillBackward entries must be in chronological order. Entry {i} ({entries[i].month}) is not after entry {i - 1} ({entries[i - 1].month}).",
-                        $"entries[{i}].month",
+                        string.Create(CultureInfo.InvariantCulture, $"FillBackward entries must be in chronological order. Entry {i} ({entries[i].month}) is not after entry {i - 1} ({entries[i - 1].month})."),
+                        string.Create(CultureInfo.InvariantCulture, $"entries[{i}].month"),
                         entries[i].month));
             }
         }

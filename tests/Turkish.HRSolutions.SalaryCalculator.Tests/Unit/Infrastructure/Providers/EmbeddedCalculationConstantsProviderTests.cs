@@ -1,10 +1,8 @@
-#pragma warning disable CA1707
-
 using Turkish.HRSolutions.SalaryCalculator.Infrastructure.Providers;
 
 namespace Turkish.HRSolutions.SalaryCalculator.Tests.Unit.Infrastructure.Providers;
 
-public class EmbeddedCalculationConstantsProviderTests
+public sealed class EmbeddedCalculationConstantsProviderTests
 {
     [Test]
     public async Task Constants_Should_Return_Loaded_Constants()

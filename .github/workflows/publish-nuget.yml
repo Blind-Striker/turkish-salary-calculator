@@ -1,0 +1,97 @@
+# The only way to a published package. A person starts it by hand, names the exact version and the exact commit, and the
+# lane checks both before it packs.
+#
+# It refuses to run while the repository has no LICENSE. The calculation is a port of nuryagdym/maas-hesaplama, which has
+# no license, so its owner has to agree before a package may be distributed.
+#
+# nuget.org uses Trusted Publishing: the policy on nuget.org names this repository and this file, and the repository
+# variable NUGET_TRUSTED_PUBLISHING_USER holds the nuget.org profile name. No API key is stored.
+name: Publish to NuGet
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Exact package version, for example 0.1.0-preview.1"
+        required: true
+      commit:
+        description: "Full SHA of the master commit to pack"
+        required: true
+      target:
+        description: "Where to publish"
+        type: choice
+        required: true
+        default: github
+        options: [github, nuget]
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+  DOTNET_NOLOGO: true
+  PROJECT: src/Turkish.HRSolutions.SalaryCalculator/Turkish.HRSolutions.SalaryCalculator.csproj
+
+jobs:
+  publish:
+    name: Publish (${{ inputs.target }})
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    # id-token is for nuget.org, packages for GitHub Packages. Permissions belong to the job, not to a step.
+    permissions:
+      contents: read
+      id-token: write
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.commit }}
+          fetch-depth: 0
+
+      - name: Check license, commit and version
+        env:
+          COMMIT: ${{ inputs.commit }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          test -f LICENSE || { echo "::error::There is no LICENSE file. Settle the license before you publish."; exit 1; }
+          test "$(git rev-parse HEAD)" = "$COMMIT" || { echo "::error::Give the full commit SHA."; exit 1; }
+          git merge-base --is-ancestor "$COMMIT" origin/master || { echo "::error::master does not contain $COMMIT."; exit 1; }
+          prefix="$(sed -n 's:.*<VersionPrefix>\(.*\)</VersionPrefix>.*:\1:p' Directory.Build.props)"
+          test "${VERSION%%-*}" = "$prefix" || { echo "::error::$VERSION does not match VersionPrefix $prefix."; exit 1; }
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.x
+
+      - name: Test
+        run: dotnet test --configuration Release
+
+      - name: Pack
+        env:
+          VERSION: ${{ inputs.version }}
+        run: dotnet pack "$PROJECT" --configuration Release -p:Version="$VERSION" --output packages
+
+      - name: Check that the package carries its license
+        run: unzip -l packages/*.nupkg | grep -q " LICENSE$"
+
+      - name: Log in to nuget.org
+        id: login
+        if: inputs.target == 'nuget'
+        uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0
+        with:
+          user: ${{ vars.NUGET_TRUSTED_PUBLISHING_USER }}
+
+      - name: Push to nuget.org
+        if: inputs.target == 'nuget'
+        env:
+          KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
+        run: dotnet nuget push "packages/*.nupkg" --source https://api.nuget.org/v3/index.json --api-key "$KEY"
+
+      - name: Push to GitHub Packages
+        if: inputs.target == 'github'
+        env:
+          KEY: ${{ secrets.GITHUB_TOKEN }}
+        run: dotnet nuget push "packages/*.nupkg" --source "https://nuget.pkg.github.com/${{ github.repository_owner }}/index.json" --api-key "$KEY"

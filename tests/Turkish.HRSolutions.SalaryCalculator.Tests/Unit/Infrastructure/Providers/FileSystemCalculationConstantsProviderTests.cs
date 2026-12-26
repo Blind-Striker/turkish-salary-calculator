@@ -1,11 +1,9 @@
-#pragma warning disable CA1707
-
 using System.IO.Abstractions.TestingHelpers;
 using Turkish.HRSolutions.SalaryCalculator.Infrastructure.Providers;
 
 namespace Turkish.HRSolutions.SalaryCalculator.Tests.Unit.Infrastructure.Providers;
 
-public class FileSystemCalculationConstantsProviderTests
+public sealed class FileSystemCalculationConstantsProviderTests
 {
     private const string ValidJson = """
                                      {

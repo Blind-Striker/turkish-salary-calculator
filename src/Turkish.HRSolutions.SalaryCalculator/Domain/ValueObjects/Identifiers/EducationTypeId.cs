@@ -75,11 +75,7 @@ public readonly record struct EducationTypeId : IEquatable<EducationTypeId>
     };
 
     /// <summary>
-    /// Converts this ID to an Int32. Alternate for implicit operator.
-    /// To satisfy CA2225: Provide a method named 'ToInt32' or 'FromDisabilityDegreeId' as an alternate for operator op_Implicit
+    /// Gets the underlying number.
     /// </summary>
-    // ReSharper disable once UnusedMember.Local
-#pragma warning disable CA2225,IDE0051, S1144, RCS1213
-    private int ToInt32() => Value;
-#pragma warning restore CA2225, IDE0051, S1144, RCS1213
+    public int ToInt32() => Value;
 }

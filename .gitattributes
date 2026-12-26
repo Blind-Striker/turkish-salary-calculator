@@ -1,0 +1,4 @@
+# All text files are stored and checked out with LF line endings on every
+# platform. The shebang line of the file-based tool entry requires it; git detects
+# binaries itself, so they are unaffected.
+* text=auto eol=lf

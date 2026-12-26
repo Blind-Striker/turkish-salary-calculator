@@ -1,5 +1,4 @@
-#pragma warning disable CA1707
-
+using System.Globalization;
 using Turkish.HRSolutions.SalaryCalculator.Application.Requests;
 using Turkish.HRSolutions.SalaryCalculator.Application.Responses;
 using Turkish.HRSolutions.SalaryCalculator.Application.Services;
@@ -10,7 +9,7 @@ namespace Turkish.HRSolutions.SalaryCalculator.Tests.Reference;
 /// <summary>
 /// Compares the library with what independent public calculators answered for the same input.
 /// </summary>
-public class ReferenceCalculatorTests
+public sealed class ReferenceCalculatorTests
 {
     /// <summary>The sites round every amount to a kuruş before they add it up.</summary>
     private const decimal MonthlyTolerance = 0.06m;
@@ -25,6 +24,8 @@ public class ReferenceCalculatorTests
     [DisplayName("Reference: $scenario")]
     public async Task Calculate_Should_Match_The_Public_Calculator(ReferenceScenario scenario)
     {
+        ArgumentNullException.ThrowIfNull(scenario);
+
         var result = Calculator.Calculate(scenario.Request);
         await Assert.That(result.IsSuccess).IsTrue();
 
@@ -58,7 +59,7 @@ public class ReferenceCalculatorTests
             .Select((field, column) => (field.Name, field.Actual, Expected: expected.Amounts[column]))
             .Where(field => Math.Abs(field.Actual - field.Expected) > (field.Name is "cumulative tax base" ? CumulativeTolerance : MonthlyTolerance)
                             && !IsKnownDifference(request, expected.Month, field.Name))
-            .Select(field => $"month {expected.Month} {field.Name}: expected {field.Expected}, actual {field.Actual:F2}");
+            .Select(field => string.Create(CultureInfo.InvariantCulture, $"month {expected.Month} {field.Name}: expected {field.Expected}, actual {field.Actual:F2}"));
     }
 
     /// <summary>

@@ -1,3 +1,4 @@
+using System.Globalization;
 using Turkish.HRSolutions.SalaryCalculator.Application.Providers;
 using Turkish.HRSolutions.SalaryCalculator.Application.Services;
 using Turkish.HRSolutions.SalaryCalculator.Common.Results;
@@ -83,7 +84,7 @@ internal sealed class ValidationEngine : IValidationEngine
         {
             errors.Add(new Error(
                 ErrorCode.YearNotSupported,
-                $"Year {context.Year} is not supported. Available years: {string.Join(", ", _yearProvider.AvailableYears)}"));
+                string.Create(CultureInfo.InvariantCulture, $"Year {context.Year} is not supported. Available years: {string.Join(", ", _yearProvider.AvailableYears)}")));
         }
 
         // Employee type validation
@@ -93,7 +94,7 @@ internal sealed class ValidationEngine : IValidationEngine
         }
         else if (_constantsProvider.GetEmployeeType(context.EmployeeType) is null)
         {
-            errors.Add(new Error(ErrorCode.InvalidEmployeeType, $"Employee type {context.EmployeeType.Value} is not defined."));
+            errors.Add(new Error(ErrorCode.InvalidEmployeeType, string.Create(CultureInfo.InvariantCulture, $"Employee type {context.EmployeeType.Value} is not defined.")));
         }
 
         // Month validation
@@ -117,8 +118,8 @@ internal sealed class ValidationEngine : IValidationEngine
             {
                 errors.Add(Error.Validation(
                     ErrorCode.InvalidSalaryAmount,
-                    $"Month {i + 1}: Salary cannot be negative.",
-                    $"Months[{i}].Salary",
+                    string.Create(CultureInfo.InvariantCulture, $"Month {i + 1}: Salary cannot be negative."),
+                    string.Create(CultureInfo.InvariantCulture, $"Months[{i}].Salary"),
                     month.Salary));
             }
 
@@ -126,8 +127,8 @@ internal sealed class ValidationEngine : IValidationEngine
             {
                 errors.Add(Error.Validation(
                     ErrorCode.InvalidWorkedDays,
-                    $"Month {i + 1}: Worked days must be between 0 and 30.",
-                    $"Months[{i}].WorkedDays",
+                    string.Create(CultureInfo.InvariantCulture, $"Month {i + 1}: Worked days must be between 0 and 30."),
+                    string.Create(CultureInfo.InvariantCulture, $"Months[{i}].WorkedDays"),
                     month.WorkedDays));
             }
 
@@ -135,8 +136,8 @@ internal sealed class ValidationEngine : IValidationEngine
             {
                 errors.Add(Error.Validation(
                     ErrorCode.InvalidRnDDays,
-                    $"Month {i + 1}: R&D days cannot be negative.",
-                    $"Months[{i}].RnDDays",
+                    string.Create(CultureInfo.InvariantCulture, $"Month {i + 1}: R&D days cannot be negative."),
+                    string.Create(CultureInfo.InvariantCulture, $"Months[{i}].RnDDays"),
                     month.RnDDays));
             }
 
@@ -144,8 +145,8 @@ internal sealed class ValidationEngine : IValidationEngine
             {
                 errors.Add(Error.Validation(
                     ErrorCode.RnDDaysExceedWorkedDays,
-                    $"Month {i + 1}: R&D days ({month.RnDDays}) cannot exceed worked days ({month.WorkedDays}).",
-                    $"Months[{i}].RnDDays",
+                    string.Create(CultureInfo.InvariantCulture, $"Month {i + 1}: R&D days ({month.RnDDays}) cannot exceed worked days ({month.WorkedDays})."),
+                    string.Create(CultureInfo.InvariantCulture, $"Months[{i}].RnDDays"),
                     month.RnDDays));
             }
         }

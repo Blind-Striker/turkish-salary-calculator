@@ -60,8 +60,3 @@ public sealed record ReferenceScenario(string Name, SalaryCalculationRequest Req
 
     private static decimal Amount(string value) => decimal.Parse(value, CultureInfo.InvariantCulture);
 }
-
-/// <summary>
-/// The amounts of one month, in the order of the columns after "month" in the data file.
-/// </summary>
-public sealed record ReferenceMonth(int Month, IReadOnlyList<decimal> Amounts);

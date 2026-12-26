@@ -1,5 +1,3 @@
-#pragma warning disable CA1707
-
 using Turkish.HRSolutions.SalaryCalculator.Application.Extensions;
 using Turkish.HRSolutions.SalaryCalculator.Application.Requests;
 using Turkish.HRSolutions.SalaryCalculator.Application.Services;
@@ -9,7 +7,7 @@ using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Identifiers;
 
 namespace Turkish.HRSolutions.SalaryCalculator.Tests.Unit.Application.Builders;
 
-public class NetToGrossBuilderTests
+public sealed class NetToGrossBuilderTests
 {
     private static ISalaryCalculator CreateCalculator() => SalaryCalculatorBuilder.Create();
 

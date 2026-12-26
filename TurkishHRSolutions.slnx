@@ -13,4 +13,7 @@
   <Folder Name="/test/">
     <Project Path="tests/Turkish.HRSolutions.SalaryCalculator.Tests/Turkish.HRSolutions.SalaryCalculator.Tests.csproj" />
   </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/Turkish.HRSolutions.Tools/Turkish.HRSolutions.Tools.csproj" />
+  </Folder>
 </Solution>

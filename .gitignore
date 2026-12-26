@@ -811,10 +811,17 @@ fabric.properties
 *.zip
 
 .vscode
-.claude
 
 CLAUDE.md
-
-tests/artifacts/parity-fixtures/
 ignored-docs/
+
+# Agent harness settings: only the shared ones are tracked
+.claude/*
+!.claude/settings.json
+.opencode/*
+!.opencode/plugins/
 .cursor/
+
+# Throwaway work
+.scratchpad/
+.benchmarks/

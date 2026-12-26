@@ -6,98 +6,13 @@ using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Identifiers;
 namespace Turkish.HRSolutions.SalaryCalculatorApi.Contracts;
 
 // ═══════════════════════════════════════════════════════════════════════════════
-// API Request DTOs - Minimal types that map to library requests
-// ═══════════════════════════════════════════════════════════════════════════════
-
-/// <summary>
-/// Monthly input for salary calculation.
-/// </summary>
-/// <param name="Month">Month number (1-12).</param>
-/// <param name="Salary">Salary amount for this month.</param>
-/// <param name="WorkedDays">Days worked (0-30, default 30).</param>
-/// <param name="RnDDays">R&amp;D days worked (default 0).</param>
-public sealed record MonthlyInputDto(int Month, decimal Salary, int WorkedDays = 30, int RnDDays = 0);
-
-/// <summary>
-/// AGI (Minimum Living Allowance) settings for pre-2022 calculations.
-/// </summary>
-/// <param name="SpouseStatus">Spouse status: "unmarried", "spouse-working", "spouse-not-working".</param>
-/// <param name="NumberOfChildren">Number of children (affects AGI rate).</param>
-/// <param name="IncludeInTax">If true, AGI shown separately; if false, pre-applied to net.</param>
-public sealed record AgiSettingsDto(string SpouseStatus = "unmarried", int NumberOfChildren = 0, bool IncludeInTax = true);
-
-/// <summary>
-/// R&amp;D settings for Law 5746 employee types.
-/// </summary>
-/// <param name="EducationTypeId">Education type ID (1=Other, 2=Doctorate, 3=Masters).</param>
-public sealed record RnDSettingsDto(int EducationTypeId = 1);
-
-/// <summary>
-/// Unified salary calculation request.
-/// </summary>
-/// <param name="Mode">Calculation mode: "gross-to-net", "net-to-gross", "total-to-gross".</param>
-/// <param name="Year">Calculation year (required).</param>
-/// <param name="Months">Monthly inputs (12 months required).</param>
-/// <param name="EmployeeTypeId">Employee type ID (default 1/Standard).</param>
-/// <param name="DisabilityDegreeId">Disability degree ID (default -1/None).</param>
-/// <param name="IsPensioner">Whether employee is a pensioner.</param>
-/// <param name="ApplyMinWageExemption">Apply min wage tax exemption (2022+).</param>
-/// <param name="Apply5746Discount">Apply 5746 SGK discount.</param>
-/// <param name="Agi">AGI settings (for pre-2022).</param>
-/// <param name="RnD">R&amp;D settings (for 5746 types).</param>
-/// <param name="IsAgiIncludedInNet">For NET_TO_GROSS: whether desired net includes AGI.</param>
-public sealed record CalculationRequestDto(
-    string Mode,
-    int Year,
-    IReadOnlyList<MonthlyInputDto> Months,
-    int? EmployeeTypeId = null,
-    int? DisabilityDegreeId = null,
-    bool IsPensioner = false,
-    bool ApplyMinWageExemption = true,
-    bool Apply5746Discount = false,
-    AgiSettingsDto? Agi = null,
-    RnDSettingsDto? RnD = null,
-    bool IsAgiIncludedInNet = false);
-
-/// <summary>
-/// Shorthand request for uniform salary (same amount all 12 months).
-/// </summary>
-/// <param name="Mode">Calculation mode: "gross-to-net", "net-to-gross", "total-to-gross".</param>
-/// <param name="Year">Calculation year.</param>
-/// <param name="Salary">Monthly salary amount (applied to all 12 months).</param>
-/// <param name="WorkedDays">Days worked per month (default 30).</param>
-/// <param name="RnDDays">R&amp;D days per month (default 0).</param>
-/// <param name="EmployeeTypeId">Employee type ID (default 1/Standard).</param>
-/// <param name="DisabilityDegreeId">Disability degree ID (default -1/None).</param>
-/// <param name="IsPensioner">Whether employee is a pensioner.</param>
-/// <param name="ApplyMinWageExemption">Apply min wage tax exemption (2022+).</param>
-/// <param name="Apply5746Discount">Apply 5746 SGK discount.</param>
-/// <param name="Agi">AGI settings (for pre-2022).</param>
-/// <param name="RnD">R&amp;D settings (for 5746 types).</param>
-/// <param name="IsAgiIncludedInNet">For NET_TO_GROSS: whether desired net includes AGI.</param>
-public sealed record UniformCalculationRequestDto(
-    string Mode,
-    int Year,
-    decimal Salary,
-    int WorkedDays = 30,
-    int RnDDays = 0,
-    int? EmployeeTypeId = null,
-    int? DisabilityDegreeId = null,
-    bool IsPensioner = false,
-    bool ApplyMinWageExemption = true,
-    bool Apply5746Discount = false,
-    AgiSettingsDto? Agi = null,
-    RnDSettingsDto? RnD = null,
-    bool IsAgiIncludedInNet = false);
-
-// ═══════════════════════════════════════════════════════════════════════════════
 // Mapping Extensions - Convert API DTOs to library types
 // ═══════════════════════════════════════════════════════════════════════════════
 
 /// <summary>
 /// Extension methods for converting API DTOs to library types.
 /// </summary>
-public static class CalculationRequestMapper
+internal static class CalculationRequestMapper
 {
     /// <summary>
     /// Maps the API DTO to a library SalaryCalculationRequest.

@@ -1,5 +1,3 @@
-#pragma warning disable CA1707
-
 using Turkish.HRSolutions.SalaryCalculator.Application.Extensions;
 using Turkish.HRSolutions.SalaryCalculator.Application.Requests;
 using Turkish.HRSolutions.SalaryCalculator.Application.Services;
@@ -12,7 +10,7 @@ namespace Turkish.HRSolutions.SalaryCalculator.Tests.Unit.Application.Requests;
 /// Tests that verify different ways of constructing the same logical input
 /// produce identical calculation results.
 /// </summary>
-public class InputConstructionParityTests
+public sealed class InputConstructionParityTests
 {
     private static ISalaryCalculator CreateCalculator() => SalaryCalculatorBuilder.Create();
 

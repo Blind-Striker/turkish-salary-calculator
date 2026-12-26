@@ -102,7 +102,9 @@ public readonly struct SpouseStatus : IEquatable<SpouseStatus>
     /// <inheritdoc />
     public override int GetHashCode() => EffectiveAgiTypeKey.GetHashCode(StringComparison.Ordinal);
 
+    /// <summary>Whether the two values are the same status.</summary>
     public static bool operator ==(SpouseStatus left, SpouseStatus right) => left.Equals(right);
 
+    /// <summary>Whether the two values are different statuses.</summary>
     public static bool operator !=(SpouseStatus left, SpouseStatus right) => !left.Equals(right);
 }

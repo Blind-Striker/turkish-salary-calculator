@@ -1,5 +1,3 @@
-#pragma warning disable CA1000, MA0018, CA2225, CA1024, RCS1085
-
 namespace Turkish.HRSolutions.SalaryCalculator.Common.Results;
 
 /// <summary>
@@ -124,8 +122,10 @@ public class Result
 
     // ─── Implicit Conversions ───
 
+    /// <summary>Turns an error into a failed result.</summary>
     public static implicit operator Result(Error error) => Failure(error);
 
+    /// <summary>Turns errors into a failed result.</summary>
     public static implicit operator Result(Error[] errors) => Failure(errors);
 }
 
@@ -244,8 +244,10 @@ public sealed class Result<T> : Result
 
     // ─── Implicit Conversions ───
 
+    /// <summary>Turns an error into a failed result.</summary>
     public static implicit operator Result<T>(Error error) => Failure(error);
 
+    /// <summary>Turns errors into a failed result.</summary>
     public static implicit operator Result<T>(Error[] errors) => Failure(errors);
 
     // ─── Deconstruction ───

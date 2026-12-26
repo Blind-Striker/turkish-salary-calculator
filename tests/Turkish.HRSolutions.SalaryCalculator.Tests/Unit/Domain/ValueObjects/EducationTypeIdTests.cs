@@ -1,10 +1,8 @@
-#pragma warning disable CA1707
-
 using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Identifiers;
 
 namespace Turkish.HRSolutions.SalaryCalculator.Tests.Unit.Domain.ValueObjects;
 
-public class EducationTypeIdTests
+public sealed class EducationTypeIdTests
 {
     // ═══════════════════════════════════════════════════════════════
     // Static Members Tests

@@ -1,0 +1,112 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+  DOTNET_NOLOGO: true
+
+jobs:
+  # The analyzers run once, here. The operating system legs compile the same sources without them.
+  lint:
+    name: Lint
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: 1.5.0
+
+      - name: Restore
+        run: |
+          dotnet tool restore
+          dotnet restore
+          cd tools/jscpd && bun install --frozen-lockfile --ignore-scripts
+
+      - name: Slopwatch
+        run: dotnet tool run slopwatch analyze --exclude "external/**" --fail-on warning
+
+      - name: Whitespace
+        run: dotnet format whitespace --verify-no-changes --no-restore
+
+      - name: Style
+        run: dotnet format style --verify-no-changes --no-restore --severity warn
+
+      - name: Build with analyzers
+        run: dotnet build --configuration Release --no-restore
+
+      - name: Copied code
+        run: dotnet run --file tools/salary-tool.cs -- verify-clones
+
+  test:
+    name: Test (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2025, macos-15]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      # global.json selects the .NET 11 SDK; the .NET 10 runtime beside it runs the net10.0 tests.
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.x
+
+      - name: Build
+        run: dotnet build --configuration Release -p:RunAnalyzers=false
+
+      - name: Test
+        run: dotnet test --configuration Release --no-build
+
+  # The recorded outputs run in every leg above. This job proves that the recording still matches the Angular project.
+  angular:
+    name: Live Angular comparison
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: true
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: 1.5.0
+
+      - name: Compare
+        run: >
+          dotnet run --project tests/Turkish.HRSolutions.SalaryCalculator.Tests --configuration Release --framework net11.0
+          -p:RunAnalyzers=false -- --treenode-filter "/*/*/AngularParityTests/Scenario*" --minimum-expected-tests 171
+
+  # The one check that branch protection needs to name.
+  result:
+    name: CI result
+    if: always()
+    needs: [lint, test, angular]
+    runs-on: ubuntu-24.04
+    permissions: {}
+    steps:
+      - name: Require every job
+        run: test "${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') || contains(needs.*.result, 'skipped') }}" = false

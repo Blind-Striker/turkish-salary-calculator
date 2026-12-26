@@ -1,37 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
 <Project>
   <PropertyGroup>
-    <!-- The library and its tests build for both; the playground, the sandbox and the tools for the latest only. -->
+    <!-- Every target framework of the repository. The library and its tests build for both; the playground, the sandbox
+         and the tools build for the latest only. -->
     <DefaultTargetFramework>net10.0</DefaultTargetFramework>
     <LatestTargetFramework>net11.0</LatestTargetFramework>
     <!-- Pinned: "latest" means something else on every machine and SDK. -->
     <LangVersion>15.0</LangVersion>
-    <AnalysisLevel>11.0</AnalysisLevel>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <!-- The single source of the package version. The publish workflow refuses a version with another core. -->
+    <VersionPrefix>0.1.0</VersionPrefix>
+    <Authors>Deniz İrgin</Authors>
+    <Company>Deniz İrgin</Company>
+    <Copyright>Copyright (c) 2025-2026 Deniz İrgin</Copyright>
+    <RepositoryUrl>https://github.com/Blind-Striker/turkish-salary-calculator</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageProjectUrl>https://github.com/Blind-Striker/turkish-salary-calculator</PackageProjectUrl>
+    <IsPackable>false</IsPackable>
+    <PackageLicenseFile Condition="Exists('$(MSBuildThisFileDirectory)LICENSE')">LICENSE</PackageLicenseFile>
+    <CheckEolTargetFramework>true</CheckEolTargetFramework>
+
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
+    <EmbedUntrackedSources>true</EmbedUntrackedSources>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <MSBuildTreatWarningsAsErrors>true</MSBuildTreatWarningsAsErrors>
+    <!-- Also required for IDE0005 (unused usings) in command line builds: do not remove. -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <RunAnalyzersDuringBuild>true</RunAnalyzersDuringBuild>
     <RunAnalyzersDuringLiveAnalysis>true</RunAnalyzersDuringLiveAnalysis>
     <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
     <CodeAnalysisTreatWarningsAsErrors>true</CodeAnalysisTreatWarningsAsErrors>
-    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
-    <Nullable>enable</Nullable>
-    <AccelerateBuildsInVisualStudio>true</AccelerateBuildsInVisualStudio>
-    <GenerateDocumentationFile>true</GenerateDocumentationFile>
-    <NoWarn>
-      $(NoWarn);
-    </NoWarn>
-    <NoError>
-      $(NoError);
-    </NoError>
     <ReportAnalyzer>true</ReportAnalyzer>
+    <AnalysisLevel>11.0</AnalysisLevel>
     <AnalysisMode>All</AnalysisMode>
     <Features>strict</Features>
     <EnableNETAnalyzers>true</EnableNETAnalyzers>
-    <DebugType>embedded</DebugType>
-    <DebugSymbols>true</DebugSymbols>
-    <ImplicitUsings>enable</ImplicitUsings>
+
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(GITHUB_ACTIONS)' == 'true'">
+    <ContinuousIntegrationBuild>true</ContinuousIntegrationBuild>
   </PropertyGroup>
 
   <ItemGroup>
-    <!-- Analyzers -->
+    <PackageReference Include="Microsoft.SourceLink.GitHub" PrivateAssets="all"/>
     <PackageReference Include="Meziantou.Analyzer">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
@@ -66,18 +83,12 @@
     </PackageReference>
   </ItemGroup>
 
+  <ItemGroup Condition="'$(PackageLicenseFile)' != ''">
+    <None Include="$(MSBuildThisFileDirectory)LICENSE" Visible="false" Pack="true" PackagePath=""/>
+  </ItemGroup>
+
   <ItemGroup>
     <AdditionalFiles Include="$(MSBuildThisFileDirectory)BannedSymbols.txt" Link="Properties/BannedSymbols.txt"/>
     <Compile Include="$(MSBuildThisFileDirectory)/AssemblyInfo.cs" Link="Properties/AssemblyInfo.common.cs"/>
   </ItemGroup>
-
-  <!-- OS/Architecture properties for local development resources -->
-  <PropertyGroup>
-    <BuildOs Condition="$([MSBuild]::IsOsPlatform('Linux'))">linux</BuildOs>
-    <BuildOs Condition="$([MSBuild]::IsOsPlatform('OSX'))">darwin</BuildOs>
-    <BuildOs Condition=" '$(BuildOs)' == '' ">windows</BuildOs>
-    <BuildArch Condition=" '$([System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture)' == 'X86' ">386</BuildArch>
-    <BuildArch Condition=" '$([System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture)' == 'Arm64' ">arm64</BuildArch>
-    <BuildArch Condition=" '$(BuildArch)' == '' ">amd64</BuildArch>
-  </PropertyGroup>
 </Project>

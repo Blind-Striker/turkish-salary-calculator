@@ -1,5 +1,3 @@
-#pragma warning disable CA1707
-
 using Turkish.HRSolutions.SalaryCalculator.Application.Providers;
 using Turkish.HRSolutions.SalaryCalculator.Application.Validation;
 using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Identifiers;

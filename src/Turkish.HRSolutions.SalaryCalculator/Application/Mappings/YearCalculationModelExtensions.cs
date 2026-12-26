@@ -1,4 +1,3 @@
-using System.Diagnostics.CodeAnalysis;
 using Turkish.HRSolutions.SalaryCalculator.Application.Responses;
 using Turkish.HRSolutions.SalaryCalculator.Domain.Models;
 using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Enums;
@@ -13,12 +12,10 @@ internal static class YearCalculationModelExtensions
     private const string FirstHalf = "first";
     private const string SecondHalf = "second";
 
-#pragma warning disable CA1034 // False positive https://github.com/dotnet/sdk/issues/51681
     /// <summary>
     /// Provides extension methods for mapping a <see cref="YearCalculationModel"/> to API response models.
     /// </summary>
     extension(YearCalculationModel model)
-#pragma warning restore CA1034
     {
         /// <summary>
         /// Maps a <see cref="YearCalculationModel"/> to a <see cref="YearlySalarySnapshot"/>.
@@ -43,7 +40,6 @@ internal static class YearCalculationModelExtensions
         ];
     }
 
-    [SuppressMessage("Design", "MA0051:Method is too long")]
     private static YearlySalarySnapshot CreateSnapshot(YearCalculationModel model, int year, IReadOnlyList<MonthlyBreakdown> monthlyBreakdowns)
     {
         return new YearlySalarySnapshot

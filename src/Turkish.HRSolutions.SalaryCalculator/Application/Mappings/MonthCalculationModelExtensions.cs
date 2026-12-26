@@ -10,13 +10,11 @@ namespace Turkish.HRSolutions.SalaryCalculator.Application.Mappings;
 /// </summary>
 internal static class MonthCalculationModelExtensions
 {
-#pragma warning disable CA1034 // False positive https://github.com/dotnet/sdk/issues/51681
     /// <summary>
     /// Provides extension methods for the <see cref="MonthCalculationModel"/> class to enable mapping- and transformation-
     /// specific to application requirements.
     /// </summary>
     extension(MonthCalculationModel model)
-#pragma warning restore CA1034
     {
         /// <summary>
         /// Maps a <see cref="MonthCalculationModel"/> to a <see cref="MonthlyBreakdown"/> snapshot.

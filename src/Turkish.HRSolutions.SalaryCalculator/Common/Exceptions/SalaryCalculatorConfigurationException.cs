@@ -21,6 +21,9 @@ namespace Turkish.HRSolutions.SalaryCalculator.Common.Exceptions;
 /// </remarks>
 public class SalaryCalculatorConfigurationException : InvalidOperationException
 {
+    /// <summary>
+    /// Initializes a new instance of <see cref="SalaryCalculatorConfigurationException"/>.
+    /// </summary>
     public SalaryCalculatorConfigurationException()
     {
     }

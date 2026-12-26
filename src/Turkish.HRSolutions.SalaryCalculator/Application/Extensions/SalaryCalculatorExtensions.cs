@@ -27,12 +27,10 @@ namespace Turkish.HRSolutions.SalaryCalculator.Application.Extensions;
 /// </remarks>
 public static class SalaryCalculatorExtensions
 {
-#pragma warning disable CA1034 // False positive https://github.com/dotnet/sdk/issues/51681
     /// <summary>
     /// Provides fluent builder access for <see cref="ISalaryCalculator"/>.
     /// </summary>
     extension(ISalaryCalculator calculator)
-#pragma warning restore CA1034
     {
         /// <summary>
         /// Start building a Gross-to-Net calculation.

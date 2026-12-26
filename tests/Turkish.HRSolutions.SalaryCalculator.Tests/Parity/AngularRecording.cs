@@ -5,20 +5,6 @@ using System.Text.Json.Nodes;
 namespace Turkish.HRSolutions.SalaryCalculator.Tests.Parity;
 
 /// <summary>
-/// One scenario with the output that the Angular calculator gave for it.
-/// </summary>
-public sealed record RecordedScenario(string TestId, string Description, TestInput Input, TestOutput Output)
-{
-    /// <inheritdoc />
-    public override string ToString() => TestId;
-}
-
-/// <summary>
-/// A scenario as a line of the file: each month is the list of its amounts, in the order of the field names.
-/// </summary>
-internal sealed record RecordedLine(string Id, string Description, TestInput Input, decimal[][] Months);
-
-/// <summary>
 /// The recorded Angular outputs: a line with the field names, then one line for each scenario.
 /// Inputs are recorded too, because the scenario list depends on the newest year in the library.
 /// </summary>

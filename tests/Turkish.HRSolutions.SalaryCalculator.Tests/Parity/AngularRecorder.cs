@@ -1,5 +1,3 @@
-#pragma warning disable CA1707
-
 namespace Turkish.HRSolutions.SalaryCalculator.Tests.Parity;
 
 /// <summary>
@@ -7,7 +5,7 @@ namespace Turkish.HRSolutions.SalaryCalculator.Tests.Parity;
 /// so that no run of the comparison can replace its own baseline.
 /// </summary>
 [Explicit]
-public class AngularRecorder
+public sealed class AngularRecorder
 {
     [ClassDataSource<AngularCalculatorClient>(Shared = SharedType.PerTestSession)]
     public required AngularCalculatorClient AngularClient { get; init; }

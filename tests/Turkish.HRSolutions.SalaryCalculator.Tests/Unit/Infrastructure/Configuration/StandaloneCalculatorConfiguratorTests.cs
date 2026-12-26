@@ -1,5 +1,3 @@
-#pragma warning disable CA1707
-
 using Turkish.HRSolutions.SalaryCalculator.Application.Providers;
 using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Parameters;
 using Turkish.HRSolutions.SalaryCalculator.Infrastructure.Configuration;
@@ -7,7 +5,7 @@ using Turkish.HRSolutions.SalaryCalculator.Infrastructure.Providers;
 
 namespace Turkish.HRSolutions.SalaryCalculator.Tests.Unit.Infrastructure.Configuration;
 
-public class StandaloneCalculatorConfiguratorTests
+public sealed class StandaloneCalculatorConfiguratorTests
 {
     [Test]
     public async Task UseEmbeddedResources_Should_ConfigureEmbeddedProviders()

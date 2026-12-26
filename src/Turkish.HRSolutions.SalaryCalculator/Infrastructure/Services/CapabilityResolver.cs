@@ -1,3 +1,4 @@
+using System.Globalization;
 using Turkish.HRSolutions.SalaryCalculator.Application.Providers;
 using Turkish.HRSolutions.SalaryCalculator.Application.Services;
 using Turkish.HRSolutions.SalaryCalculator.Application.Validation;
@@ -35,14 +36,14 @@ internal sealed class CapabilityResolver : ICapabilityResolver
         var yearParam = _yearProvider.GetParameter(year);
         if (yearParam is null)
         {
-            return Result<CapabilityInfo>.Failure(ErrorCode.YearNotSupported, $"Year {year} is not supported.");
+            return Result<CapabilityInfo>.Failure(ErrorCode.YearNotSupported, string.Create(CultureInfo.InvariantCulture, $"Year {year} is not supported."));
         }
 
         // Validate employee type
         var empType = _constantsProvider.GetEmployeeType(employeeType);
         if (empType is null)
         {
-            return Result<CapabilityInfo>.Failure(ErrorCode.InvalidEmployeeType, $"Employee type {employeeType.Value} is not defined.");
+            return Result<CapabilityInfo>.Failure(ErrorCode.InvalidEmployeeType, string.Create(CultureInfo.InvariantCulture, $"Employee type {employeeType.Value} is not defined."));
         }
 
         // Determine disabled capabilities
@@ -66,7 +67,7 @@ internal sealed class CapabilityResolver : ICapabilityResolver
         {
             if (_constantsProvider.GetEmployeeType(id) is null)
             {
-                errors.Add(Error.Configuration(ErrorCode.MissingEmployeeTypeDefinition, $"Employee type {id} is not defined in constants provider."));
+                errors.Add(Error.Configuration(ErrorCode.MissingEmployeeTypeDefinition, string.Create(CultureInfo.InvariantCulture, $"Employee type {id} is not defined in constants provider.")));
             }
         }
 

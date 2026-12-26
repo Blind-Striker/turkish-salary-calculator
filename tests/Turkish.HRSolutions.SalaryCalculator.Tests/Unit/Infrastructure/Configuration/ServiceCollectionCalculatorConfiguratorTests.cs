@@ -1,6 +1,3 @@
-#pragma warning disable CA1707
-
-using System.Diagnostics.CodeAnalysis;
 using Microsoft.Extensions.DependencyInjection;
 using Turkish.HRSolutions.SalaryCalculator.Application.Providers;
 using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Parameters;
@@ -9,7 +6,7 @@ using Turkish.HRSolutions.SalaryCalculator.Infrastructure.Providers;
 
 namespace Turkish.HRSolutions.SalaryCalculator.Tests.Unit.Infrastructure.Configuration;
 
-public class ServiceCollectionCalculatorConfiguratorTests
+public sealed class ServiceCollectionCalculatorConfiguratorTests
 {
     [Test]
     public async Task UseEmbeddedResources_Should_RegisterEmbeddedProviders()
@@ -52,7 +49,6 @@ public class ServiceCollectionCalculatorConfiguratorTests
     /// <summary>
     /// Custom year provider instantiated by DI container via WithCustomYearProvider&lt;T&gt;().
     /// </summary>
-    [SuppressMessage("Performance", "CA1812:Avoid uninstantiated internal classes")]
     private sealed class CustomYearProvider : IYearParameterProvider
     {
         public IReadOnlyList<int> AvailableYears => [];

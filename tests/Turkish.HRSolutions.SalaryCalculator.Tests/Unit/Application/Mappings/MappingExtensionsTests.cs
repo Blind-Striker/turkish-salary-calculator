@@ -1,5 +1,3 @@
-#pragma warning disable CA1707
-
 using Turkish.HRSolutions.SalaryCalculator.Application.Mappings;
 using Turkish.HRSolutions.SalaryCalculator.Domain.Models;
 using Turkish.HRSolutions.SalaryCalculator.Domain.ValueObjects.Enums;
@@ -14,7 +12,7 @@ namespace Turkish.HRSolutions.SalaryCalculator.Tests.Unit.Application.Mappings;
 /// Tests to verify that mapping from domain models to API response snapshots
 /// preserves all values exactly.
 /// </summary>
-public class MappingExtensionsTests
+public sealed class MappingExtensionsTests
 {
     private static EmbeddedYearParameterProvider YearProvider { get; } = new();
     private static EmbeddedCalculationConstantsProvider ConstantsProvider { get; } = new();
