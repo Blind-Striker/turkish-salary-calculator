@@ -4,6 +4,16 @@ What changes for a user of the library, by version. The format follows [Keep a C
 
 ## [Unreleased]
 
+### Added
+
+- The NuGet package now includes an icon.
+
+### Documentation
+
+- Clarified the README's rounding, minimum-wage floor, R&D-day input and result fields; the first example now prints its results.
+- Corrected the monthly result descriptions for premiums, taxes and incentives. Calculation amounts are unchanged.
+- Made the wrong-amount report form usable without code.
+
 ## [0.1.0] - 2026-12-27
 
 The first release.

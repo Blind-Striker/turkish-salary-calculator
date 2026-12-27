@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
 using Microsoft.Extensions.DependencyInjection;
@@ -52,8 +51,8 @@ public sealed partial class ReadmeExamplesTests
             Row("Exempt income tax", month => month.EmployeeIncomeTaxExemptionAmount),
             Row("Stamp tax after the exemption", month => month.StampTax - month.EmployeeStampTaxExemption),
             Row("Net wage", month => month.NetSalary),
-            string.Create(CultureInfo.InvariantCulture, $"A net of 50,000 TRY needs {gross:N2} TRY gross"),
-            string.Create(CultureInfo.InvariantCulture, $"100,000 TRY pays for {paidByBudget:N2} TRY gross"),
+            string.Create(System.Globalization.CultureInfo.InvariantCulture, $"A net of 50,000 TRY needs {gross:N2} TRY gross"),
+            string.Create(System.Globalization.CultureInfo.InvariantCulture, $"100,000 TRY pays for {paidByBudget:N2} TRY gross"),
         ];
 
         var readme = new StringBuilder(await ReadAsync("README.md")).Replace("**", string.Empty).ToString();
@@ -61,7 +60,7 @@ public sealed partial class ReadmeExamplesTests
         await Assert.That(expected.Where(text => !readme.Contains(text, StringComparison.Ordinal))).IsEmpty();
 
         string Row(string name, Func<MonthlyBreakdown, decimal> amount)
-            => string.Create(CultureInfo.InvariantCulture, $"| {name} | {amount(months[0]):N2} | {amount(months[11]):N2} |");
+            => string.Create(System.Globalization.CultureInfo.InvariantCulture, $"| {name} | {amount(months[0]):N2} | {amount(months[11]):N2} |");
     }
 
     [Test]
@@ -73,6 +72,10 @@ public sealed partial class ReadmeExamplesTests
 
         var january = result.Value[MonthsOfYear.January];
         var december = result.Value[MonthsOfYear.December];
+
+        var culture = System.Globalization.CultureInfo.InvariantCulture;
+        Console.WriteLine($"January net: {january.FinalNetSalary.ToString("N2", culture)} TRY");
+        Console.WriteLine($"December net: {december.FinalNetSalary.ToString("N2", culture)} TRY");
         // end
 
         await Assert.That(january.EmployeeSgkDeduction + january.EmployeeUnemploymentInsuranceDeduction).IsEqualTo(9_000.00m).Within(0.005m);

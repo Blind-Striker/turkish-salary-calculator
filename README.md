@@ -2,14 +2,15 @@
 
 [![NuGet](https://img.shields.io/endpoint?url=https%3A%2F%2Fapi.localstackfor.net%2Fbadges%2Fpackages%2Fnuget%2FTurkish.HRSolutions.SalaryCalculator)](https://www.nuget.org/packages/Turkish.HRSolutions.SalaryCalculator) [![CI](https://github.com/Blind-Striker/turkish-salary-calculator/actions/workflows/ci.yml/badge.svg)](https://github.com/Blind-Striker/turkish-salary-calculator/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://github.com/Blind-Striker/turkish-salary-calculator/blob/master/LICENSE)
 
-Calculates a Turkish payroll (_bordro_) for a whole year: gross to net (_brütten nete_), net to gross (_netten brüte_) and
-total employer cost to gross. It covers 2016 to 2026 and knows premiums, income tax, stamp tax, the minimum wage exemption,
-the minimum living allowance (_AGI_), disability, pensioners and the R&D incentives.
+A .NET library for developers adding Turkish payroll calculations (_bordro_) to their applications. It calculates a whole
+year in three directions: gross to net (_brütten nete_), net to gross (_netten brüte_) and total employer cost to gross.
+It covers 2016 to 2026, including premiums, income tax, stamp tax, the minimum wage exemption, the minimum living allowance
+(_AGI_), disability, pensioners and R&D incentives.
 
-- **.NET 10, .NET 11 and .NET Framework 4.7.2** or later, with native AOT on .NET 10 and 11. No dependency on .NET 11 and one on
-  .NET 10, `Microsoft.Extensions.DependencyInjection.Abstractions`. [Older versions](#older-net-and-older-compilers) work too.
-- **Checked** against the law, six public calculators and the project it was ported from.
-- **Small.** A year allocates about 6 KB, in every mode.
+- **Supported platforms:** .NET 10 and 11 (including native AOT), and .NET Framework 4.7.2 or later on Windows.
+  See [compatibility and dependencies](#compatibility-and-dependencies) for .NET Standard 2.0 and C# 7.3.
+- **Verification:** tests use official payroll examples, results from six public calculators and comparisons with the original Angular project.
+- **Memory:** a typical twelve-month calculation allocates about 6 KB in each direction.
 
 ```bash
 dotnet add package Turkish.HRSolutions.SalaryCalculator
@@ -25,9 +26,19 @@ var result = calculator.UseGrossToNet().ForYear(2026).Calculate(60_000m);
 
 var january = result.Value[MonthsOfYear.January];
 var december = result.Value[MonthsOfYear.December];
+
+var culture = System.Globalization.CultureInfo.InvariantCulture;
+Console.WriteLine($"January net: {january.FinalNetSalary.ToString("N2", culture)} TRY");
+Console.WriteLine($"December net: {december.FinalNetSalary.ToString("N2", culture)} TRY");
 ```
 
-The same gross wage gives another net wage later in the year, because the income tax brackets apply to the sum since January:
+```text
+January net: 47,356.62 TRY
+December net: 42,640.40 TRY
+```
+
+Why does the same gross wage yield a lower net in December? The calculator applies income tax brackets to the cumulative
+tax base since January. As the year progresses, more of the employee's pay can fall into a higher bracket.
 
 | 60,000 TRY gross, 2026 | January | December |
 |---|---:|---:|
@@ -37,9 +48,13 @@ The same gross wage gives another net wage later in the year, because the income
 | Stamp tax after the exemption | 204.70 | 204.70 |
 | **Net wage** | **47,356.62** | **42,640.40** |
 
+Each displayed amount is rounded independently to two decimal places. The calculation uses unrounded amounts, so adding
+the displayed rows can differ from the displayed net by a kuruş. Round only when displaying the result.
+
 Create the calculator once and share it. It is thread-safe and keeps no state between calculations.
 
-The examples below continue with this `calculator`. They need no other `using`: every type of the library is in this one namespace.
+The examples below reuse `calculator`. They assume a modern C# console project with implicit usings enabled.
+All public types in this package share the namespace `Turkish.HRSolutions.SalaryCalculator`.
 
 ## The other two directions
 
@@ -53,11 +68,13 @@ A net of 50,000 TRY needs 63,697.50 TRY gross in January. A budget of 100,000 TR
 The gross and the net wage that you enter belong to a full month of 30 days. The total cost belongs to the days that were
 worked.
 
-**Nobody is paid less than the minimum wage.** In all three directions a lower amount is raised to it, without a warning: a budget of
-10,000 TRY a month in 2026 costs 40,874.63 TRY. Compare `CalculatedGrossSalary`, `FinalNetSalary` or `EmployerTotalCost` of the month
-with what you entered.
+**The minimum wage is a floor for the full-month gross wage.** For a month with a positive salary and worked days, all three
+directions raise a lower full-month gross to that floor, without a warning. The gross wage is then prorated for the worked days;
+a zero salary or zero worked days gives a zero-pay month. A budget of 10,000 TRY for 30 worked days in 2026 therefore costs
+40,874.63 TRY. Check the month's `CalculatedGrossSalary`, `FinalNetSalary` or `EmployerTotalCost` against your intended amount,
+allowing for worked days.
 
-## Months that differ
+## Raises, partial months and new hires
 
 A `MonthPlan` starts with twelve equal months and changes some of them. `From` holds until December or the next `From`, and
 `Only` is for one month:
@@ -70,8 +87,8 @@ var plan = MonthPlan.All(60_000m)
 var planned = calculator.UseGrossToNet().ForYear(2026).Calculate(plan);
 ```
 
-What you do not name keeps its value. `Only` wins over `From`, whichever comes first. When the same method sets the same
-thing for the same month twice, the last call counts. A person hired in March starts with zero:
+Unspecified values carry over. `Only` takes precedence over `From` regardless of call order. If the same method sets the
+same field twice for a month, the last call wins. For a March hire, set January and February to zero:
 `MonthPlan.All(0m).From(MonthsOfYear.March, 60_000m)`.
 
 `FillForward` does the same for a list of months and salaries. It holds a value until the next entry:
@@ -89,7 +106,7 @@ var withRaise = calculator.UseGrossToNet().ForYear(2026).Calculate(raise);
 var newHire = calculator.UseGrossToNet().ForYear(2026).Calculate(hiredInMarch);
 ```
 
-Months that come from somewhere else, such as a database, you can write yourself:
+If you already have monthly data, pass twelve `MonthlyInput` values in order from January to December:
 
 ```csharp
 var months = MonthsOfYear.AllMonths
@@ -99,10 +116,10 @@ var months = MonthsOfYear.AllMonths
 var withAbsence = calculator.UseGrossToNet().ForYear(2026).Calculate(months);
 ```
 
-## The situation of the employee
+## Employee types and payroll settings
 
-Every step returns a new calculation and leaves the one before as it is. So you can keep a calculation and use it for many
-salaries, and a step whose result you do not use has no effect.
+Each step returns a new calculation, so you can reuse a configuration for several salaries. Chain the calls or keep
+the returned value. Calling a method such as `AsPensioner()` and discarding its result leaves the original unchanged.
 
 ```csharp
 var researcher = calculator.UseGrossToNet()
@@ -121,6 +138,10 @@ var family2021 = calculator.UseGrossToNet()
     .Calculate(10_000m);
 ```
 
+**R&D days must be entered explicitly.** Choosing `RnD5746` or `Teknokent4691` does not set them. They default to zero,
+including with `Calculate(amount)`. The calculation then gives no incentive for R&D days and no warning about missing days.
+Set `rndDays` in `MonthlyInput.Uniform` as above, or in a `MonthPlan`. It cannot exceed `workedDays`.
+
 | Setting | Default | What it does |
 |---|---|---|
 | `WithEmployeeType` | `Standard` | Selects the premiums, taxes and incentives, see below |
@@ -134,7 +155,7 @@ var family2021 = calculator.UseGrossToNet()
 
 | `EmployeeTypeId` | For |
 |---|---|
-| `Standard` | A normal employee |
+| `Standard` | An employee without a special employment incentive |
 | `Teknokent4691`, `RnD5746` | R&D personnel in a technology development zone, or in an R&D or design centre |
 | `Employer`, `EmployerTeknokent4691`, `EmployerRnD5746` | An owner's own wage, without premiums |
 | `Law6111`, `Personnel17103`, `Personnel27103` | Employment incentives, named as in the premium declaration |
@@ -142,8 +163,9 @@ var family2021 = calculator.UseGrossToNet()
 
 ## Results, errors and warnings
 
-`Calculate` does not throw for wrong input. It returns the mistakes of the settings and of the months together. Months that could not be
-made, for example by a `MonthPlan` that names no month, show that first and wrong amounts in them after it is corrected.
+For user input, check `IsSuccess` before reading `Value`. `Calculate` reports invalid settings and monthly values together
+in `Errors`. If a `MonthPlan` cannot produce its months, fix the plan first. The calculator can then check the amounts.
+Passing a null request throws `ArgumentNullException`.
 
 ```csharp
 var wrong = calculator.UseGrossToNet().ForYear(1999).Calculate(-1m);
@@ -153,7 +175,7 @@ var messages = wrong.IsFailure
     : [];
 ```
 
-A setting that has no effect, such as AGI in 2026, does not stop the calculation. It adds a warning:
+Some settings produce warnings while the calculation still succeeds. For example, AGI has no effect in 2026:
 
 ```csharp
 var ignored = calculator.UseGrossToNet().ForYear(2026).WithAgi(AgiSettings.Unmarried()).Calculate(60_000m);
@@ -162,14 +184,16 @@ var succeeded = ignored.IsSuccess;
 var warnings = ignored.Warnings.ToList();
 ```
 
-Amounts are not rounded. Round them where you show them.
+`NetSalary` is the net before AGI; `FinalNetSalary` includes it. `EmployeeIncomeTax` and `StampTax` are amounts before
+subtracting their separately reported exemptions. `EmployerTotalCost` is the employer's cost after applicable exemptions
+and discounts. Amounts are not rounded; round them where you show them.
 
-`result.Value.ParameterRevision` names the wages and rates behind a result: the version of the library, or a hash of
-[your own](#your-own-rates). Keep it with a payroll that you store.
+`result.Value.ParameterRevision` identifies the parameters used for the calculation: the package version for embedded
+data, or a hash of your [custom parameters](#custom-years-and-rates). Save it alongside the payroll for traceability.
 
-## Without the fluent calls
+## Build a request directly
 
-Everything goes through one record, which you can also build yourself, for example from a form:
+The fluent methods build a `SalaryCalculationRequest`. You can also create the record directly, for example from form data:
 
 ```csharp
 var request = new SalaryCalculationRequest(
@@ -199,10 +223,10 @@ var years = metadata.GetAvailableYears();
 var hasRnDDays = metadata.IsCapabilityAvailable(Capability.RnDDaysInput, 2026, EmployeeTypeId.Teknokent4691);
 ```
 
-## Your own rates
+## Custom years and rates
 
-The wages, brackets and rates are two JSON files inside the library. To use a year before the next release, write a file with
-that year and put it on top of them:
+The package embeds two JSON files containing wages, tax brackets and rates. To add or override a year, set `yearsPath`
+to the path of a JSON file containing that year. Use the resulting parameters directly or register them with `services`:
 
 ```csharp
 var parameters = SalaryParameters.Embedded.WithYearsFromFile(yearsPath);
@@ -210,9 +234,9 @@ var custom = SalaryCalculatorBuilder.Create(parameters);
 services.AddSalaryCalculator(parameters);
 ```
 
-- **The file holds only the years that you add or correct.** It has the structure of
-  [`year-constants.json`](https://github.com/Blind-Striker/turkish-salary-calculator/blob/master/assets/year-constants.json) of
-  the release that you use. The other years stay those of the library, so a correction in a later release reaches them.
+- **Year overrides:** follow the structure of
+  [`year-constants.json`](https://github.com/Blind-Striker/turkish-salary-calculator/blob/master/assets/year-constants.json)
+  in your installed version. Include only the years you want to add or replace. Other years still receive package updates.
 - **Rates that change** are in
   [`calculation-constants.json`](https://github.com/Blind-Striker/turkish-salary-calculator/blob/master/assets/calculation-constants.json).
   `WithConstantsFromFile` replaces that file, and `WithConstants` takes the data itself, for example a copy of
@@ -220,24 +244,27 @@ services.AddSalaryCalculator(parameters);
 - **Another source:** `FromFiles` replaces both files, `FromJson` reads two texts, and `FromData` and `WithYears` take objects.
   When the source belongs to a web request, such as a database context, give `AddSalaryCalculator` a function that makes the
   parameters, and `ServiceLifetime.Scoped`.
-- **Everything is checked at once, when the parameters are made.** A file that is missing or incomplete, or a rate that cannot be
-  right, throws `SalaryCalculatorConfigurationException`. Its `Errors` name every value that cannot be right, with its place. A file
-  that is not valid JSON, or has a name that is unknown or missing, gives its first fault only.
+- **Validation:** creating `SalaryParameters` from a missing file or invalid data throws
+  `SalaryCalculatorConfigurationException`. Its `Errors` list identifies invalid values and their locations.
+  Malformed JSON and missing or unknown properties stop at the first parsing error.
 - **A file is read once.** After a change, make new parameters and a new calculator.
 
-## Older .NET and older compilers
+## Compatibility and dependencies
 
-| Your project runs on | What you get |
-|---|---|
-| .NET 10 or .NET 11 | Supported and tested |
-| .NET Framework 4.7.2 or later | Supported and tested on Windows. It also needs `System.Text.Json` and `System.Collections.Immutable`, which come with the package |
-| Something else that knows .NET Standard 2.0, such as .NET 8 | The .NET Standard file. It is not tested or supported there |
+| Runtime | Support | NuGet dependencies |
+|---|---|---|
+| .NET 11 | Tested on Linux, Windows and macOS | None |
+| .NET 10 | Tested on Linux, Windows and macOS | `Microsoft.Extensions.DependencyInjection.Abstractions` |
+| .NET Framework 4.7.2 or later | Supported on Windows, tested with `net472` | Same as .NET 10, plus `System.Text.Json` and `System.Collections.Immutable` |
 
-A .NET Framework project uses C# 7.3 unless it says otherwise. The fluent calls work there and in Visual Basic. C# before version 9
-cannot set the `init` properties of a record and has no `with`, so give a `SalaryCalculationRequest` its values in the constructor. The
-examples above also use what such a project does not have by itself: add `using System.Linq;`, and write `new List<string>()` for `[]`.
+The package also includes a **.NET Standard 2.0** build. Other compatible runtimes, such as .NET 8, can use that build
+but are outside this project's support and test matrix.
 
-## What it does not do
+**C# 7.3 and Visual Basic** can use the fluent methods. In C# 7.3, pass values to the `SalaryCalculationRequest` constructor
+instead of using `init` or `with`. Put the examples inside `Main`, with `using System;`, `using System.Linq;` and the package
+namespace at the top of the file. Replace `[]` in the error example with `new System.Collections.Generic.List<string>()`.
+
+## Scope and known limitations
 
 It is not legal or tax advice, and it does not file or store anything. It has no input yet for bonuses, the tax base of an earlier
 employer, meal and transport allowances or private insurance. The employment incentives have examples checked
