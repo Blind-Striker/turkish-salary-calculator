@@ -1,14 +1,16 @@
 # Turkish Salary Calculator for .NET
 
 [![NuGet](https://img.shields.io/endpoint?url=https%3A%2F%2Fapi.localstackfor.net%2Fbadges%2Fpackages%2Fnuget%2FTurkish.HRSolutions.SalaryCalculator)](https://www.nuget.org/packages/Turkish.HRSolutions.SalaryCalculator) [![CI](https://github.com/Blind-Striker/turkish-salary-calculator/actions/workflows/ci.yml/badge.svg)](https://github.com/Blind-Striker/turkish-salary-calculator/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://github.com/Blind-Striker/turkish-salary-calculator/blob/master/LICENSE)
+[![Linux tests](https://img.shields.io/endpoint?url=https%3A%2F%2Fapi.localstackfor.net%2Fbadges%2Ftests%2Flinux%2Fblind-striker%2Fturkish-salary-calculator%2Fmaster&label=linux%20tests)](https://api.localstackfor.net/redirect/test-results/linux/blind-striker/turkish-salary-calculator/master)
+[![Windows tests](https://img.shields.io/endpoint?url=https%3A%2F%2Fapi.localstackfor.net%2Fbadges%2Ftests%2Fwindows%2Fblind-striker%2Fturkish-salary-calculator%2Fmaster&label=windows%20tests)](https://api.localstackfor.net/redirect/test-results/windows/blind-striker/turkish-salary-calculator/master)
+[![macOS tests](https://img.shields.io/endpoint?url=https%3A%2F%2Fapi.localstackfor.net%2Fbadges%2Ftests%2Fmacos%2Fblind-striker%2Fturkish-salary-calculator%2Fmaster&label=macos%20tests)](https://api.localstackfor.net/redirect/test-results/macos/blind-striker/turkish-salary-calculator/master)
 
 A .NET library for developers adding Turkish payroll calculations (_bordro_) to their applications. It calculates a whole
 year in three directions: gross to net (_brütten nete_), net to gross (_netten brüte_) and total employer cost to gross.
 It covers 2016 to 2026, including premiums, income tax, stamp tax, the minimum wage exemption, the minimum living allowance
 (_AGI_), disability, pensioners and R&D incentives.
 
-- **Supported platforms:** .NET 10 and 11 (including native AOT), and .NET Framework 4.7.2 or later on Windows.
-  See [compatibility and dependencies](#compatibility-and-dependencies) for .NET Standard 2.0 and C# 7.3.
+- **Package targets:** .NET 10, .NET 11, .NET Framework 4.7.2+ and .NET Standard 2.0. Native AOT on .NET 10 and 11.
 - **Verification:** tests use official payroll examples, results from six public calculators and comparisons with the original Angular project.
 - **Memory:** a typical twelve-month calculation allocates about 6 KB in each direction.
 
@@ -53,8 +55,9 @@ the displayed rows can differ from the displayed net by a kuruş. Round only whe
 
 Create the calculator once and share it. It is thread-safe and keeps no state between calculations.
 
-The examples below reuse `calculator`. They assume a modern C# console project with implicit usings enabled.
-All public types in this package share the namespace `Turkish.HRSolutions.SalaryCalculator`.
+The examples below reuse `calculator` and assume a modern C# console project with implicit usings.
+The fluent methods also work in C# 7.3 and Visual Basic. In C# 7.3, put the code inside `Main` and import `System`
+and `System.Linq` alongside `Turkish.HRSolutions.SalaryCalculator`.
 
 ## The other two directions
 
@@ -175,6 +178,8 @@ var messages = wrong.IsFailure
     : [];
 ```
 
+In C# 7.3, use `new System.Collections.Generic.List<string>()` in place of `[]`.
+
 Some settings produce warnings while the calculation still succeeds. For example, AGI has no effect in 2026:
 
 ```csharp
@@ -248,21 +253,6 @@ services.AddSalaryCalculator(parameters);
   `SalaryCalculatorConfigurationException`. Its `Errors` list identifies invalid values and their locations.
   Malformed JSON and missing or unknown properties stop at the first parsing error.
 - **A file is read once.** After a change, make new parameters and a new calculator.
-
-## Compatibility and dependencies
-
-| Runtime | Support | NuGet dependencies |
-|---|---|---|
-| .NET 11 | Tested on Linux, Windows and macOS | None |
-| .NET 10 | Tested on Linux, Windows and macOS | `Microsoft.Extensions.DependencyInjection.Abstractions` |
-| .NET Framework 4.7.2 or later | Supported on Windows, tested with `net472` | Same as .NET 10, plus `System.Text.Json` and `System.Collections.Immutable` |
-
-The package also includes a **.NET Standard 2.0** build. Other compatible runtimes, such as .NET 8, can use that build
-but are outside this project's support and test matrix.
-
-**C# 7.3 and Visual Basic** can use the fluent methods. In C# 7.3, pass values to the `SalaryCalculationRequest` constructor
-instead of using `init` or `with`. Put the examples inside `Main`, with `using System;`, `using System.Linq;` and the package
-namespace at the top of the file. Replace `[]` in the error example with `new System.Collections.Generic.List<string>()`.
 
 ## Scope and known limitations
 
