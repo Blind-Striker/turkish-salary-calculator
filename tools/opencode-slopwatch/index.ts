@@ -30,8 +30,7 @@ function slopwatch(directory: string): Promise<string | undefined> {
 export default Plugin.define({
   id: "repo.slopwatch-gate",
   setup: async (ctx) => {
-    // Only a session located at this repository's root edits it. Anywhere else, such as a test
-    // server that starts inside external/, the plugin registers nothing.
+    // Register the hook only for a session at the repository root.
     if (!existsSync(join(ctx.location.directory, "TurkishHRSolutions.slnx"))) return
     await ctx.tool.hook("execute.after", async (event) => {
       if (event.status !== "completed" || !MUTATING.has(event.tool)) return

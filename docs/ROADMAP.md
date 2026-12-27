@@ -35,6 +35,10 @@ What is next, what waits, and what is known to be wrong. Finished work leaves th
 
 ## Known gaps
 
+- **Recorded Angular scenarios.** The 170 rows contain 160 distinct inputs; the ten repeated inputs also repeat their
+  monthly results. Before retiring a case, check which behaviour only it protects, starting with the 16 cost-to-gross
+  rows. Move unique checks to independently sourced reference cases where possible. Keep the others until another test
+  catches the same fault. Follow [Gardening](engineering/slop-review.md#gardening) before removing tests in bulk.
 - **Test names.** Most of them join words after `Should` (`StartAtTheFirstBracket`); the rule asks for
   `Start_At_The_First_Bracket`. A test gets its new name when a change touches it.
 - **Inline JSON in tests.** Four test classes hold small JSON files as raw strings over several lines; the rule wants fixture files.

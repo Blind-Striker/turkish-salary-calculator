@@ -1,20 +1,16 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Testably.Abstractions;
-using Turkish.HRSolutions.SalaryCalculator.Tests.Support;
 
 namespace Turkish.HRSolutions.SalaryCalculator.Tests.Parity;
 
 /// <summary>
 /// The recorded Angular outputs: a line with the field names, then one line for each scenario.
-/// Inputs are recorded too, because the scenario list depends on the newest year in the library.
+/// The inputs are frozen alongside the amounts and do not change when the library adds another year.
 /// </summary>
 internal static class AngularRecording
 {
     private const string FileName = "angular-outputs.jsonl";
-
-    /// <summary>Six decimals keep the file small and stay far below the compared precision.</summary>
-    private const int Decimals = 6;
 
     private static readonly RealFileSystem FileSystem = new();
 
@@ -34,24 +30,6 @@ internal static class AngularRecording
             var scenario = Read(fields, JsonSerializer.Deserialize(line, ParityJsonContext.Default.RecordedLine)!);
             yield return () => scenario;
         }
-    }
-
-    public static async Task WriteAsync(IReadOnlyList<RecordedScenario> scenarios)
-    {
-        var fields = ToObject(scenarios[0].Output.Months[0]).Select(field => field.Key).ToArray();
-        var lines = new List<string> { JsonSerializer.Serialize(fields, ParityJsonContext.Default.StringArray) };
-        lines.AddRange(scenarios.Select(ToLine));
-
-        var root = AngularCalculatorClient.ResolveRepoRoot(FileSystem);
-        var path = FileSystem.Path.Combine(root, "tests", "Turkish.HRSolutions.SalaryCalculator.Tests", "Parity", FileName);
-        await TextFile.WriteAsync(path, string.Join('\n', lines) + '\n').ConfigureAwait(false);
-    }
-
-    private static string ToLine(RecordedScenario scenario)
-    {
-        var months = scenario.Output.Months.Select(month => ToObject(month).Select(field => Round(field.Value!)).ToArray());
-
-        return JsonSerializer.Serialize(new RecordedLine(scenario.TestId, scenario.Description, scenario.Input, [.. months]), ParityJsonContext.Default.RecordedLine);
     }
 
     private static RecordedScenario Read(string[] fields, RecordedLine line)
@@ -82,8 +60,4 @@ internal static class AngularRecording
 
         return month.Deserialize(ParityJsonContext.Default.MonthOutput)!;
     }
-
-    private static JsonObject ToObject(MonthOutput month) => JsonSerializer.SerializeToNode(month, ParityJsonContext.Default.MonthOutput)!.AsObject();
-
-    private static decimal Round(JsonNode value) => decimal.Round(value.GetValue<decimal>(), Decimals) / 1.0000000000000000000000000000m;
 }

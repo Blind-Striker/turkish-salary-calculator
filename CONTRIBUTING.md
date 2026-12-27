@@ -60,13 +60,13 @@ You need:
 
 - the .NET SDK that [`global.json`](global.json) pins, and the latest .NET 10 runtime patch for
   the `net10.0` tests (the .NET 10 SDK carries it);
-- [Bun](https://bun.sh/), for the clone detector and for the comparison with the Angular project;
+- [Bun](https://bun.sh/), for the clone detector;
 - Git.
 
 In your clone:
 
 ```bash
-git clone --recurse-submodules https://github.com/YOUR-USERNAME/turkish-salary-calculator.git
+git clone https://github.com/YOUR-USERNAME/turkish-salary-calculator.git
 cd turkish-salary-calculator
 dotnet tool restore
 cd tools/jscpd
@@ -74,11 +74,8 @@ bun install --frozen-lockfile --ignore-scripts
 cd ../..
 ```
 
-`dotnet tool restore` installs the repository's local tools, and `bun install` installs the clone detector. If you cloned
-without `--recurse-submodules`, everything works except the live comparison; for that, run
-`git submodule update --init`.
-
-`external/` holds a read-only upstream checkout. Never edit it by hand.
+`dotnet tool restore` installs the repository's local tools, and `bun install` installs the clone detector.
+The tests replay the recorded Angular results from this repository; no separate checkout is needed.
 
 ## Build and test
 

@@ -14,7 +14,7 @@ done. Every design, plan and brief starts from it.
 
 - Repository-authored artifacts are written in English. Temporary work lives only under
   `.scratchpad/`; validated outcomes move into code or canonical documentation.
-- The upstream submodule under `external/` is read-only evidence. Never hand-edit it.
+- Keep the recorded Angular inputs and outputs frozen (`docs/engineering/testing.md`, section 9).
 - Be a partner, not a yes-person: direct, practical, and ready to challenge a decision with mechanisms and sources rather
   than convention. When you disagree, say why first; then follow the maintainer's decision.
 - A question or a criticism asks for an explanation. It changes no file, rule or plan, and a remark about one case is not a

@@ -44,7 +44,7 @@ jobs:
           cd tools/jscpd && bun install --frozen-lockfile --ignore-scripts
 
       - name: Slopwatch
-        run: dotnet tool run slopwatch analyze --exclude "external/**" --fail-on warning
+        run: dotnet tool run slopwatch analyze --fail-on warning
 
       - name: Whitespace
         run: dotnet format whitespace --verify-no-changes --no-restore
@@ -144,29 +144,6 @@ jobs:
           api_base_url: 'https://api.localstackfor.net'
           hmac_secret: '${{ secrets.TESTDATASECRET }}'
 
-  # The recorded outputs run in every leg above. This job compares the library with the Angular project itself.
-  angular:
-    name: Live Angular comparison
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          submodules: true
-
-      - uses: actions/setup-dotnet@v6
-        with:
-          global-json-file: global.json
-
-      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
-        with:
-          bun-version: 1.5.0
-
-      - name: Compare
-        run: >
-          dotnet run --project tests/Turkish.HRSolutions.SalaryCalculator.Tests --configuration Release --framework net11.0
-          -p:RunAnalyzers=false -- --treenode-filter "/*/*/AngularParityTests/Scenario*" --minimum-expected-tests 170
-
   # A trim or AOT warning fails the publish; the program then creates calculators from every source and checks a year.
   aot:
     name: Native AOT
@@ -220,7 +197,7 @@ jobs:
   result:
     name: CI result
     if: always()
-    needs: [lint, test, angular, aot, memory]
+    needs: [lint, test, aot, memory]
     runs-on: ubuntu-24.04
     permissions:
       actions: read
@@ -234,7 +211,7 @@ jobs:
             --jq '.jobs[] | select(.name != "CI result") | "\(.conclusion) \(.name)"')"
           echo "$jobs"
           # Each job must be there, so that an incomplete answer is not a good one.
-          for job in "Lint" "Test (ubuntu-24.04)" "Test (windows-2025)" "Test (macos-15)" "Live Angular comparison" "Native AOT" "Memory"; do
+          for job in "Lint" "Test (ubuntu-24.04)" "Test (windows-2025)" "Test (macos-15)" "Native AOT" "Memory"; do
             grep --quiet --fixed-strings --line-regexp "success $job" <<< "$jobs" || { echo "::error::$job is missing or did not succeed."; exit 1; }
           done
           ! grep --invert-match '^success ' <<< "$jobs"

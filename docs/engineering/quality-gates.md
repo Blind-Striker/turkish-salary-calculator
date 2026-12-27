@@ -69,14 +69,14 @@ kind follows the suppression policy in [slop-review.md](slop-review.md#suppressi
 ## Completion gate
 
 "Builds" and "works" are different claims. A change is complete when the CI its pull request
-triggers is green: the lint job, the three operating-system legs, the live Angular comparison, the native AOT program and
+triggers is green: the lint job, the three operating-system legs, the native AOT program and
 the memory check. What a merge requires is in `workflow.md`.
 
 Before a pull request opens, run the local check from the repository root. It catches failures
 before they cost a CI run. A current handoff may add scope-specific checks but cannot weaken it.
 
 ```bash
-dotnet tool run slopwatch analyze --exclude ".scratchpad/**,external/**" --fail-on warning
+dotnet tool run slopwatch analyze --exclude ".scratchpad/**" --fail-on warning
 dotnet build --configuration Release
 dotnet format whitespace --verify-no-changes --no-restore
 dotnet format style --verify-no-changes --no-restore --severity warn
@@ -87,9 +87,7 @@ dotnet test --configuration Release --no-build
 Extra steps by scope:
 
 - a packaging, publishing, trim, AOT, JSON or public type change also publishes and runs the native program (below);
-- a change of the calculation or of what a result holds also runs the memory check (below);
-- a change of the parity scenarios or of `external/maas-hesaplama` also runs the live comparison
-  ([testing.md](testing.md#commands)).
+- a change of the calculation or of what a result holds also runs the memory check (below).
 
 Any local test run, check or gate, runs on an otherwise idle machine: a concurrent build, package install or second gate
 on the same machine can turn a measurement red without any change to the code. A red result is recorded before any rerun.
@@ -106,14 +104,14 @@ dotnet tool restore
 (cd tools/jscpd && bun install --frozen-lockfile --ignore-scripts)
 ```
 
-Slopwatch excludes local scratch work and checked-out upstream submodules because neither is
-repository-authored product surface. A failed, skipped, weakened, or unrun gate must be reported
+Slopwatch excludes local scratch work. A failed, skipped, weakened, or unrun gate must be reported
 honestly.
 
 Agent sessions also get Slopwatch's verdict while they edit. A Claude Code `PostToolUse` hook in
 `.claude/settings.json`, a Codex one in `.codex/hooks.json` and an opencode plugin in
-`.opencode/plugins/slopwatch-gate.ts` all run
+`tools/opencode-slopwatch/index.ts` all run
 the manifest's Slopwatch in `--hook` mode after every file edit, and hand its report to the model.
+`opencode.json` loads the plugin from `tools/` so CodeQL can also scan its TypeScript source.
 That report covers every uncommitted change, so an earlier violation keeps reappearing until it is
 fixed. None of them undoes the edit or replaces the gate above. Codex runs the hook only after you trusted the project and
 the hook, and in a linked worktree it reads the hook from the main checkout.
@@ -269,7 +267,7 @@ A project reference hides a file or a dependency that the package lacks, so the 
 | The packed consumer as a native program | The native program is a CI job of its own, from the project |
 | A second validator for constraints that the server owns | No server |
 | Reuse of a tested tree in the merge queue | No merge queue, by decision of the maintainer |
-| The pinned server, its Bun and ripgrep, and the switch for another Bun | No server. Bun runs only the clone detector and the live comparison |
+| The pinned server, its Bun and ripgrep, and the switch for another Bun | No server. Bun runs only the clone detector |
 | The passes for service elections and native AOT in the test suite; the measured number of test modules | No test here loads a machine for minutes. The native program is a CI job of its own |
 | Generator checks and formatting of generated output; the generated scope of the clone gate | Nothing is generated |
 | The leg against the distributed server build | No server |
