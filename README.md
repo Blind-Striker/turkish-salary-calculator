@@ -191,7 +191,7 @@ var warnings = ignored.Warnings.ToList();
 
 `NetSalary` is the net before AGI; `FinalNetSalary` includes it. `EmployeeIncomeTax` and `StampTax` are amounts before
 subtracting their separately reported exemptions. `EmployerTotalCost` is the employer's cost after applicable exemptions
-and discounts. Amounts are not rounded; round them where you show them.
+and discounts.
 
 `result.Value.ParameterRevision` identifies the parameters used for the calculation: the package version for embedded
 data, or a hash of your [custom parameters](#custom-years-and-rates). Save it alongside the payroll for traceability.
