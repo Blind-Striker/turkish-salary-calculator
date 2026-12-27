@@ -1,6 +1,5 @@
 using System.Globalization;
 using Testably.Abstractions;
-using Turkish.HRSolutions.SalaryCalculator.Tests.Parity;
 using Turkish.HRSolutions.SalaryCalculator.Tests.Support;
 
 namespace Turkish.HRSolutions.SalaryCalculator.Tests.Regression;
@@ -28,7 +27,23 @@ internal static class RecordedAmounts
         var lines = groups.Select(static group => string.Create(CultureInfo.InvariantCulture, $"{group.Key}\t{group.Payrolls}\t{group.FinalNet}\t{group.TotalCost}\t{group.Digest}"));
 
         return TextFile.WriteAsync(
-            FileSystem.Path.Combine(AngularCalculatorClient.ResolveRepoRoot(FileSystem), "tests", "Turkish.HRSolutions.SalaryCalculator.Tests", "Regression", FileName),
+            FileSystem.Path.Combine(RepositoryRoot(), "tests", "Turkish.HRSolutions.SalaryCalculator.Tests", "Regression", FileName),
             string.Join('\n', lines.Prepend(Header)) + "\n");
+    }
+
+    private static string RepositoryRoot()
+    {
+        var current = FileSystem.DirectoryInfo.New(FileSystem.Directory.GetCurrentDirectory());
+        while (current is not null)
+        {
+            if (FileSystem.File.Exists(FileSystem.Path.Combine(current.FullName, "TurkishHRSolutions.slnx")))
+            {
+                return current.FullName;
+            }
+
+            current = current.Parent;
+        }
+
+        throw new InvalidOperationException("Could not locate repository root (TurkishHRSolutions.slnx).");
     }
 }

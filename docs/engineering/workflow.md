@@ -49,8 +49,6 @@ minimal `Directory.Build.props` stub as an empty project that disables central p
 scratch projects do not inherit the repository's strict build infrastructure. Validated outcomes
 move into code or canonical documentation.
 
-The upstream submodule under `external/` is read-only evidence. Never hand-edit it.
-
 ## Verification
 
 Verification requirements live in `quality-gates.md`, including the local check a change needs before
@@ -131,8 +129,7 @@ single-owner rules.
 **A new year.** [calculation.md](../architecture/calculation.md#a-new-year) lists what to look up and where.
 
 **Dependencies.** The package that users install has as few dependencies as possible. A new one needs a reason in the pull
-request. An advisory fails the build: update the package, do not silence it. An update of `external/maas-hesaplama` records
-its outputs again ([testing.md](testing.md#commands)).
+request. An advisory fails the build: update the package, do not silence it.
 
 **Releases.** Only the maintainer starts `publish-nuget.yml`. It asks for the exact version and commit, and it
 refuses a package without its license ([ADR-0009](../adr/0009-mit-license-with-attribution.md)), under another id or from another

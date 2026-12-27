@@ -39,10 +39,7 @@ suspected vulnerability as a public issue. A wrong payroll amount is not a vulne
 
 This policy covers the library in this repository, and the repository's own tooling and workflows.
 
-Two things are explicitly **out of scope**:
-
-- **The playground examples.** The API and terminal app demonstrate the library and are not made for production.
-- **The read-only upstream checkout under `external/`.** It is evidence, not shipped code.
+The **playground examples** are out of scope. The API and terminal app demonstrate the library and are not made for production.
 
 The library reads no network and stores nothing. It parses parameter files from a path that the application chooses: treat
 that path as trusted configuration, not as user input.

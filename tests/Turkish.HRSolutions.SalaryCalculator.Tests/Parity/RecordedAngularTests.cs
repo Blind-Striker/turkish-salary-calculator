@@ -1,7 +1,7 @@
 namespace Turkish.HRSolutions.SalaryCalculator.Tests.Parity;
 
 /// <summary>
-/// Compares the library with the recorded Angular outputs. Needs neither Bun nor the submodule.
+/// Replays the recorded Angular payrolls entirely within the test process.
 /// </summary>
 public sealed class RecordedAngularTests
 {

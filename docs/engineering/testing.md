@@ -1,6 +1,6 @@
 # Testing Style — authoring tests
 
-Date: 2026-12-26
+Date: 2026-12-27
 
 Binding authorship style for every test in this repository. `quality-gates.md` owns the
 current assurance posture and completion gates; operational build-out state belongs in
@@ -31,8 +31,7 @@ The last test for a distinct failure in one of these always stays, unless anothe
 the same failure:
 
 - a payroll amount, a rate, a limit or the date on which one changed;
-- the public API, the format of the parameter files, and the wire contract where there is one (the sample API, the answers
-  of the Angular project);
+- the public API, the format of the parameter files, and the wire contract of the sample API;
 - a refusal: an input, a year or a parameter file that must not give an amount;
 - process behaviour, cancellation and the release of resources;
 - rare data that a consumer can receive, such as an unknown employee type or a month without a wage.
@@ -81,7 +80,7 @@ sized to need:
 - A helper or fixture used by one slice lives in that slice's `Support/` or `Fixtures/`. Helpers and fixtures used by several slices stay in
   the test project's root `Support/` and `Fixtures/`. There is no separate test-support project.
 - Tests whose subject is the whole calculation do not mirror a file. They live in `Reference/` (section 9), `Parity/`
-  (the Angular project) and `Documentation/` (the examples of the README). The two public API tests stand in the root of the project,
+  (the recorded Angular results) and `Documentation/` (the examples of the README). The two public API tests stand in the root of the project,
   because their subject is the whole library.
 - Where a test helper earns its own test (above), the mirror rule applies to it too. A subject with
   several test files keeps those files beside the subject.
@@ -167,8 +166,8 @@ amounts. Documentation states the observed count rather than projecting complete
   first. After a deliberate change, read the received file and let it take the place of the verified one.
 - Parallel keys and `[NotInParallel]` order tests inside one host only, while the hosts of one
   run — one per target framework — run at the same time.
-- Parallel tests that start processes or compile carry a `[ParallelLimiter<…>]` of its own
-  (`AngularParityParallelLimit`), because more of them at once only starve the hosts beside it.
+- Parallel tests that start processes or compile carry a `[ParallelLimiter<…>]` of their own, because too many at once
+  starve the hosts beside them.
 - A test releases every thread, handle and process it starts, directly or through a process it launches.
 - A measurement counts only what its subject causes. A whole-process count is never the measure: it moves with the
   runtime's own work, which the subject does not control. `AllocationTests` reads the bytes of its own thread and takes
@@ -177,11 +176,9 @@ amounts. Documentation states the observed count rather than projecting complete
 
 ## 6. The outside process is hermetic
 
-The live comparison starts the Angular project under Bun. That process gets its input from the fixture and its code from
-the pinned submodule. It inherits the environment of the test run, and nothing in it is read. No test, and no developer
-running `dotnet test`, exports anything to make that true.
+The clone detector runs under Bun. A test must not depend on a developer's environment variables to supply its inputs.
 
-- **Fail fast, never skip.** A missing submodule, a missing install or a missing Bun is an instructive error that names the command to
+- **Fail fast, never skip.** A missing install or a missing Bun is an instructive error that names the command to
   run, not a skipped test.
 - **An owned process never outlives its fixture.** Teardown ends every process its test started and
   waits for each to be finished before it removes the folder the process used. Finished means the process has closed its
@@ -249,12 +246,11 @@ result in the sense of section 8.
 |---|---|---|
 | Unit tests | Does the public API keep its rules? | always |
 | Public API lock | Did a public type or member change, on any target? | always |
-| Recorded Angular outputs | Does the library still match the Angular project? | always |
+| Recorded Angular outputs | Does the library preserve the behaviour recorded during the port, apart from documented corrections? | always |
 | Recorded amounts: `Regression/` | Did a change move any amount? | always |
 | **Witnesses**: `Reference/` | Is the amount right? | always |
 | Every parameter has a witness | Would somebody notice a wrong number? | always |
 | Every combination | Does any mix of settings break what is true for every payroll? | always |
-| Live Angular comparison | Does the library still match the Angular project that is checked out? | CI, and by hand |
 
 **Existing tests are years of work.** Remove one only with the evidence that section 7 asks for, and name it in the pull
 request. For more than a few at once, `slop-review.md` (Gardening) asks for two independent readers and a proof.
@@ -275,42 +271,34 @@ A **witness** is a calculation whose answer comes from the law or from somebody 
   up to and a digest of every amount in them. It is our own output, so it shows that an amount moved and never that it is
   right. A change that should move nothing leaves the file alone. When an amount should move, record again, read which groups
   moved, and give each kind of change a witness.
-- `Parity/angular-outputs.jsonl` holds inputs and outputs of the Angular project. Only `AngularRecorder` writes it. Read
-  the diff before you commit a new recording.
+- `Parity/angular-outputs.jsonl` is a frozen reference from the [upstream revision in the notices](../../THIRD-PARTY-NOTICES.md).
+  Keep the 170 rows unchanged, including duplicates. Read them in file order: scenario names are not unique.
+  The first line names the fields. Each row supplies the inputs and twelve months of amounts to six decimal places.
+  The reader sums the months for the five annual comparisons. New cases belong in `Reference/` with their own sources.
 - A difference that the law explains is listed in the test, with the rule. A difference without a rule is a bug.
 
 Test through the public door. The expected amount comes from the law, a public calculator or a computation that is written
 out in the test; never paste our own output. Compare amounts to one kuruş; a public calculator that rounds
 before it adds gets the tolerance that its scenario type names and explains.
 
-`[Explicit]` marks the live comparison and its recorder, because they need Bun and the submodule, and the recorder of the
-amounts: a plain `dotnet test` does not run them, and CI runs the comparison by name with a minimum number of tests.
+`[Explicit]` keeps the recorder of our own amounts out of a plain `dotnet test` run.
 
 ### Commands
 
 ```bash
-# Everything but the live comparison, on every framework that runs here (net472 on Windows only). The tests of the tools need
+# The default suite on every framework that runs here (net472 on Windows only). The tests of the tools need
 # Bun, the installed clone detector and the Release build, because the package is packed from it
 dotnet test -c Release
 
 # One class, or one test
 dotnet run --project tests/Turkish.HRSolutions.SalaryCalculator.Tests -f net11.0 -- --treenode-filter "/*/*/RequestValidationTests/*"
 
-# The live comparison: needs Bun and the submodule (git submodule update --init)
-dotnet run --project tests/Turkish.HRSolutions.SalaryCalculator.Tests -f net11.0 -- --treenode-filter "/*/*/AngularParityTests/*"
-
-# Record the Angular outputs again: after an update of external/maas-hesaplama, or for a new scenario
-dotnet run --project tests/Turkish.HRSolutions.SalaryCalculator.Tests -f net11.0 -- --treenode-filter "/*/*/AngularRecorder/*"
+# Replay the historical Angular inputs and outputs without checking out the upstream project
+dotnet run --project tests/Turkish.HRSolutions.SalaryCalculator.Tests -f net11.0 -- --treenode-filter "/*/*/RecordedAngularTests/*" --minimum-expected-tests 170
 
 # Record the amounts again, only when amounts should move
 dotnet run --project tests/Turkish.HRSolutions.SalaryCalculator.Tests -f net11.0 -- --treenode-filter "/*/*/AmountRecorder/*"
 ```
-
-### A new Angular scenario
-
-Add it to `Parity/ParityScenarios.cs`: `CreateScenario` for twelve equal months, `CreateScenarioWithMonthlyArrays` for months
-that differ. Then record. The Angular project knows only the years and rates it ships, so a scenario cannot test a rule
-that it does not have; use the witnesses for that.
 
 ## 10. Left out, and why
 
@@ -321,7 +309,7 @@ that it does not have; use the witnesses for that.
 | §3: generated record readers, bound-model corpus, transport and union tests | Nothing is generated, and the library has no transport |
 | §5: emitter snapshots, the launcher's exit watches, handle census and sampling-gap detector, shared SDK compilations | They test the launcher and the generator |
 | §6: isolation of the OpenCode server (environment map, scrubbed credentials, machine-wide configuration, run roots, model discovery, client locations, plugin tests, another build of the server) | No server. The rules that hold for any outside process stayed |
-| §6: cleanup steps with a budget of their own, a wrapper's deadline above the bound it wraps | The one outside process ends by itself after each answer |
+| §6: cleanup steps with a budget of their own, a wrapper's deadline above the bound it wraps | The clone detector and packed consumer have their own time limits |
 | §1: how a test isolates the home of the .NET CLI | No test touches it |
 | §5: a lock between two test hosts, a pass of its own for heavy tests, blocking on a thread of its own | No test shares a resource between hosts, loads a machine for long, or blocks |
 | §1: the test that caps the lines of test infrastructure | Not now: it is a few hundred lines. It comes when the infrastructure grows faster than the tests |

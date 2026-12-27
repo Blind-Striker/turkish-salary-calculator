@@ -1,11 +1,11 @@
 ﻿Suppression ledger: every channel that lowers, silences or switches off a diagnostic, counted.
 A change that adds, removes or alters a suppression updates this file in the same commit.
 
-build-switch: 14
+build-switch: 13
 editorconfig: 76
 globalconfig: 1
 
-build-switch .github/workflows/ci.yml [command line] RunAnalyzers = false x4
+build-switch .github/workflows/ci.yml [command line] RunAnalyzers = false x3
 build-switch Directory.Build.props AnalysisLevel = 11.0
 build-switch Directory.Build.props AnalysisMode = All
 build-switch Directory.Build.props CodeAnalysisTreatWarningsAsErrors = true

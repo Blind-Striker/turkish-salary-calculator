@@ -31,13 +31,11 @@ Provide a clear and concise description of the changes.
 - [ ] An amount changes, and the law, communiqué or calculator behind it is named below and in a test
 - [ ] No change to the public API surface
 - [ ] Public API changed **deliberately**: `Snapshots/PublicApi.verified.txt` is updated in this PR, and the README and `CHANGELOG.md` say so
-- [ ] Nothing under `external/` was hand-edited
 
 ## 🧪 Testing
 
 **How has this been tested?**
 
-- [ ] The live comparison with the Angular project
 - [ ] The native AOT program
 - [ ] Playground example run (specify API or terminal)
 

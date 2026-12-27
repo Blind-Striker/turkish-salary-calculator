@@ -1,6 +1,6 @@
 # How a payroll is calculated
 
-Date: 2026-12-26
+Date: 2026-12-27
 
 The path of one request, the rules with their sources, and what to do for a new year. Terms are in the
 [glossary](../../GLOSSARY.md).
@@ -157,7 +157,7 @@ On purpose, and only here:
 - the wage for R&D days of law 4691 until January 2021, and the education rates of law 5746 until February 2016;
 - 17103 and 27103 only from January 2018 to December 2022, and never for a pensioner.
 
-The comparison tests give the library Angular's constants and expect the exact effect of the other exemption. Every field
+The recorded comparison tests give the library Angular's constants and expect the exact effect of the other exemption. Every compared field
 must then match to one kuruş.
 
 ## A new year
@@ -180,4 +180,4 @@ Three publications are needed, and a year is not added before all three are out.
 4. Read results for the new year from a public calculator and add them to `Reference/calculator-references.tsv`: a wage at
    the minimum, in the middle and above the ceiling, and a pensioner.
 5. A raise in July is a second entry in `minGrossWages`, latest first.
-6. Update the README, the changelog and, when Angular follows, the submodule, the recording and `LatestAngularYear`.
+6. Update the README and changelog. Leave the historical Angular recording unchanged.
