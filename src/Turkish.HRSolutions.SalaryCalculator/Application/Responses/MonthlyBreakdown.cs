@@ -57,7 +57,8 @@ public sealed record MonthlyBreakdown
     // ═══════════════════════════════════════════════════════════════
 
     /// <summary>
-    /// Employee SGK deduction (14% of SGK base).
+    /// Employee SGK or pensioner's SGDP deduction before incentive support, using the configured rate on <see cref="SgkBase"/>.
+    /// Zero for an employee type without this premium.
     /// </summary>
     public required decimal EmployeeSgkDeduction { get; init; }
 
@@ -76,7 +77,8 @@ public sealed record MonthlyBreakdown
     // ═══════════════════════════════════════════════════════════════
 
     /// <summary>
-    /// Employee unemployment insurance deduction (1% of SGK base).
+    /// Employee unemployment insurance deduction before incentive support, using the configured employee or pensioner rate.
+    /// Zero for an employee type without unemployment insurance.
     /// </summary>
     public required decimal EmployeeUnemploymentInsuranceDeduction { get; init; }
 
@@ -95,7 +97,8 @@ public sealed record MonthlyBreakdown
     // ═══════════════════════════════════════════════════════════════
 
     /// <summary>
-    /// Income tax base (gross - SGK deductions - disability exemption).
+    /// Taxable wage after employee SGK and unemployment premiums, the disability deduction and any tax-free R&amp;D share.
+    /// Never below zero.
     /// </summary>
     public required decimal IncomeTaxBase { get; init; }
 
@@ -110,7 +113,7 @@ public sealed record MonthlyBreakdown
     public required decimal CumulativeSalary { get; init; }
 
     /// <summary>
-    /// Employee income tax amount.
+    /// Income tax on this month's taxable wage, before exemptions and AGI.
     /// </summary>
     public required decimal EmployeeIncomeTax { get; init; }
 
@@ -129,7 +132,7 @@ public sealed record MonthlyBreakdown
     // ═══════════════════════════════════════════════════════════════
 
     /// <summary>
-    /// Stamp tax (damga vergisi).
+    /// Calculated stamp tax (damga vergisi), before subtracting the separately reported stamp tax exemptions.
     /// </summary>
     public required decimal StampTax { get; init; }
 
@@ -139,7 +142,7 @@ public sealed record MonthlyBreakdown
     public required decimal EmployeeStampTaxExemption { get; init; }
 
     /// <summary>
-    /// Employer stamp tax amount.
+    /// Stamp tax remaining after employee and employer exemptions, included in the employer's total cost.
     /// </summary>
     public required decimal EmployerStampTax { get; init; }
 
@@ -167,7 +170,8 @@ public sealed record MonthlyBreakdown
     // ═══════════════════════════════════════════════════════════════
 
     /// <summary>
-    /// Employer SGK deduction (varies by employee type).
+    /// Employer SGK or pensioner's SGDP premium before discounts and incentives, using the rate for the payroll period.
+    /// Zero for an employee type without this premium.
     /// </summary>
     public required decimal EmployerSgkDeduction { get; init; }
 
@@ -186,7 +190,8 @@ public sealed record MonthlyBreakdown
     // ═══════════════════════════════════════════════════════════════
 
     /// <summary>
-    /// Employer unemployment insurance deduction (2% of SGK base).
+    /// Employer unemployment insurance premium before incentive support, using the configured employer or pensioner rate.
+    /// Zero for an employee type without unemployment insurance.
     /// </summary>
     public required decimal EmployerUnemploymentInsuranceDeduction { get; init; }
 
@@ -205,7 +210,7 @@ public sealed record MonthlyBreakdown
     // ═══════════════════════════════════════════════════════════════
 
     /// <summary>
-    /// Employer income tax exemption amount (for R&amp;D types).
+    /// Income tax incentive retained by the employer for eligible employee types, including R&amp;D and employment incentives.
     /// </summary>
     public required decimal EmployerIncomeTaxExemptionAmount { get; init; }
 

@@ -6,8 +6,7 @@ body:
     id: input
     attributes:
       label: Input
-      description: Year, employee type, calculation mode, amounts and days per month, and every option you set. Code is best.
-      render: csharp
+      description: Year, employee type, calculation mode, amounts and days per month, and every option you set. Plain text or a table is enough; code is welcome but not required. Remove names, identity numbers and other personal data.
     validations:
       required: true
 
@@ -15,7 +14,7 @@ body:
     id: amounts
     attributes:
       label: Expected and actual amounts
-      description: Name the month and the field, for example "March, IncomeTax".
+      description: Name the month and the amount, for example "March, income tax (EmployeeIncomeTax)", with both the expected and actual values.
     validations:
       required: true
 

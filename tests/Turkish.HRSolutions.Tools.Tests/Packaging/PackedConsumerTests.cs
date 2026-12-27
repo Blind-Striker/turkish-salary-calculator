@@ -59,7 +59,7 @@ public sealed class PackedConsumerTests(PackedConsumerFeed feed)
     }
 
     [Test]
-    public async Task Package_Should_Hold_Its_License_Notices_And_Readme()
+    public async Task Package_Should_Hold_Its_License_Notices_Readme_And_Icon()
     {
         await using var stream = FileSystem.File.OpenRead(feed.PackagePath);
         await using var archive = new ZipArchive(stream, ZipArchiveMode.Read);
@@ -68,5 +68,8 @@ public sealed class PackedConsumerTests(PackedConsumerFeed feed)
         await Assert.That(files).Contains("LICENSE");
         await Assert.That(files).Contains("THIRD-PARTY-NOTICES.md");
         await Assert.That(files).Contains("README.md");
+        var metadata = XDocument.Parse(await feed.ReadPackedAsync(PackedConsumerFeed.PackageId + ".nuspec"));
+        var icon = metadata.Descendants().Single(static element => element.Name.LocalName == "icon").Value;
+        await Assert.That(files).Contains(icon);
     }
 }
