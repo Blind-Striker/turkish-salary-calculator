@@ -38,6 +38,7 @@ internal sealed class PayrollWindow : Window
 
     private CalculationMode _mode = CalculationMode.GrossToNet;
     private YearlySalarySnapshot? _payroll;
+    private int _selectedRow;
 
     public PayrollWindow(ISalaryCalculator calculator)
     {
@@ -142,10 +143,11 @@ internal sealed class PayrollWindow : Window
             return;
         }
 
-        var row = _table.Value?.SelectedCell.Y ?? 0;
+        // Replacing the table resets its selection. Ignore that event until the previous month is restored.
+        _payroll = null;
+        _table.Table = PayrollText.Rows(result.Value);
+        _table.SetSelection(0, _selectedRow, extendExistingSelection: false);
         _payroll = result.Value;
-        _table.Table = PayrollText.Rows(_payroll);
-        _table.SetSelection(0, row, extendExistingSelection: false);
         _summary.Text = PayrollText.Summary(_payroll);
         ShowMonth();
         _table.SetFocus();
@@ -167,7 +169,8 @@ internal sealed class PayrollWindow : Window
             return;
         }
 
-        var month = _payroll.MonthlyBreakdowns[selection.SelectedCell.Y];
+        _selectedRow = selection.SelectedCell.Y;
+        var month = _payroll.MonthlyBreakdowns[_selectedRow];
         _monthPanel.Title = CultureInfo.InvariantCulture.DateTimeFormat.GetMonthName(month.Month.Number) + " · TRY";
         _detail.Text = PayrollText.Payslip(month);
     }

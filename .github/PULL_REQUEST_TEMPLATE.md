@@ -39,7 +39,7 @@ Provide a clear and concise description of the changes.
 
 - [ ] The live comparison with the Angular project
 - [ ] The native AOT program
-- [ ] Sample API run (`playground/`)
+- [ ] Playground example run (specify API or terminal)
 
 **New tests:**
 Name each new test and the defect that only it catches, or write "none" and how the change was proven.
