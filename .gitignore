@@ -818,6 +818,7 @@ CLAUDE.local.md
 .claude/*
 !.claude/settings.json
 .opencode/*
+!.opencode/opencode.json
 !.opencode/plugins/
 .cursor/
 
