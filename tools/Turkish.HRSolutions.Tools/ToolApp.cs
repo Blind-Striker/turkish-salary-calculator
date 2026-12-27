@@ -61,7 +61,7 @@ public static class ToolApp
             .WithDescription("Fail when a benchmark run allocates more, or clearly less, than the recorded baseline.");
         configurator
             .AddCommand<VerifyClonesCommand>("verify-clones")
-            .WithDescription("Run the pinned clone detector: src/, tools/, tests/, playground/ and sandbox/ against their baselines.");
+            .WithDescription("Run the pinned clone detector: src/, tools/, tests/ and playground/ against their baselines.");
     }
 
     /// <summary>Runs the tool and cancels it when an interrupt signal arrives.</summary>

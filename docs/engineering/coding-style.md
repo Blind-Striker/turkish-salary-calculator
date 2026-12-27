@@ -1,6 +1,6 @@
 # Coding Style — hand-written code
 
-Date: 2026-12-26
+Date: 2026-12-27
 
 Binding authoring style for every hand-written line in this repository — product code,
 `tools/`, and tests. Mechanical formatting is governed by `.editorconfig`. This document governs
@@ -63,7 +63,7 @@ for a pile of static steps.
   CLI framework through its DI registrar. Commands and services receive dependencies
   through constructors — no service locators, no static mutable state, and no behavior on
   static classes beyond the stateless policies above. The executable's static composition-root factory is wiring only: it may
-  construct/register concrete adapters but performs no I/O itself. A `playground/` or `sandbox/` app shows the shape a consumer writes, with the library calls in view: a console sample is exempt from this composition rule, and an app keeps its host's DI but need not extract policies for readability's sake. The shape:
+  construct/register concrete adapters but performs no I/O itself. A `playground/` app shows the shape a consumer writes, with the library calls in view: a console sample is exempt from this composition rule, and an app keeps its host's DI but need not extract policies for readability's sake. The shape:
 
   ```csharp
   public static class ToolApp

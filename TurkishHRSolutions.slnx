@@ -1,11 +1,11 @@
 <Solution>
-  <Folder Name="/playground/">
-    <Project Path="playground/Turkish.HRSolutions.AppHost/Turkish.HRSolutions.AppHost.csproj" />
-    <Project Path="playground/Turkish.HRSolutions.SalaryCalculatorApi/Turkish.HRSolutions.SalaryCalculatorApi.csproj" />
-    <Project Path="playground/Turkish.HRSolutions.ServiceDefaults/Turkish.HRSolutions.ServiceDefaults.csproj" />
+  <Folder Name="/playground/api/">
+    <Project Path="playground/api/Turkish.HRSolutions.AppHost/Turkish.HRSolutions.AppHost.csproj" />
+    <Project Path="playground/api/Turkish.HRSolutions.SalaryCalculatorApi/Turkish.HRSolutions.SalaryCalculatorApi.csproj" />
+    <Project Path="playground/api/Turkish.HRSolutions.ServiceDefaults/Turkish.HRSolutions.ServiceDefaults.csproj" />
   </Folder>
-  <Folder Name="/sandbox/">
-    <Project Path="sandbox/Sandbox/Sandbox.csproj" />
+  <Folder Name="/playground/terminal/">
+    <Project Path="playground/terminal/Turkish.HRSolutions.Terminal.csproj" />
   </Folder>
   <Folder Name="/src/">
     <Project Path="src/Turkish.HRSolutions.SalaryCalculator/Turkish.HRSolutions.SalaryCalculator.csproj" />

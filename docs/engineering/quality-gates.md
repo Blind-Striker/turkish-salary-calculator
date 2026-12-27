@@ -1,6 +1,6 @@
 # Engineering Quality Gates
 
-Date: 2026-12-26
+Date: 2026-12-27
 
 Canonical quality policy for product code, repository tooling, tests, analyzers,
 performance evidence, and completion claims.
@@ -148,8 +148,8 @@ failing, so the detector's tests prove that each pattern takes effect in a real 
 entry that matches no clone fails the gate like a new clone does.
 
 The lint job runs `dotnet run --file tools/salary-tool.cs -- verify-clones`: the pinned jscpd in
-`tools/jscpd/`, installed with Bun from its own lockfile, at a 50-token minimum over five
-scopes: `src/`, `tests/`, `tools/`, `playground/` and `sandbox/`. Each is gated against its committed baseline in
+`tools/jscpd/`, installed with Bun from its own lockfile, at a 50-token minimum over four
+scopes: `src/`, `tests/`, `tools/` and `playground/`. Each is gated against its committed baseline in
 `tools/jscpd/`: a clone a baseline does not hold fails the job, `tools/` also fails above 3%
 duplicated lines, and `tests/` above 1.5%. The tests ceiling is the measurement plus 0.25 points,
 rounded up to the next 0.5%, and it only ever falls: a change that removes test clones lowers it

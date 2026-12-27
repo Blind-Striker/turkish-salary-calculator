@@ -259,6 +259,7 @@ MIT, see [LICENSE](https://github.com/Blind-Striker/turkish-salary-calculator/bl
 The calculation was ported from the Angular project [maas-hesaplama](https://github.com/nuryagdym/maas-hesaplama) and then
 checked against the law ([notices](https://github.com/Blind-Striker/turkish-salary-calculator/blob/master/THIRD-PARTY-NOTICES.md)).
 
+- [Run the terminal or API example](https://github.com/Blind-Striker/turkish-salary-calculator/tree/master/playground)
 - [Terms of Turkish payroll in English](https://github.com/Blind-Striker/turkish-salary-calculator/blob/master/GLOSSARY.md)
 - [How the calculation works, with sources](https://github.com/Blind-Striker/turkish-salary-calculator/blob/master/docs/architecture/calculation.md)
 - [Contributing](https://github.com/Blind-Striker/turkish-salary-calculator/blob/master/CONTRIBUTING.md)

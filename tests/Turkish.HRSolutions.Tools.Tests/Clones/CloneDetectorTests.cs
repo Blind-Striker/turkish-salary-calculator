@@ -168,7 +168,6 @@ public sealed class CloneDetectorTests
     [Test]
     [Arguments("src")]
     [Arguments("playground")]
-    [Arguments("sandbox")]
     public async Task Arguments_Should_Gate_A_Scope_Against_Its_Baseline(string name)
     {
         var arguments = CloneDetector.Arguments(Scope(name), Config, updateBaseline: false);
