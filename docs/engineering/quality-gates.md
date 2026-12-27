@@ -109,8 +109,9 @@ honestly.
 
 Agent sessions also get Slopwatch's verdict while they edit. A Claude Code `PostToolUse` hook in
 `.claude/settings.json`, a Codex one in `.codex/hooks.json` and an opencode plugin in
-`.opencode/plugins/slopwatch-gate.ts` all run
+`tools/opencode-slopwatch/index.ts` all run
 the manifest's Slopwatch in `--hook` mode after every file edit, and hand its report to the model.
+`opencode.json` loads the plugin from `tools/` so CodeQL can also scan its TypeScript source.
 That report covers every uncommitted change, so an earlier violation keeps reappearing until it is
 fixed. None of them undoes the edit or replaces the gate above. Codex runs the hook only after you trusted the project and
 the hook, and in a linked worktree it reads the hook from the main checkout.
