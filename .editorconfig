@@ -751,7 +751,7 @@ dotnet_diagnostic.IDE0130.severity = none
 # The service defaults extend the host builder, so they live in its namespace, as in every Aspire template.
 # Winner: the namespace of the type it extends, so that an application needs no extra using; IDE0130 remains enabled for every
 # other file.
-[playground/Turkish.HRSolutions.ServiceDefaults/ServiceConfigurationExtensions.cs]
+[playground/api/Turkish.HRSolutions.ServiceDefaults/ServiceConfigurationExtensions.cs]
 dotnet_diagnostic.IDE0130.severity = none
 
 # The SDK synthesizes the type Program in the file-based tool entry, and the file name is the tool's name (MA0048).

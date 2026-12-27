@@ -11,7 +11,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\src\Turkish.HRSolutions.SalaryCalculator\Turkish.HRSolutions.SalaryCalculator.csproj" />
+    <ProjectReference Include="..\..\..\src\Turkish.HRSolutions.SalaryCalculator\Turkish.HRSolutions.SalaryCalculator.csproj" />
     <ProjectReference Include="..\Turkish.HRSolutions.ServiceDefaults\Turkish.HRSolutions.ServiceDefaults.csproj" />
   </ItemGroup>
 

@@ -41,7 +41,7 @@ This policy covers the library in this repository, and the repository's own tool
 
 Two things are explicitly **out of scope**:
 
-- **The sample API and the sandbox.** They show the library and are not made for production.
+- **The playground examples.** The API and terminal app demonstrate the library and are not made for production.
 - **The read-only upstream checkout under `external/`.** It is evidence, not shipped code.
 
 The library reads no network and stores nothing. It parses parameter files from a path that the application chooses: treat

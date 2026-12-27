@@ -227,7 +227,7 @@ internal sealed class CloneScenario
 
     public CloneScenario WithNewCloneFailure() => WithRun("src", exitCode: 1, clones: 5, newClones: 1,
         standardError: "Using config from work/src.json\nERROR: jscpd found 1 new clones not in the baseline (allowed: 0)")
-        .WithRun("tools").WithRun("tests").WithRun("playground").WithRun("sandbox");
+        .WithRun("tools").WithRun("tests").WithRun("playground");
 
     public async Task<CloneScenario> BuildAsync()
     {

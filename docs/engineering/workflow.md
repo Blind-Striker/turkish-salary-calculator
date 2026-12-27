@@ -1,6 +1,6 @@
 # Repository Workflow
 
-Date: 2026-12-26
+Date: 2026-12-27
 
 Canonical working agreements for research, implementation, temporary work, verification, and Git
 history.
@@ -81,7 +81,7 @@ class can be reverted alone, and the pull request passes the full completion gat
    and Polyfill. The CHANGELOG names every raised dependency floor of the shipped package and the
    security fixes it carries; Polyfill's new members are audited against `BannedSymbols.txt`, and
    the gaps in [ADR-0007](../adr/0007-frameworks-native-aot-and-json.md) are read again: one may close now.
-2. **Tooling, playground and sandbox.**
+2. **Tooling and playground.**
 3. **Analyzers** — every new diagnostic is decided per rule under the analyzer policy in
    `quality-gates.md`, never by a blanket suppression.
 4. **Test stack** — last, so a test-host regression is the last commit; a snapshot format change

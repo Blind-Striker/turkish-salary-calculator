@@ -19,7 +19,6 @@ public sealed class VerifyClonesCommandTests
     [Arguments("tools")]
     [Arguments("tests")]
     [Arguments("playground")]
-    [Arguments("sandbox")]
     public async Task Execute_Should_Fail_On_Each_Stale_Fingerprint_Until_The_Baseline_Is_Updated(string scope)
     {
         var scenario = await new CloneScenario()
@@ -42,7 +41,7 @@ public sealed class VerifyClonesCommandTests
         await Assert.That(updated.ExitCode).IsEqualTo(0);
         await Assert.That(current.ExitCode).IsEqualTo(0);
         await Assert.That(current.Output).Contains("Clone gate passed");
-        await Assert.That(scenario.Runner.Invocations.Count).IsEqualTo(15);
+        await Assert.That(scenario.Runner.Invocations.Count).IsEqualTo(12);
     }
 
     [Test]
@@ -73,8 +72,7 @@ public sealed class VerifyClonesCommandTests
             .WithRun("src", clones: 4)
             .WithRun("tools", clones: 2)
             .WithRun("tests", clones: 8)
-            .WithRun("playground", clones: 1)
-            .WithRun("sandbox", clones: 9)
+            .WithRun("playground", clones: 9)
             .BuildAsync();
 
         var result = await RunAsync(scenario, Command);
@@ -82,7 +80,7 @@ public sealed class VerifyClonesCommandTests
         await Assert.That(result.ExitCode).IsEqualTo(0);
         await Assert.That(result.Output).Contains("src: 4 clones, 40 of 1000 lines (4.00%), 0 new");
         await Assert.That(result.Output).Contains("tests: 8 clones, 80 of 1000 lines (8.00%), 0 new");
-        await Assert.That(result.Output).Contains("sandbox: 9 clones, 90 of 1000 lines (9.00%), 0 new");
+        await Assert.That(result.Output).Contains("playground: 9 clones, 90 of 1000 lines (9.00%), 0 new");
         await Assert.That(result.Output).Contains("Clone gate passed");
     }
 
@@ -94,7 +92,7 @@ public sealed class VerifyClonesCommandTests
         var result = await RunAsync(scenario, Command);
 
         await Assert.That(result.ExitCode).IsEqualTo(1);
-        await Assert.That(scenario.Runner.Invocations.Count).IsEqualTo(5);
+        await Assert.That(scenario.Runner.Invocations.Count).IsEqualTo(4);
         await Assert.That(result.Output).Contains("Clone gate failed for 'src'").And.Contains("1 new clones not in the baseline");
         await Assert.That(result.Output).DoesNotContain("Using config from");
         await Assert.That(result.Output).Contains("new clone (212 tokens): src/NestedFolderPastTheWrapColumn/A0.cs:3-33 <-> src/NestedFolderPastTheWrapColumn/B0.cs:5-35");
@@ -111,14 +109,13 @@ public sealed class VerifyClonesCommandTests
             .WithRun("src")
             .WithRun("tools")
             .WithRun("tests")
-            .WithRun("playground")
-            .WithRun("sandbox", exitCode: 1, standardError: "ERROR: no files analysed")
+            .WithRun("playground", exitCode: 1, standardError: "ERROR: no files analysed")
             .BuildAsync();
 
         var result = await RunAsync(scenario, Command);
 
         await Assert.That(result.ExitCode).IsEqualTo(1);
-        await Assert.That(result.Output).Contains("Clone gate failed for 'sandbox'").And.Contains("no files analysed");
+        await Assert.That(result.Output).Contains("Clone gate failed for 'playground'").And.Contains("no files analysed");
     }
 
     [Test]
@@ -135,7 +132,7 @@ public sealed class VerifyClonesCommandTests
         await Assert.That(refused.Runner.Invocations).IsEmpty();
         await Assert.That(update.ExitCode).IsEqualTo(0);
         await Assert.That(update.Output).Contains("Clone baselines updated");
-        await Assert.That(updated.Runner.Invocations.Count(static invocation => invocation.Contains("--update-baseline", StringComparison.Ordinal))).IsEqualTo(5);
+        await Assert.That(updated.Runner.Invocations.Count(static invocation => invocation.Contains("--update-baseline", StringComparison.Ordinal))).IsEqualTo(4);
     }
 
     [Test]
@@ -149,7 +146,7 @@ public sealed class VerifyClonesCommandTests
         await Assert.That(result.ExitCode).IsEqualTo(1);
         // This checks the complete inventory, not its enumeration order.
         await Assert.That(scenario.FileSystem.Directory.EnumerateFiles(reports).Select(path => scenario.FileSystem.Path.GetFileName(path)))
-            .IsEquivalentTo(["src.json", "src.sarif", "tools.json", "tools.sarif", "tests.json", "tests.sarif", "playground.json", "playground.sarif", "sandbox.json", "sandbox.sarif"], CollectionOrdering.Any);
+            .IsEquivalentTo(["src.json", "src.sarif", "tools.json", "tools.sarif", "tests.json", "tests.sarif", "playground.json", "playground.sarif"], CollectionOrdering.Any);
         await Assert.That(await scenario.FileSystem.File.ReadAllTextAsync(scenario.FileSystem.Path.Combine(reports, "src.json")))
             .Contains("\"isNew\": true");
         var sarif = await scenario.FileSystem.File.ReadAllBytesAsync(scenario.FileSystem.Path.Combine(reports, "src.sarif"));
@@ -181,7 +178,7 @@ public sealed class VerifyClonesCommandTests
         var refusal = await RunAsync(refused, Command);
 
         await Assert.That(pass.ExitCode).IsEqualTo(0);
-        await Assert.That(passed.Runner.Invocations.Count).IsEqualTo(5);
+        await Assert.That(passed.Runner.Invocations.Count).IsEqualTo(4);
         await Assert.That(refusal.ExitCode).IsEqualTo(1);
         await Assert.That(refusal.Output).Contains("jscpd wrote no report for scope 'src'");
         await Assert.That(refused.Runner.Invocations.Count).IsEqualTo(1);

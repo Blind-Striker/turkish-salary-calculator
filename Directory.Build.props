@@ -2,7 +2,7 @@
 <Project>
   <PropertyGroup>
     <!-- Every target-framework literal of the repository lives here (ADR-0007). The library builds for all of them, and its
-         tests add net472 on Windows; the playground, the sandbox and the tools build for the latest only. -->
+         tests add net472 on Windows; the playground and the tools build for the latest only. -->
     <DefaultTargetFramework>net10.0</DefaultTargetFramework>
     <LatestTargetFramework>net11.0</LatestTargetFramework>
     <AllTargetFrameworks>netstandard2.0;net472;$(DefaultTargetFramework);$(LatestTargetFramework)</AllTargetFrameworks>

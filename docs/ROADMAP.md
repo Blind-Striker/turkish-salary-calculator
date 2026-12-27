@@ -1,6 +1,6 @@
 # Roadmap
 
-Date: 2026-12-26
+Date: 2026-12-27
 
 What is next, what waits, and what is known to be wrong. Finished work leaves this page; `CHANGELOG.md` keeps it.
 
@@ -62,7 +62,6 @@ Nothing here has a date.
 
 **Around the library**
 - A command line tool, for example with RazorConsole.
-- A sandbox with more and better examples.
 - The unit tests as a native AOT program; TUnit supports it.
 - A container image of the sample API and a way to deploy it, for example AWS CDK.
 
